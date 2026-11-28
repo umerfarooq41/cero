@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { budgetPlansApi } from '@/lib/budgetData';
+import { supabase } from '@/lib/supabase';
 import {
   useAllocations,
   useCategories,
@@ -110,6 +111,23 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
   const draft = draftRef || localDraft;
   const [activeType, setActiveType] = useState('expense');
   const [selectedKey, setSelectedKey] = useState(null);
+  const [labelEdit, setLabelEdit] = useState(null);
+  const [labelSaving, setLabelSaving] = useState(false);
+  useEffect(()=>{setLabelEdit(null);},[selectedKey,currentMonth]);
+  const saveAllocationLabel = async (categoryId, label) => {
+    if(labelSaving || !navigator.onLine) return;
+    setLabelSaving(true);
+    try {
+      const {data,error}=await supabase.rpc('cero_set_allocation_label',{p_category_id:categoryId,p_label:label.trim()||null});
+      if(error) throw error;
+      queryClient.setQueriesData({queryKey:['categories']},old=>Array.isArray(old)?old.map(c=>c.id===categoryId?{...c,allocation_label:data}:c):old);
+      setLabelEdit(null);
+      await queryClient.invalidateQueries({queryKey:['categories']});
+      toast.success('Allocation label saved');
+    } catch(error) {
+      toast.error(error.code==='PGRST202'?'Allocation labels require the latest database migration.':error.message||'Could not save allocation label');
+    } finally {setLabelSaving(false);}
+  };
   const [foldedGroups, setFoldedGroups] = useState({});
   const [keypad, setKeypad] = useState(null);
   const editingKey = keypad?.key;
@@ -488,6 +506,9 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
     const summaryPlanned = selected ? plannedFor(selected) : sumType(activeType);
     const summaryTracked = selected ? trackedFor(selected) : visibleRows.reduce((sum,row)=>sum+trackedFor(row),0);
     const selectedRules=rulesFor(selected);
+    const defaultAllocationLabel=activeType==='income'?'Additional income':'Flexible allocation';
+    const allocationLabel=categories.find(c=>c.id===selected?.categoryId)?.allocation_label||defaultAllocationLabel;
+    const editingLabel=labelEdit?.id===selected?.categoryId;
     const editSelected = () => requestEditor(selected.sourceType==='goal'?'goal':selected.sourceType==='recurring'?'recurring':'category',selected);
     const balanceItems=[['Planned',summaryPlanned],[activeType==='income'&&selected?'Received':'Tracked',summaryTracked],['Remaining',summaryPlanned-summaryTracked]];
     const details = <div className="cero-compact-plan-details">
@@ -505,7 +526,8 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
         <div className="flex items-center justify-between gap-2"><h3 className="text-xs font-medium text-muted-foreground">{activeType==='income'?'Recurring income':'Recurring commitments'}</h3><LockKeyhole className="size-3 text-muted-foreground"/></div>
         {selectedRules.map(rule=>{const planned=Number(values[rule.key]||0),tracked=rawTrackedFor(rule),complete=planned>0&&Math.abs(tracked-planned)<0.005;return <div key={rule.key} className="flex items-center gap-2 text-sm"><Repeat className="size-3.5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1 break-words">{rule.name}</span>{complete&&<CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" aria-label={activeType==='income'?'Received':'Paid'}/>}<span className="shrink-0 tabular-nums text-right">{!complete&&tracked!==0&&<span className="text-muted-foreground">{formatCurrency(tracked)} / </span>}{formatCurrency(planned)}</span></div>})}
         {selectedRules.length>1&&<div className="flex justify-between gap-2 text-xs font-medium"><span>Total fixed</span><span className="tabular-nums">{formatCurrency(fixedFor(selected))}</span></div>}
-        <div className="flex items-center gap-2 border-t border-border/60 pt-2"><div className="min-w-0 flex-1"><label htmlFor={'plan-flexible-allocation-'+selected.key} className="text-sm font-medium">{activeType==='income'?'Additional income':'Flexible allocation'}</label><p className="text-xs text-muted-foreground">{formatCurrency(rawTrackedFor(selected))} {activeType==='income'?'received':'tracked'}</p></div><Input id={'plan-flexible-allocation-'+selected.key} className="cero-flexible-amount shrink-0 w-24 h-8 text-right tabular-nums" type="number" min="0" step="0.01" inputMode="decimal" disabled={!canWrite} value={values[selected.key]??0} onChange={e=>setValue(selected.key,Math.max(0,Number(e.target.value)||0))}/></div>
+        <div className="flex items-center gap-2 border-t border-border/60 pt-2"><div className="min-w-0 flex-1"><div className="flex items-center gap-1"><span className="min-w-0 break-words text-sm font-medium">{allocationLabel}</span><button type="button" className="shrink-0 p-1 text-muted-foreground hover:text-primary" aria-label="Rename allocation label" disabled={!canWrite||labelSaving} onClick={()=>setLabelEdit({id:selected.categoryId,text:categories.find(c=>c.id===selected.categoryId)?.allocation_label||''})}><Pencil className="size-3"/></button></div><p className="text-xs text-muted-foreground">{formatCurrency(rawTrackedFor(selected))} {activeType==='income'?'received':'tracked'}</p></div><Input aria-label={allocationLabel+' amount'} className="cero-flexible-amount shrink-0 w-24 h-8 text-right tabular-nums" type="number" min="0" step="0.01" inputMode="decimal" disabled={!canWrite} value={values[selected.key]??0} onChange={e=>setValue(selected.key,Math.max(0,Number(e.target.value)||0))}/></div>
+        {editingLabel&&<form className="space-y-2" onSubmit={e=>{e.preventDefault();saveAllocationLabel(selected.categoryId,labelEdit.text);}}><Input aria-label="Allocation label" placeholder={defaultAllocationLabel} maxLength={60} value={labelEdit.text} disabled={labelSaving} onChange={e=>setLabelEdit({...labelEdit,text:e.target.value})}/><div className="flex flex-wrap justify-end gap-1"><Button type="button" variant="ghost" size="sm" disabled={labelSaving} onClick={()=>saveAllocationLabel(selected.categoryId,'')}>Reset name</Button><Button type="button" variant="ghost" size="sm" disabled={labelSaving} onClick={()=>setLabelEdit(null)}>Cancel</Button><Button type="submit" size="sm" disabled={labelSaving||!canWrite}>{labelSaving?'Saving…':'Save name'}</Button></div></form>}
       </section>}
       {selected&&<section className="border-t border-border/60 pt-2">{editable(selected)?<details key={selected.key} className="cero-quick-allocation"><summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1 text-sm font-medium text-primary">Quick allocation<ChevronDown className="size-3.5"/></summary><div className="space-y-1 pt-1">{[['Planned last month',getHint(selected)],['Cover tracked amount',Math.max(0,summaryTracked-fixedFor(selected))],[selectedRules.length?'Reset flexible allocation':'Reset allocation',0]].map(([label,value])=><button key={label} disabled={!canWrite} className="flex w-full items-center justify-between gap-2 py-1.5 text-left text-sm text-primary" onClick={()=>setValue(selected.key,value)}><span>{label}</span><span className="tabular-nums">{formatCurrency(value)}</span></button>)}</div></details>:<p className="text-sm text-muted-foreground">{selected.description||'Select an individual category to edit its allocation.'}</p>}{selected.isSectionHeader&&<Button variant="outline" disabled={!canWrite} onClick={()=>requestEditor('subcategory',selected)}>Add subcategory</Button>}</section>}
     </div>;
