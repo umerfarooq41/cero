@@ -316,6 +316,7 @@ export default function DashboardReflect() {
   const { data: categories = [] } = useCategories();
   const { data: allTransactions = [], isSuccess: historyReady } = useAllTransactions();
   const { data: accounts = [], isSuccess: accountsReady } = useAccounts();
+  const { data: historyAccounts = [], isSuccess: historyAccountsReady } = useAccounts(true);
   const { data: settings = {} } = useUserSettings();
   const { data: savingsGoals = [] } = useSavingsGoals();
   const { data: recurringTransactions = [] } = useRecurringTransactions();
@@ -536,7 +537,7 @@ export default function DashboardReflect() {
         />
       </div>
 
-      {report === "summary" && <div className="cero-reflect-net-worth"><NetWorthTrend accounts={accounts} transactions={allTransactions} ready={historyReady&&accountsReady} currency={currency} netWorth={netWorth} totalAssets={totalAssets} totalLiabilities={totalLiabilities}/></div>}
+      {report === "summary" && <div className="cero-reflect-net-worth"><NetWorthTrend accounts={historyAccounts} transactions={allTransactions} ready={historyReady&&accountsReady&&historyAccountsReady} currency={currency} netWorth={netWorth} totalAssets={totalAssets} totalLiabilities={totalLiabilities}/></div>}
       <div className={report !== 'goals' ? 'hidden' : 'animate-child'}>
         <ReflectDeepAnalysis
           isYear={isYear}
