@@ -566,7 +566,7 @@ export default function TransactionHistory({ currentMonth, onMonthChange }) {
 
   return (
     <div>
-      <div className="mb-2 flex min-w-0 items-center justify-between gap-2"><MonthSelector currentMonth={currentMonth} onChange={nextMonth=>{onMonthChange(nextMonth);setSelectedDate('');setDateMode('month');}} subtitle={null} bare className="max-w-[240px]"/><span className="shrink-0 text-right text-xs text-muted-foreground">{filtered.length} transactions</span></div>{globalScope&&<p className="mb-1 text-xs text-muted-foreground">{scopeLabel}</p>}
+      <div className="cero-history-period-row mb-2 flex min-w-0 items-center justify-center"><MonthSelector currentMonth={currentMonth} onChange={nextMonth=>{onMonthChange(nextMonth);setSelectedDate('');setDateMode('month');}} subtitle={null} bare className="max-w-[240px]"/></div>{globalScope&&<p className="mb-1 text-xs text-muted-foreground">{scopeLabel}</p>}
       <div className="cero-history-search mb-2 flex items-center gap-2 animate-child">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -627,11 +627,11 @@ export default function TransactionHistory({ currentMonth, onMonthChange }) {
         <Button size="icon" variant="ghost" aria-label="Delete selected transactions" disabled={bulkBusy || !deletableRows.length} onClick={()=>setDeleteRequest({rows:deletableRows, skipped:selectedRows.length-deletableRows.length})}><Trash2 className="size-5 text-destructive"/></Button>
         {selectedRows.length !== deletableRows.length && <span className="text-xs text-muted-foreground">{selectedRows.length-deletableRows.length} protected — skipped</span>}
       </div>}
-      <nav aria-label="Transaction types" className="cero-workplace-tabs mb-3 flex gap-2 md:gap-5 border-b border-border">
+      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-x-2 border-b border-border"><nav aria-label="Transaction types" className="cero-workplace-tabs flex min-w-0 gap-2 md:gap-5">
         {[['all','All'],['income','Income'],['expense','Expense'],['transfer','Transfer']].map(([value,label]) => (
           <WorkspaceTab key={value} active={filterType === value} onClick={() => setFilterType(value)}>{label}</WorkspaceTab>
         ))}
-      </nav>
+      </nav><span className="py-1 text-xs text-muted-foreground">{filtered.length} transactions</span></div>
 
       {activeFilterChips.length > 0 && (
         <div className="mb-5 flex flex-wrap items-center gap-2 animate-child">
