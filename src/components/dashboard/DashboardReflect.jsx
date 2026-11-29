@@ -407,6 +407,7 @@ export default function DashboardReflect() {
     periodTransactions: isYearView ? undefined : monthTransactions,
     accounts,
     categories,
+    recurringTransactions,
     budget: reflectBudget,
     categoryAllocations: monthAllocations,
     settings,

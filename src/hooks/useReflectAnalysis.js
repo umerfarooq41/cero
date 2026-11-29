@@ -212,6 +212,7 @@ export default function useReflectAnalysis({
   periodTransactions: suppliedPeriodTransactions,
   accounts = [],
   categories = [],
+  recurringTransactions = [],
   budget,
   categoryAllocations = [],
   settings = {},
@@ -335,11 +336,15 @@ export default function useReflectAnalysis({
 
   const spendingBreakdown = useMemo(() => {
     const categorySpending = new Map();
+    const categoriesById=new Map(categories.map(c=>[c.id,c]));
+    const rulesById=new Map(recurringTransactions.map(r=>[r.id,r]));
 
     periodTransactions
       .filter((transaction) => transaction.type === 'expense')
       .forEach((transaction) => {
-        const categoryId = transaction.category_id;
+        const rule=rulesById.get(transaction.recurring_transaction_id);
+        const fallback=categoriesById.get(rule?.category_id);
+        const categoryId=transaction.category_id || (rule?.type==='expense' && fallback?.type==='expense' && !fallback.is_group ? fallback.id : null);
         const name = getCategoryName(categories, categoryId);
         const color = getCategoryColor(categories, categoryId);
         const amount = Number(transaction.amount) || 0;
@@ -357,7 +362,7 @@ export default function useReflectAnalysis({
         .reduce((sum, a) => sum + Number(a.planned_amount || 0), 0);
       return { ...item, planned };
     }).sort((a, b) => b.value - a.value);
-  }, [periodTransactions, categories, categoryAllocations]);
+  }, [periodTransactions, categories, categoryAllocations, recurringTransactions]);
 
   const cashFlow = useMemo(() => {
     if (isYear && desktopTimeline) {

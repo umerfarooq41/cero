@@ -1,7 +1,7 @@
 import CategoryIcon from '@/components/shared/CategoryIcon';
 import { SectionHeading as SharedSectionHeading } from '@/components/shared/WorkspacePrimitives';
 import { useMemo, useRef, useState } from 'react';
-import { BarChart3, ChartPie, LineChart, Target } from 'lucide-react';
+import { BarChart3, ChartPie, LineChart, Target, ChevronRight } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import {
   Area,
@@ -436,13 +436,13 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
                   {groupedSpendingBreakdown.map(category => (
                     <div key={category.id || category.name} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        {spendingMode==='groups'&&category.icon&&<CategoryIcon icon={category.icon} color={category.color} size="xs" bare/>}{category.children?<button type="button" aria-expanded={!!expandedGroups[category.id]} onClick={()=>setExpandedGroups(old=>({...old,[category.id]:!old[category.id]}))} className="min-w-0 text-left text-foreground hover:text-primary">{expandedGroups[category.id]?'▾':'▸'} {category.name}</button>:<span className="min-w-0 truncate text-foreground">{category.name}</span>}
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5"><CategoryIcon icon={category.icon||(category.children?'folder':category.id==='other-categories'?'folder':'tag')} color={category.color} size="xs" bare/>{category.children?<button type="button" aria-expanded={!!expandedGroups[category.id]} onClick={()=>setExpandedGroups(old=>({...old,[category.id]:!old[category.id]}))} className="flex min-w-0 flex-1 items-center gap-1 text-left text-foreground hover:text-primary"><span className="min-w-0 truncate">{category.name}</span><ChevronRight className={'size-3 shrink-0 text-muted-foreground '+(expandedGroups[category.id]?'rotate-90':'')}/></button>:<span className="min-w-0 truncate text-foreground">{category.name}</span>}</div>
                         <span className="flex shrink-0 items-center gap-4 font-semibold tabular-nums"><span className="hidden min-w-12 text-right font-normal text-muted-foreground lg:inline">{formatPercent(category.percent)}</span><CurrencyAmount amount={category.value} currency={currency} compact /></span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                         <div className="h-full rounded-full" style={{ width: `${Math.min(100, category.percent)}%`, backgroundColor: category.color }} />
                       </div>
-                      {category.children&&expandedGroups[category.id]&&<div className="space-y-2 border-l border-border pl-3 pt-2">{category.children.map(child=><div key={child.id} className="flex justify-between gap-2 text-xs"><span className="min-w-0 truncate text-muted-foreground">{child.name}</span><CurrencyAmount amount={child.value} currency={currency} compact/></div>)}</div>}
+                      {category.children&&expandedGroups[category.id]&&<div className="space-y-2 border-l border-border pl-3 pt-2">{category.children.map(child=><div key={child.id} className="flex justify-between gap-2 text-xs"><div className="flex min-w-0 flex-1 items-center gap-1.5"><CategoryIcon icon={child.icon||'tag'} color={child.color} size="xs" bare/><span className="min-w-0 truncate text-muted-foreground">{child.name}</span></div><CurrencyAmount amount={child.value} currency={currency} compact/></div>)}</div>}
                     </div>
                   ))}
                   <div className="flex justify-between gap-2 border-t border-border pt-2 text-sm font-semibold"><span>Total spending</span><CurrencyAmount amount={totalCategorySpend} currency={currency} compact/></div>
