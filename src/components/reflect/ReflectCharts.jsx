@@ -194,6 +194,8 @@ export default function ReflectCharts({
     : [];
   const safeSpendingTrend = Array.isArray(spendingTrend) ? spendingTrend : [];
   const [selectedDay, setSelectedDay] = useState(null);
+  const [spendingMode,setSpendingMode]=useState('categories');
+  const [expandedGroups,setExpandedGroups]=useState({});
   const [selectedCashFlowIndex, setSelectedCashFlowIndex] = useState(null);
   const [cashTooltipOpen, setCashTooltipOpen] = useState(false);
   const activeCashFlowIndex = selectedCashFlowIndex != null && selectedCashFlowIndex < safeCashFlow.length ? selectedCashFlowIndex : safeCashFlow.length - 1;
@@ -260,41 +262,23 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
   );
 
   const groupedSpendingBreakdown = useMemo(() => {
-    const sorted = [...safeSpendingBreakdown]
-      .filter((item) => Number(item.value || 0) > 0)
-      .sort((a, b) => Number(b.value || 0) - Number(a.value || 0));
-
-    const withPercents = sorted.map((item, index) => ({
-      ...item,
-      color: getThemeChartColor(index),
-      percent: totalCategorySpend > 0 ? (Number(item.value || 0) / totalCategorySpend) * 100 : 0,
-    }));
-
-    if (withPercents.length <= 4) {
-      return withPercents;
+    const sorted=[...safeSpendingBreakdown].filter(x=>Number(x.value)>0).sort((a,b)=>b.value-a.value);
+    let rows;
+    if(spendingMode==='groups'){
+      const groups=new Map();
+      for(const item of sorted){
+        if(!item.groupId){groups.set('category:'+item.id,{...item,id:'category:'+item.id});continue;}
+        const key='group:'+item.groupId;
+        if(!groups.has(key))groups.set(key,{id:key,name:item.groupName,color:item.groupColor,value:0,children:[]});
+        const g=groups.get(key);g.value+=Number(item.value);g.children.push(item);
+      }
+      rows=[...groups.values()].sort((a,b)=>b.value-a.value);
+    } else {
+      rows=sorted.slice(0,5);
+      if(sorted.length>5)rows.push({id:'other-categories',name:'Other categories',value:sorted.slice(5).reduce((sum,item)=>sum+Number(item.value),0)});
     }
-
-    const topItems = withPercents.slice(0, 4);
-    const otherItems = withPercents.slice(4);
-
-    const othersValue = otherItems.reduce(
-      (sum, item) => sum + Number(item.value || 0),
-      0
-    );
-
-    return [
-      ...topItems,
-      {
-        name: 'Others',
-        value: othersValue,
-        color: getThemeChartColor(4),
-        percent:
-          totalCategorySpend > 0
-            ? (othersValue / totalCategorySpend) * 100
-            : 0,
-      },
-    ];
-  }, [safeSpendingBreakdown, totalCategorySpend]);
+    return rows.map((item,index)=>({...item,color:item.color||getThemeChartColor(index),percent:totalCategorySpend>0?Number(item.value)/totalCategorySpend*100:0}));
+  },[safeSpendingBreakdown,totalCategorySpend,spendingMode]);
 
   return (
     <>
@@ -441,23 +425,26 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
               <ChartHeading
                 icon={ChartPie}
                 tone="warning"
-                title="Spending categories"
+                title="Spending breakdown"
                 subtitle="Share of total tracked expenses"
               />
+              <div className="mb-3 flex gap-4 border-b border-border" role="group" aria-label="Spending breakdown view">{['categories','groups'].map(mode=><button type="button" key={mode} aria-pressed={spendingMode===mode} onClick={()=>setSpendingMode(mode)} className={'border-b-2 pb-2 text-sm capitalize '+(spendingMode===mode?'border-primary text-primary font-medium':'border-transparent text-muted-foreground')}>{mode}</button>)}</div>
 
               {groupedSpendingBreakdown.length > 0 ? (
                 <div className="space-y-3">
                   {groupedSpendingBreakdown.map(category => (
                     <div key={category.id || category.name} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="min-w-0 truncate text-foreground">{category.name}</span>
+                        {category.children?<button type="button" aria-expanded={!!expandedGroups[category.id]} onClick={()=>setExpandedGroups(old=>({...old,[category.id]:!old[category.id]}))} className="min-w-0 text-left text-foreground hover:text-primary">{expandedGroups[category.id]?'▾':'▸'} {category.name}</button>:<span className="min-w-0 truncate text-foreground">{category.name}</span>}
                         <span className="flex shrink-0 items-center gap-4 font-semibold tabular-nums"><span className="hidden min-w-12 text-right font-normal text-muted-foreground lg:inline">{formatPercent(category.percent)}</span><CurrencyAmount amount={category.value} currency={currency} compact /></span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                         <div className="h-full rounded-full" style={{ width: `${Math.min(100, category.percent)}%`, backgroundColor: category.color }} />
                       </div>
+                      {category.children&&expandedGroups[category.id]&&<div className="space-y-2 border-l border-border pl-3 pt-2">{category.children.map(child=><div key={child.id} className="flex justify-between gap-2 text-xs"><span className="min-w-0 truncate text-muted-foreground">{child.name}</span><CurrencyAmount amount={child.value} currency={currency} compact/></div>)}</div>}
                     </div>
                   ))}
+                  <div className="flex justify-between gap-2 border-t border-border pt-2 text-sm font-semibold"><span>Total spending</span><CurrencyAmount amount={totalCategorySpend} currency={currency} compact/></div>
                 </div>
               ) : (
                 <div className="py-8 text-center">

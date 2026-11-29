@@ -1,3 +1,4 @@
+import { groupCategoryChoices } from '@/lib/categoryGroups';
 import {useState,useMemo} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useAuth} from '@/lib/AuthContext';
@@ -29,13 +30,15 @@ function CategoryPills({categories,value,onChange}){
  const [query,setQuery]=useState('');
  const [showAll,setShowAll]=useState(false);
  const eligible=categories.filter(c=>!c.is_group&&!c.is_archived&&['expense','income'].includes(c.type));
- const matching=eligible.filter(c=>c.name.toLowerCase().includes(query.trim().toLowerCase()));
+ const grouped=groupCategoryChoices(eligible,categories,query);
+ const matching=grouped.flatMap(g=>g.items);
  const ordered=[...matching].sort((a,b)=>Number(b.id===value)-Number(a.id===value));
  const visible=showAll||query.trim()?ordered:ordered.slice(0,8);
  return <div role="group" aria-labelledby="payee-category-label" className="space-y-2">
  {eligible.length>8&&<Input aria-label="Search categories" placeholder="Search categories" value={query} onChange={e=>setQuery(e.target.value)} className="h-9"/>}
- <div className="flex flex-wrap gap-1.5"><CompactChoiceChip selected={!value} onClick={()=>onChange('')}>None</CompactChoiceChip>{visible.map(c=><CompactChoiceChip key={c.id} selected={value===c.id} item={c} onClick={()=>onChange(c.id)}>{c.name}</CompactChoiceChip>)}</div>
- {!query.trim()&&matching.length>8&&<button type="button" onClick={()=>setShowAll(v=>!v)} className="text-sm text-primary">{showAll?'Show less':'View all ('+matching.length+')'}</button>}
+ <div className="flex flex-wrap gap-1.5"><CompactChoiceChip selected={!value} onClick={()=>onChange('')}>None</CompactChoiceChip>{!categories.some(c=>c.is_group)&&visible.map(c=><CompactChoiceChip key={c.id} selected={value===c.id} item={c} onClick={()=>onChange(c.id)}>{c.name}</CompactChoiceChip>)}</div>
+ {categories.some(c=>c.is_group)&&grouped.map(g=><div key={g.id} className="space-y-1"><p className="text-xs text-muted-foreground">{g.name}</p><div className="flex flex-wrap gap-1.5">{g.items.map(c=><CompactChoiceChip key={c.id} selected={value===c.id} item={c} onClick={()=>onChange(c.id)}>{c.name}</CompactChoiceChip>)}</div></div>)}
+ {!categories.some(c=>c.is_group)&&!query.trim()&&matching.length>8&&<button type="button" onClick={()=>setShowAll(v=>!v)} className="text-sm text-primary">{showAll?'Show less':'View all ('+matching.length+')'}</button>}
  {!matching.length&&<p className="text-xs text-muted-foreground">No matching categories.</p>}
  </div>;
 }

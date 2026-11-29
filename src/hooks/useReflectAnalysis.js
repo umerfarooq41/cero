@@ -334,7 +334,7 @@ export default function useReflectAnalysis({
   }, [isYear, expenses, plannedExpenses]);
 
   const spendingBreakdown = useMemo(() => {
-    const categorySpending = {};
+    const categorySpending = new Map();
 
     periodTransactions
       .filter((transaction) => transaction.type === 'expense')
@@ -344,19 +344,14 @@ export default function useReflectAnalysis({
         const color = getCategoryColor(categories, categoryId);
         const amount = Number(transaction.amount) || 0;
 
-        if (!categorySpending[name]) {
-          categorySpending[name] = {
-            name,
-            categoryId,
-            value: 0,
-            color,
-          };
-        }
-
-        categorySpending[name].value += amount;
+        const key=categoryId||'uncategorized';
+        const category=categories.find(c=>c.id===categoryId);
+        const group=categories.find(c=>c.id===category?.parent_id && c.is_group);
+        if (!categorySpending.has(key)) categorySpending.set(key,{id:key,name,categoryId,value:0,color,groupId:group?.id,groupName:group?.name,groupColor:group?.color});
+        categorySpending.get(key).value += amount;
       });
 
-    return Object.values(categorySpending).map(item => {
+    return [...categorySpending.values()].map(item => {
       const planned = categoryAllocations
         .filter(a => a.category_id === item.categoryId && (a.source_type === 'category' || (!a.source_type && !a.source_id)))
         .reduce((sum, a) => sum + Number(a.planned_amount || 0), 0);

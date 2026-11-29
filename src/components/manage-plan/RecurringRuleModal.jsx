@@ -1,3 +1,4 @@
+import { groupCategoryChoices } from '@/lib/categoryGroups';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import CategoryIcon, { iconNames } from '@/components/shared/CategoryIcon';
@@ -393,9 +394,7 @@ export default function RecurringRuleModal({
                 <SelectTrigger><SelectValue placeholder="No category" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">No category</SelectItem>
-                  {filteredCategories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
-                  ))}
+                  {groupCategoryChoices(filteredCategories,categories).map(g=><div key={g.id}>{categories.some(c=>c.is_group)&&<div className="px-2 py-1 text-xs font-medium text-muted-foreground">{g.name}</div>}{g.items.map(category=><SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}</div>)}
                 </SelectContent>
               </Select>
             </div>
