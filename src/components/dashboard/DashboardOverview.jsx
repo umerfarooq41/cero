@@ -1,4 +1,5 @@
 import { Area, AreaChart, Line, ComposedChart, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceDot } from 'recharts';
+import useChartScrub from '@/hooks/useChartScrub';
 import AllocationStatus from '@/components/shared/AllocationStatus';
 
 import { Link, useNavigate } from 'react-router-dom';
@@ -100,6 +101,8 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
     allocations: getDiscretionaryAllocations(authoritativeAllocations, categories),
     transactions, currentMonth, now: new Date(),
   });
+  const {index:paceIndex,selected:paceSelected,props:paceScrub}=useChartScrub(pace?.paceSeries.length??1,pace?.day??0,pace?.day??0);
+  const activePace=pace?.paceSeries[paceIndex];
   if (!pace) return <Card className={cardStyle + ' border-primary/20'}><CardContent className="cero-hero space-y-2 px-0 py-3">
     <div className="flex w-full flex-row items-center justify-between gap-2 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><Badge variant="secondary" className="text-[10px]">Plan needed</Badge></div>
     <p className="text-sm text-muted-foreground">Add a monthly expense-category allocation to calculate discretionary pace.</p>
@@ -110,15 +113,16 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
     <div className="relative">
       <div className="flex items-center justify-between gap-2 pr-10 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><span className={'text-sm font-medium '+statusColor}>{chip}</span></div>
       <div className="py-4 text-center"><p className="text-sm text-muted-foreground">Available today</p><Money value={pace.leftToday} formatCurrency={formatCurrency} className="cero-primary-amount mt-2"/><p className="mt-1 text-xs text-muted-foreground">Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</p></div>
-      <div className="h-[150px] w-full min-w-0" role="img" aria-label="Cumulative discretionary spending versus planned pace">
-        <ResponsiveContainer width="100%" height="100%"><ComposedChart data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
+      <div className="cero-chart-scrub h-[150px] w-full min-w-0 touch-pan-y" {...paceScrub} aria-label="Cumulative discretionary spending versus planned pace" aria-valuetext={String(activePace.day)}>
+        <ResponsiveContainer width="100%" height="100%"><ComposedChart accessibilityLayer={false} data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
           <XAxis dataKey="day" type="number" domain={[0,pace.daysInMonth]} ticks={[1,15,pace.daysInMonth]} tickFormatter={d=>d+' '+format(new Date(currentMonth+'-01T12:00:00'),'MMM')} axisLine={false} tickLine={false} tick={{fontSize:11,fill:'hsl(var(--muted-foreground))'}}/>
-          <YAxis hide domain={[0,'auto']}/><Tooltip labelFormatter={d=>d===0?'Month start':d+' '+format(new Date(currentMonth+'-01T12:00:00'),'MMM')} formatter={(v,n)=>[<Money value={v} formatCurrency={formatCurrency}/>,n==='ideal'?'Planned pace':'Actual spent']}/>
+          <YAxis hide domain={[0,'auto']}/>
           <Area type="linear" dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="hsl(var(--primary) / 0.09)" connectNulls={false} isAnimationActive={!reduced}/>
           <Line type="linear" dataKey="ideal" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 5" dot={false} strokeWidth={1.2} isAnimationActive={false}/>
-          <ReferenceDot x={pace.day} y={pace.spent} r={4} fill="hsl(var(--background))" stroke="hsl(var(--primary))" strokeWidth={2}/>
+          <ReferenceDot x={activePace.day} y={activePace.actual} r={4} fill="hsl(var(--background))" stroke="hsl(var(--primary))" strokeWidth={2}/>
         </ComposedChart></ResponsiveContainer>
       </div>
+      {paceSelected!==null&&<div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground"><span>{activePace.day===0?"Month start":activePace.day+" "+format(new Date(currentMonth+"-01T12:00:00"),"MMM")}</span><span className="text-primary">Actual <Money value={activePace.actual} formatCurrency={formatCurrency}/></span><span>Planned <Money value={activePace.ideal} formatCurrency={formatCurrency}/></span></div>}
       <div className="grid grid-cols-2 gap-3 pt-1 text-center">
         {[['Spent today',pace.spentToday],['Left this month',pace.remaining]].map(([label,value]) => <div key={label} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><Money value={value} formatCurrency={formatCurrency} className="cero-secondary-amount"/></div>)}
       </div>

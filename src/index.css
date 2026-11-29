@@ -2358,3 +2358,8 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-reflect-report-content[data-report="summary"]>.cero-reflect-budget-wrap{grid-column:1/-1;}
 .cero-reflect-report-content[data-report="summary"]>.cero-reflect-charts-wrap,.cero-reflect-net-worth{min-width:0;}
 }
+
+/* Chart touch scrubbing: no browser focus box on pointer interaction. */
+.cero-chart-scrub{touch-action:pan-y;user-select:none;-webkit-tap-highlight-color:transparent;}
+.cero-chart-scrub:focus:not(:focus-visible),.cero-chart-scrub .recharts-wrapper:focus,.cero-chart-scrub .recharts-surface:focus{outline:none!important;box-shadow:none!important;}
+.cero-chart-scrub:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:3px;}
