@@ -13,6 +13,7 @@ import {
 import {
   countVerifiedRecurringOccurrencesByRule,
   getRecurringMonthlyPlanAmount,
+  getOutstandingOccurrence,
   isDueNow,
   normalizeRuleType,
   RECURRING_SECTIONS,
@@ -24,7 +25,7 @@ function getSuggestedPaymentAmount(rule) {
 
   const plannedAmount = Number(rule.month_planned_amount || rule.amount || 0);
   const paidThisMonth = Number(rule.month_paid_amount || 0);
-  const remainingAmount = Math.max(0, plannedAmount - paidThisMonth);
+  const remainingAmount = rule.occurrence?.remaining ?? Math.max(0, plannedAmount - paidThisMonth);
 
   return remainingAmount > 0 ? String(remainingAmount) : "";
 }
@@ -102,11 +103,12 @@ export default function useRecurringItems({
                 ? Math.max(0, Number(plannedThisMonth || 0) - paidThisMonth)
                 : null,
               is_flexible_payment: isFlexiblePayment,
+              occurrence: getOutstandingOccurrence({...rule,next_due_date:normalizeRuleType(rule.type)==='transfer'&&(rule.payment_mode||'fixed')==='fixed'?getFixedDebtNextDueDate(rule,postedOccurrences):rule.next_due_date},allTransactions,allocations),
               is_month_done: paidThisMonth > 0,
             };
           }),
       ),
-    [accounts, allocations, allRecurringPaymentsByRule, recurringPaymentsByRule, recurringTransactions, verifiedOccurrencesByRule],
+    [accounts, allocations, allTransactions, allRecurringPaymentsByRule, recurringPaymentsByRule, recurringTransactions, verifiedOccurrencesByRule],
   );
 
   const recurringByType = useMemo(() => {
@@ -209,14 +211,14 @@ export default function useRecurringItems({
     const requestedAmount = Number(paymentAmount || 0);
     const fromAccount = accounts.find((account) => account.id === rule.account_id);
     const toAccount = accounts.find((account) => account.id === rule.to_account_id);
-    const alreadyPostedThisMonth = Number(rule.month_paid_amount || 0);
-    const plannedThisMonth = Number(rule.month_planned_amount || rule.amount || 0);
+    const alreadyPostedThisMonth = Number(isIncome ? rule.occurrence?.paid ?? rule.month_paid_amount ?? 0 : rule.month_paid_amount || 0);
+    const plannedThisMonth = Number(isIncome ? rule.occurrence?.planned ?? rule.month_planned_amount ?? rule.amount ?? 0 : rule.month_planned_amount || rule.amount || 0);
     const willMonthBeCovered =
       plannedThisMonth > 0 &&
       alreadyPostedThisMonth + requestedAmount >= plannedThisMonth - 0.005;
 
     if (isIncome && plannedThisMonth > 0 && alreadyPostedThisMonth >= plannedThisMonth - 0.005) {
-      toast.error("Planned income is already received for this month");
+      toast.error("This income occurrence is already received");
       return;
     }
 

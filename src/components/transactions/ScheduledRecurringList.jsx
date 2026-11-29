@@ -33,8 +33,8 @@ function RecurringPaymentDialog({dialog,accounts,categories,currency,formatCurre
  const rule=dialog.rule;if(!rule)return null;
  const type=normalizeRuleType(rule.type),isIncome=type==='income',isDebt=type==='transfer',flexible=isDebt&&(rule.payment_mode||'fixed')==='flexible',locked=!isIncome&&!flexible;
  const from=accounts.find(a=>a.id===rule.account_id),to=accounts.find(a=>a.id===rule.to_account_id),category=categories.find(c=>c.id===rule.category_id);
- const planned=Number(rule.month_planned_amount||rule.amount||0),paid=Number(rule.month_paid_amount||0),remaining=Math.max(0,planned-paid);
- return <ScheduledPostingDialog key={rule.id} dialog={dialog} title={isIncome?'Receive '+rule.name:isDebt?'Pay '+rule.name:'Post '+rule.name} description="Confirm the linked scheduled transaction." currency={currency} formatCurrencyElement={formatCurrencyElement} locked={locked} lockedAmount={Number(rule.amount||0)} scheduledDate={rule.next_due_date} accountLabel={isDebt?'Payment path':isIncome?'Deposit account':'Payment account'} accountText={isDebt?(from?.name||'Missing account')+' → '+(to?.name||'Missing destination'):from?.name||'Missing account'} details={[[ 'Category',category?.name],...(isIncome||flexible?[['Planned this month',formatCurrencyElement(planned,currency)],['Already posted',formatCurrencyElement(paid,currency)],['Remaining this month',formatCurrencyElement(remaining,currency)]]:[])]} saving={saving} disabled={!from||(isDebt&&!to)} actionLabel={isIncome?'Receive income':isDebt?flexible?(remaining>0?'Pay':'Add extra'):'Pay installment':'Post expense'}/>;
+ const planned=Number(isIncome?rule.occurrence?.planned??rule.amount??0:rule.month_planned_amount||rule.amount||0),paid=Number(isIncome?rule.occurrence?.paid??0:rule.month_paid_amount||0),remaining=Math.max(0,planned-paid);
+ return <ScheduledPostingDialog key={rule.id} dialog={dialog} title={isIncome?'Receive '+rule.name:isDebt?'Pay '+rule.name:'Post '+rule.name} description="Confirm the linked scheduled transaction." currency={currency} formatCurrencyElement={formatCurrencyElement} locked={locked} lockedAmount={Number(rule.amount||0)} scheduledDate={rule.next_due_date} accountLabel={isDebt?'Payment path':isIncome?'Deposit account':'Payment account'} accountText={isDebt?(from?.name||'Missing account')+' → '+(to?.name||'Missing destination'):from?.name||'Missing account'} details={[[ 'Category',category?.name],...(isIncome||flexible?[[isIncome?'Scheduled amount':'Planned this month',formatCurrencyElement(planned,currency)],['Already posted',formatCurrencyElement(paid,currency)],[isIncome?'Remaining for occurrence':'Remaining this month',formatCurrencyElement(remaining,currency)]]:[])]} saving={saving} disabled={!from||(isDebt&&!to)} actionLabel={isIncome?'Receive income':isDebt?flexible?(remaining>0?'Pay':'Add extra'):'Pay installment':'Post expense'}/>;
 }
 
 function ScheduledRecurringRow({
@@ -59,17 +59,13 @@ function ScheduledRecurringRow({
   const plannedThisMonth = Number(rule.month_planned_amount ?? baseAmount);
   const paidThisMonth = Number(rule.month_paid_amount || 0);
   const monthRemaining = Math.max(0, plannedThisMonth - paidThisMonth);
-  const isMonthCovered =
-    (flexibleCreditCard || isIncome) && plannedThisMonth > 0 && monthRemaining <= 0.005;
-  const displayAmount = (flexibleCreditCard || isIncome)
-    ? isMonthCovered
-      ? plannedThisMonth
-      : monthRemaining
-    : baseAmount;
+  const occurrence=rule.occurrence || {planned:baseAmount,paid:0,remaining:baseAmount};
+  const isMonthCovered=occurrence.planned>0&&occurrence.remaining<=0.005;
+  const displayAmount=occurrence.remaining;
   const fallbackIcon =
     type === "income" ? "income" : type === "transfer" ? "loan" : "receipt";
   const buttonLabel = isIncome
-    ? posting ? "Saving…" : isMonthCovered ? "Received" : !dueNow ? "Upcoming" : paidThisMonth > 0 ? "Receive remaining" : "Receive"
+    ? posting ? "Saving…" : isMonthCovered ? "Received" : !dueNow ? "Upcoming" : occurrence.paid > 0 ? "Receive remaining" : "Receive"
     : flexibleCreditCard
       ? posting ? "Saving…" : isMonthCovered ? "Add extra" : "Pay"
     : fixedDebt
@@ -121,13 +117,14 @@ function ScheduledRecurringRow({
         [isIncome ? "Deposit account" : "Payment account", account?.name],
         ["Destination account", toAccount?.name],
         ["Last posted", rule.last_posted_date],
+        ...(isIncome||flexibleCreditCard ? [["Posted this month",formatCurrencyElement(paidThisMonth,currency)]]:[]),
         ...(isDebt && debtTotal > 0 ? [["Total debt", formatCurrencyElement(debtTotal, currency)], ["Total paid", formatCurrencyElement(debtPaid, currency)], ["Remaining debt", formatCurrencyElement(Math.max(0,debtTotal-debtPaid), currency)]] : []),
         ["Note", rule.note],
       ]}
       subtitle={
         <div className="flex min-w-0 items-center gap-1.5 truncate">
           <span className="truncate">
-            {getRecurringFrequencyLabel(rule.frequency)} · {isIncome && isMonthCovered ? "Received this month" : status.label}
+            {getRecurringFrequencyLabel(rule.frequency)} · {status.label}
           </span>
           {!rule.is_active && (
             <ScheduledStatusBadge className="border-border bg-secondary text-muted-foreground">

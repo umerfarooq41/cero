@@ -226,3 +226,22 @@ export function isFlexibleCreditCardDebt(rule, toAccount) {
 export function isDueNow(status) {
   return status.key === "overdue" || status.key === "due_today";
 }
+
+// A scheduled row represents the outstanding occurrence, not the last calendar month's payment.
+export function getOutstandingOccurrence(rule, transactions = [], allocations = [], currentMonth = getCurrentMonthKey()) {
+  const due = String(rule?.next_due_date || '').slice(0,10);
+  const type = normalizeRuleType(rule.type);
+  const flexible = type === 'income' || (type === 'transfer' && rule.payment_mode === 'flexible');
+  const planned = Math.max(0, Number(flexible && due.slice(0,7) === currentMonth ? getRecurringMonthlyPlanAmount(rule, allocations) : rule.amount || 0));
+  const linked = transactions.filter(tx => tx.recurring_transaction_id === rule.id);
+  const paid = linked.filter(tx => {
+    const occurrence = String(tx.recurring_posted_for_date || '').slice(0,10);
+    if (occurrence) return occurrence === due;
+    return Boolean(due) && String(tx.date || '').slice(0,10) === due;
+  }).reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount||0)),0);
+  const total = Math.max(0,Number(rule.total_amount||0));
+  const totalPaid = linked.reduce((sum,tx)=>sum+Math.max(0,Number(tx.amount||0)),0);
+  const completed = Boolean(rule.completed_at) || (type==='transfer' && total>0 && totalPaid>=total-0.005);
+  const remaining = completed ? 0 : Math.max(0,Math.min(Math.round((planned-paid)*100)/100,type==='transfer'&&total>0?Math.max(0,total-totalPaid):Infinity));
+  return {planned,paid,remaining,completed,hasPosting:paid>0};
+}

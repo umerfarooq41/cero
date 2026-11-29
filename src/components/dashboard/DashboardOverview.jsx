@@ -15,6 +15,7 @@ import { calculateDiscretionaryPace } from '@/lib/dashboardPace';
 import UpcomingBillsPreview from '@/components/dashboard/UpcomingBillsPreview';
 import TransactionRow from '@/components/transactions/TransactionRow';
 import { getGoalProgress, getGoalRemaining, getGoalOccurrenceStatus, formatGoalDate, todayIsoDate } from '@/lib/goals';
+import useRecurringItems from '@/components/transactions/useRecurringItems';
 import useGoalItems from '@/components/transactions/useGoalItems';
 import { buildAuthoritativeScheduledAllocations, getAllocationSourceType, normalizeSourceType, getPlanCategoryType } from '@/lib/planData';
 
@@ -243,6 +244,7 @@ function ScheduledGoalsPreview({ goals, accounts, formatCurrency }) {
   </Section>;
 }
 export default function DashboardOverview({ currentMonth, allocations = [], budget = {}, transactions = [], allTransactions = [], categories = [], accounts = [], recurringTransactions = [], goals = [], savingsGoals = [], formatCurrency }) {
+  const { activeRecurring } = useRecurringItems({recurringTransactions,accounts,allocations,monthTransactions:transactions,allTransactions});
   const { activeGoals } = useGoalItems({ savingsGoals, allocations, currentMonth, monthTransactions: transactions, allTransactions, accounts, categories });
   const today = todayIsoDate();
   const upcomingGoals = activeGoals
@@ -261,7 +263,7 @@ export default function DashboardOverview({ currentMonth, allocations = [], budg
     <div className="cero-safe-hero mx-auto w-full max-w-3xl border-b border-border text-center"><Entrance index={0}><SafeCard allocations={allocations} categories={categories} transactions={transactions} recurringTransactions={recurringTransactions} savingsGoals={savingsGoals} allTransactions={allTransactions} currentMonth={currentMonth} formatCurrency={formatCurrency}/></Entrance></div>
     <div className="cero-dashboard-activity contents md:grid md:grid-cols-2 md:gap-4 md:pt-4 lg:grid-cols-2 lg:gap-8">
       <div className="contents">
-        <div className="contents md:order-2"><Entrance index={3}><UpcomingBillsPreview recurringTransactions={recurringTransactions} accounts={accounts} categories={categories} transactions={transactions} formatCurrency={formatCurrency} limit={3} className="cero-overview-section cero-upcoming-section !rounded-none !border-0 !bg-transparent !shadow-none !backdrop-blur-none !px-0"/></Entrance></div>
+        <div className="contents md:order-2"><Entrance index={3}><UpcomingBillsPreview recurringTransactions={activeRecurring} scheduledGoals={activeGoals} accounts={accounts} categories={categories} transactions={allTransactions} allocations={allocations} currentMonth={currentMonth} formatCurrency={formatCurrency} limit={3} className="cero-overview-section cero-upcoming-section !rounded-none !border-0 !bg-transparent !shadow-none !backdrop-blur-none !px-0"/></Entrance></div>
         <div className="contents md:order-1"><Entrance index={4}><Recent transactions={transactions} categories={categories} accounts={accounts} recurringTransactions={recurringTransactions} goals={goals} formatCurrency={formatCurrency}/></Entrance></div>
       </div>
     </div>

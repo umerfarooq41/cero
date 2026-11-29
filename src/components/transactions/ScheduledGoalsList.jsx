@@ -78,17 +78,7 @@ function ScheduledGoalRow({
         ? "Due today"
         : `${Math.abs(flexibleDaysLeft)}d overdue`;
 
-  const fixedDaysLeft = daysUntil(goal.next_due_date);
-  const fixedUsesMonths = ["quarterly", "yearly"].includes(goal.frequency);
-  const fixedCountdown = fixedDaysLeft === null
-    ? occurrenceStatus?.label || null
-    : fixedDaysLeft > 0
-      ? fixedUsesMonths
-        ? `Due in ${monthsFromDays(fixedDaysLeft)} mo`
-        : `Due in ${fixedDaysLeft}d`
-      : fixedDaysLeft === 0
-        ? "Due today"
-        : `Overdue ${Math.abs(fixedDaysLeft)}d`;
+  const fixedCountdown = occurrenceStatus?.label || null;
 
   return (
     <ScheduledItemCard
