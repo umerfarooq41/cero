@@ -2,7 +2,7 @@ import { useReducedMotion } from 'framer-motion';
 import useChartScrub from '@/hooks/useChartScrub';
 import { useMemo,useState,useEffect } from 'react';
 import { format,subMonths,parseISO } from 'date-fns';
-import { Area,AreaChart,ResponsiveContainer,XAxis,YAxis,Tooltip,ReferenceDot } from 'recharts';
+import { Area,AreaChart,ResponsiveContainer,XAxis,YAxis,ReferenceDot } from 'recharts';
 import { reconstructNetWorth } from '@/lib/netWorthHistory';
 import { toLocalIsoDate } from '@/lib/dashboardPace';
 import { supabase } from '@/lib/supabase';

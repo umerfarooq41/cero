@@ -2363,3 +2363,8 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-chart-scrub{touch-action:pan-y;user-select:none;-webkit-tap-highlight-color:transparent;}
 .cero-chart-scrub:focus:not(:focus-visible),.cero-chart-scrub .recharts-wrapper:focus,.cero-chart-scrub .recharts-surface:focus{outline:none!important;box-shadow:none!important;}
 .cero-chart-scrub:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:3px;}
+
+/* Some touch browsers mark a tapped slider focus-visible; only keyboard navigation gets an indicator. */
+.cero-chart-scrub,.cero-chart-scrub:focus,.cero-chart-scrub:focus-visible,.cero-chart-scrub :focus,.cero-chart-scrub :focus-visible{outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important;}
+.cero-chart-scrub[data-keyboard="true"]:focus-visible{outline:2px solid hsl(var(--ring))!important;outline-offset:3px;}
+.cero-chart-scrub,.cero-chart-scrub .recharts-wrapper,.cero-chart-scrub svg{touch-action:pan-y;}

@@ -112,17 +112,16 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
   return <Card className={cardStyle}><CardContent className="cero-hero relative space-y-2 px-0 py-3">
     <div className="relative">
       <div className="flex items-center justify-between gap-2 pr-10 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><span className={'text-sm font-medium '+statusColor}>{chip}</span></div>
-      <div className="py-4 text-center"><p className="text-sm text-muted-foreground">Available today</p><Money value={pace.leftToday} formatCurrency={formatCurrency} className="cero-primary-amount mt-2"/><p className="mt-1 text-xs text-muted-foreground">Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</p></div>
+      <div className="py-4 text-center"><p className="text-sm text-muted-foreground">{paceSelected===null?"Available today":activePace.day===0?"Month start":activePace.day+" "+format(new Date(currentMonth+"-01T12:00:00"),"MMM yyyy")+" · Cumulative spent"}</p><Money value={paceSelected===null?pace.leftToday:activePace.actual} formatCurrency={formatCurrency} className="cero-primary-amount mt-2"/><p className="mt-1 text-xs text-muted-foreground">{paceSelected===null?<>Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</>:<>Planned pace: <Money value={activePace.ideal} formatCurrency={formatCurrency}/></>}</p></div>
       <div className="cero-chart-scrub h-[150px] w-full min-w-0 touch-pan-y" {...paceScrub} aria-label="Cumulative discretionary spending versus planned pace" aria-valuetext={String(activePace.day)}>
         <ResponsiveContainer width="100%" height="100%"><ComposedChart accessibilityLayer={false} data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
           <XAxis dataKey="day" type="number" domain={[0,pace.daysInMonth]} ticks={[1,15,pace.daysInMonth]} tickFormatter={d=>d+' '+format(new Date(currentMonth+'-01T12:00:00'),'MMM')} axisLine={false} tickLine={false} tick={{fontSize:11,fill:'hsl(var(--muted-foreground))'}}/>
           <YAxis hide domain={[0,'auto']}/>
-          <Area type="linear" dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="hsl(var(--primary) / 0.09)" connectNulls={false} isAnimationActive={!reduced}/>
-          <Line type="linear" dataKey="ideal" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 5" dot={false} strokeWidth={1.2} isAnimationActive={false}/>
+          <Area type="linear" activeDot={false} dot={false} dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="hsl(var(--primary) / 0.09)" connectNulls={false} isAnimationActive={false}/>
+          <Line type="linear" activeDot={false} dataKey="ideal" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 5" dot={false} strokeWidth={1.2} isAnimationActive={false}/>
           <ReferenceDot x={activePace.day} y={activePace.actual} r={4} fill="hsl(var(--background))" stroke="hsl(var(--primary))" strokeWidth={2}/>
         </ComposedChart></ResponsiveContainer>
       </div>
-      {paceSelected!==null&&<div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground"><span>{activePace.day===0?"Month start":activePace.day+" "+format(new Date(currentMonth+"-01T12:00:00"),"MMM")}</span><span className="text-primary">Actual <Money value={activePace.actual} formatCurrency={formatCurrency}/></span><span>Planned <Money value={activePace.ideal} formatCurrency={formatCurrency}/></span></div>}
       <div className="grid grid-cols-2 gap-3 pt-1 text-center">
         {[['Spent today',pace.spentToday],['Left this month',pace.remaining]].map(([label,value]) => <div key={label} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><Money value={value} formatCurrency={formatCurrency} className="cero-secondary-amount"/></div>)}
       </div>
