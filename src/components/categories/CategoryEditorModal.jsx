@@ -172,7 +172,7 @@ export default function CategoryEditorModal({
         </div>
 
         <div className="space-y-4 py-2">
-          {allowGroups&&<div className="space-y-1.5"><label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Create as</label><div className="grid grid-cols-2 gap-2">{[false,true].map(group=><button key={String(group)} type="button" aria-pressed={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId(\x27\x27);}} className={cn("rounded-lg px-3 py-2 text-sm font-medium",isGroup===group?"bg-primary text-primary-foreground":"bg-secondary text-muted-foreground")}>{group?"Group":"Category"}</button>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
+          {allowGroups&&<div className="space-y-1.5"><label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Create as</label><div className="grid grid-cols-2 gap-2">{[false,true].map(group=><button key={String(group)} type="button" aria-pressed={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId('');}} className={cn("rounded-lg px-3 py-2 text-sm font-medium",isGroup===group?"bg-primary text-primary-foreground":"bg-secondary text-muted-foreground")}>{group?"Group":"Category"}</button>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Name
