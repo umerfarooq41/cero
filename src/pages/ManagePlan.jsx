@@ -88,7 +88,7 @@ export default function ManagePlan() {
 
       <main className="cero-page-content mx-auto w-full max-w-7xl px-4 py-3 pb-28 md:pb-8 lg:px-8 lg:py-3 lg:pb-8">
 
-        <nav aria-label="Manage plan sections" className="cero-workplace-tabs mb-4 flex gap-6 border-b border-border">{managePlanTabs.filter(tab=>!['monthly-plan','categories'].includes(tab.value)).map(tab => <WorkspaceTab key={tab.value} active={activeTab === tab.value} onClick={() => changeTab(tab.value)}>{tab.desktopLabel || tab.label}</WorkspaceTab>)}</nav>
+        <nav aria-label="Manage plan sections" className="cero-workplace-tabs mb-2 flex gap-6 border-b border-border workspace:mb-4">{managePlanTabs.filter(tab=>!['monthly-plan','categories'].includes(tab.value)).map(tab => <WorkspaceTab key={tab.value} active={activeTab === tab.value} onClick={() => changeTab(tab.value)}>{tab.desktopLabel || tab.label}</WorkspaceTab>)}</nav>
         <AnimatePresence mode="wait" initial={false}>
           <AppTabPanel key={activeTab} className="animate-child">
             {renderPanel()}
