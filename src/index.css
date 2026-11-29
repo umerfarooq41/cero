@@ -2349,3 +2349,12 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
  .cero-reflect-period-navigation>button[aria-label$="period"]:not([role="combobox"]){flex-shrink:0;}
  .cero-desktop-workspace nav[aria-label="Reflect reports"]>button{flex:0 0 auto!important;}
 }
+
+@media(min-width:1024px){
+.cero-desktop-workspace .cero-dashboard-overview .cero-safe-hero{grid-column:1;grid-row:2/4;}
+.cero-desktop-workspace .cero-dashboard-overview .cero-dashboard-activity{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;gap:12px;border:0;padding:0;}
+.cero-desktop-workspace .cero-dashboard-overview .cero-overview-allocation{grid-row:1;}
+.cero-reflect-report-content[data-report="summary"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;align-items:start;}
+.cero-reflect-report-content[data-report="summary"]>.cero-reflect-budget-wrap{grid-column:1/-1;}
+.cero-reflect-report-content[data-report="summary"]>.cero-reflect-charts-wrap,.cero-reflect-net-worth{min-width:0;}
+}

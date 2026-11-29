@@ -17,6 +17,7 @@ export function calculateDiscretionaryPace({ allocations = [], transactions = []
   const today = toLocalIsoDate(now);
   const spentByCategory = new Map();
   let spent = 0, spentToday = 0;
+  const spentByDay = new Map();
   for (const t of transactions) {
     if (t.type !== 'expense' || !plannedByCategory.has(t.category_id)) continue;
     if (t.recurring_transaction_id || t.recurring_posted_for_date || t.goal_contribution_id || t.savings_goal_id || t.goal_id) continue;
@@ -27,6 +28,8 @@ export function calculateDiscretionaryPace({ allocations = [], transactions = []
     const amount = Math.max(0, number(t.amount));
     if (!amount) continue;
     spent += amount;
+    const dayNumber=Number(date.slice(8,10));
+    spentByDay.set(dayNumber,(spentByDay.get(dayNumber)||0)+amount);
     spentByCategory.set(t.category_id, (spentByCategory.get(t.category_id) || 0) + amount);
     if (date === today) spentToday += amount;
   }
@@ -53,10 +56,12 @@ export function calculateDiscretionaryPace({ allocations = [], transactions = []
       shareOfSpend: spent ? categorySpent / spent * 100 : 0 };
   }).sort((a, b) => b.spent - a.spent || String(a.categoryId).localeCompare(String(b.categoryId)));
   const top = categories[0];
+  let cumulative=0;
+  const paceSeries=Array.from({length:daysInMonth+1},(_,d)=>{ cumulative+=spentByDay.get(d)||0; return {day:d,ideal:money(budget*d/daysInMonth),actual:d<=day?money(cumulative):null}; });
   return { budget, spent, spentToday, remaining: Math.max(0, money(budget - spent)),
     allowance, leftToday, averageDaily, projected, difference, daysRemaining, daysInMonth, day,
     overBudget, status: overBudget ? 'overBudget' : difference > tolerance ? 'over' : difference < -tolerance ? 'under' : 'track',
     spentPct: Math.min(100, spent / budget * 100),
     timePct: Math.min(100, day / daysInMonth * 100),
-    categories, topDriver: top?.spent > 0 ? { categoryId: top.categoryId, spent: top.spent, share: top.shareOfSpend } : null };
+    paceSeries, categories, topDriver: top?.spent > 0 ? { categoryId: top.categoryId, spent: top.spent, share: top.shareOfSpend } : null };
 }

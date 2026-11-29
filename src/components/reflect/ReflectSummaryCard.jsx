@@ -372,11 +372,10 @@ export default function ReflectSummaryCard({
     </div>
   );
   if (desktop) return <div className="space-y-4">
-    {section !== "budget" && <section aria-label="Financial summary" className="cero-reflect-desktop-summary grid grid-cols-3 gap-6 border-b border-border pb-5">
+    {section !== "budget" && <section aria-label="Financial summary" className="cero-reflect-desktop-summary grid grid-cols-2 gap-6 border-b border-border pb-5">
       {[
         ['Operating cash flow',netCashFlow,netCashFlow < 0 ? 'text-destructive' : 'text-[hsl(var(--success))]',[['Income received',income],['Expenses',expenses]]],
-        ['Total tracked allocation',totalTrackedOutflow,'',[['Debt paid',trackedDebt],['Goal savings',trackedSavings],['After debt & savings',netCashFlow - trackedDebt - trackedSavings]]],
-        ['Current net worth',netWorth,netWorth < 0 ? 'text-destructive' : '',[['Assets',totalAssets],['Liabilities',totalLiabilities]]]
+        ['Total tracked allocation',totalTrackedOutflow,'',[['Debt paid',trackedDebt],['Goal savings',trackedSavings],['After debt & savings',netCashFlow - trackedDebt - trackedSavings]]]
       ].map(([label,value,tone,rows]) => <div key={label} className="min-w-0"><h3 className="text-sm font-medium text-muted-foreground">{label}</h3><p className={`my-2 cero-primary-amount tabular-nums ${tone}`}>{money(value)}</p><div className="space-y-2">{rows.map(([name,amount]) => <MoneyRow key={name} label={name} amount={amount} currency={currency}/>)}</div></div>)}
     </section>}
     {section !== "summary" && <section className="max-w-3xl space-y-4" aria-label="Budget health"><SectionHeading title="Budget health" icon={Activity}/>{plannedExpenses > 0 ? <><div className="flex items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">Expense budget {remaining < 0 ? 'over' : 'remaining'}</p><p className={`mt-1 text-2xl font-semibold ${remaining < 0 ? 'text-destructive' : ''}`}>{money(Math.abs(remaining))}</p></div><span className={remaining < 0 ? 'text-destructive' : 'text-muted-foreground'}>{Math.round(used)}% used</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${remaining < 0 ? 'bg-destructive' : 'bg-primary'}`} style={{width: `${Math.max(0,Math.min(100,used))}%`}}/></div><div className="flex justify-between text-sm text-muted-foreground"><span>Spent {money(expenses)}</span><span>Planned {money(plannedExpenses)}</span></div></> : <p className="text-sm text-muted-foreground">No expense budget planned for this period.</p>}</section>}
@@ -386,18 +385,12 @@ export default function ReflectSummaryCard({
       {section !== "budget" && <section className="cero-reflect-summary-section px-0 py-3">
         <SectionHeading title="Cash flow" icon={Wallet}/><div className="cero-hero cero-reflect-cashflow text-center py-3"><p className="text-sm text-muted-foreground">Operating cash flow</p><p className={cn('cero-primary-amount mt-2',netCashFlow < 0 ? 'text-destructive' : 'text-[hsl(var(--success))]')}>{money(netCashFlow)}</p><p className="mt-1 text-xs text-muted-foreground">Before debt payments and goal savings</p></div>
         <div className="grid grid-cols-2 gap-3 text-center py-3">{metric('Income received',income)}{metric('Expenses',expenses)}</div>
-        <div className="border-t border-border py-3"><div className="flex items-center justify-between gap-2"><p className="text-sm text-muted-foreground">Current net worth</p><p className="cero-secondary-amount">{money(netWorth)}</p></div>{totalAssets > 0 && totalLiabilities >= 0 && <><div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-destructive"><div className="bg-[hsl(var(--success))]" style={{width: `${100 * totalAssets / (totalAssets + totalLiabilities)}%`}}/></div><div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>Assets {(100 * totalAssets / (totalAssets + totalLiabilities)).toFixed(1)}%</span><span>Liabilities {(100 * totalLiabilities / (totalAssets + totalLiabilities)).toFixed(1)}%</span></div></>}</div>
         <details className="group border-t border-border/60">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
             <span>Financial details</span>
             <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"/>
           </summary>
           <div className="space-y-4 pb-4 pt-1">
-            <div className="space-y-1">
-              <h4 className="pb-1 text-xs font-medium text-muted-foreground">Net worth breakdown</h4>
-              <MoneyRow label="Assets" amount={totalAssets} currency={currency}/>
-              <MoneyRow label="Liabilities" amount={totalLiabilities} currency={currency}/>
-            </div>
             <div className="space-y-1 border-t border-border/60 pt-3">
               <h4 className="pb-1 text-xs font-medium text-muted-foreground">{isYear ? "Yearly allocations" : "Monthly allocations"}</h4>
               <MoneyRow label="Debt paid" amount={trackedDebt} currency={currency}/>

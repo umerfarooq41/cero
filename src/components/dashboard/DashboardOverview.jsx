@@ -1,3 +1,4 @@
+import { Area, AreaChart, Line, ComposedChart, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceDot } from 'recharts';
 import AllocationStatus from '@/components/shared/AllocationStatus';
 
 import { Link, useNavigate } from 'react-router-dom';
@@ -103,23 +104,20 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
     <div className="flex w-full flex-row items-center justify-between gap-2 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><Badge variant="secondary" className="text-[10px]">Plan needed</Badge></div>
     <p className="text-sm text-muted-foreground">Add a monthly expense-category allocation to calculate discretionary pace.</p>
   </CardContent></Card>;
-  const remainingPct = pace.allowance > 0 ? Math.max(0, Math.min(1, pace.leftToday / pace.allowance)) : 0;
   const statusColor = pace.status === 'overBudget' ? 'text-destructive' : pace.status === 'over' ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-400';
   const chip = pace.status === 'overBudget' ? 'Over budget' : pace.status === 'track' ? 'On track' : pace.status === 'over' ? 'Over pace' : 'Under pace';
   return <Card className={cardStyle}><CardContent className="cero-hero relative space-y-2 px-0 py-3">
     <div className="relative">
-      <div className="flex items-center justify-between gap-2 pr-10 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/></div>
-      <div className="relative mx-auto mt-2 w-full max-w-[290px]">
-        <svg viewBox="0 0 280 153" className="block w-full" role="img" aria-label={Math.round(remainingPct * 100) + '% of daily allowance remaining'}>
-          <path d="M 16 140 A 124 124 0 0 1 264 140" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" className="text-muted"/>
-          {remainingPct > 0 && <motion.path d="M 16 140 A 124 124 0 0 1 264 140" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" className="text-primary" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: remainingPct }} transition={{ duration: reduced ? 0 : 0.85, ease: [0.22, 1, 0.36, 1] }}/>}
-        </svg>
-        <div className="absolute inset-x-8 bottom-3 flex flex-col items-center gap-1 text-center">
-          <p className="text-xs text-muted-foreground">Available to spend today</p>
-          <Money value={pace.leftToday} formatCurrency={formatCurrency} className="cero-primary-amount leading-none"/>
-          <p className="text-xs text-muted-foreground">Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</p>
-          <p className={'text-xs font-medium '+statusColor}>{chip}</p>
-        </div>
+      <div className="flex items-center justify-between gap-2 pr-10 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><span className={'text-sm font-medium '+statusColor}>{chip}</span></div>
+      <div className="py-4 text-center"><p className="text-sm text-muted-foreground">Available today</p><Money value={pace.leftToday} formatCurrency={formatCurrency} className="cero-primary-amount mt-2"/><p className="mt-1 text-xs text-muted-foreground">Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</p></div>
+      <div className="h-[150px] w-full min-w-0" role="img" aria-label="Cumulative discretionary spending versus planned pace">
+        <ResponsiveContainer width="100%" height="100%"><ComposedChart data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
+          <XAxis dataKey="day" type="number" domain={[0,pace.daysInMonth]} ticks={[1,15,pace.daysInMonth]} tickFormatter={d=>d+' '+format(new Date(currentMonth+'-01T12:00:00'),'MMM')} axisLine={false} tickLine={false} tick={{fontSize:11,fill:'hsl(var(--muted-foreground))'}}/>
+          <YAxis hide domain={[0,'auto']}/><Tooltip labelFormatter={d=>d===0?'Month start':d+' '+format(new Date(currentMonth+'-01T12:00:00'),'MMM')} formatter={(v,n)=>[<Money value={v} formatCurrency={formatCurrency}/>,n==='ideal'?'Planned pace':'Actual spent']}/>
+          <Area type="linear" dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="hsl(var(--primary) / 0.09)" connectNulls={false} isAnimationActive={!reduced}/>
+          <Line type="linear" dataKey="ideal" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 5" dot={false} strokeWidth={1.2} isAnimationActive={false}/>
+          <ReferenceDot x={pace.day} y={pace.spent} r={4} fill="hsl(var(--background))" stroke="hsl(var(--primary))" strokeWidth={2}/>
+        </ComposedChart></ResponsiveContainer>
       </div>
       <div className="grid grid-cols-2 gap-3 pt-1 text-center">
         {[['Spent today',pace.spentToday],['Left this month',pace.remaining]].map(([label,value]) => <div key={label} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><Money value={value} formatCurrency={formatCurrency} className="cero-secondary-amount"/></div>)}
@@ -255,18 +253,10 @@ export default function DashboardOverview({ currentMonth, allocations = [], budg
   return <div className="cero-dashboard-overview mx-auto max-w-3xl md:max-w-none">
     <AllocationStatus amount={num(budget.leftToAllocate)} formatCurrency={formatCurrency} to="/plan" className="cero-overview-allocation mx-auto mb-2 max-w-3xl" style={{order:-2}}/>
     <div className="cero-safe-hero mx-auto w-full max-w-3xl border-b border-border text-center"><Entrance index={0}><SafeCard allocations={allocations} categories={categories} transactions={transactions} recurringTransactions={recurringTransactions} savingsGoals={savingsGoals} allTransactions={allTransactions} currentMonth={currentMonth} formatCurrency={formatCurrency}/></Entrance></div>
-    <div className="cero-monthly-overview mx-auto w-full max-w-3xl border-b border-border !py-4 text-center lg:!py-5">
-      <div className="mb-4 text-left">
-        <SectionHeading title="Monthly overview" icon={LayoutDashboard}/>
-        
-      </div>
-      <MonthlyAllocationDetails budget={budget} transactions={transactions} formatCurrency={formatCurrency}/>
-    </div>
     <div className="cero-dashboard-activity contents md:grid md:grid-cols-2 md:gap-4 md:pt-4 lg:grid-cols-2 lg:gap-8">
       <div className="contents">
         <div className="contents md:order-2"><Entrance index={3}><UpcomingBillsPreview recurringTransactions={recurringTransactions} accounts={accounts} categories={categories} transactions={transactions} formatCurrency={formatCurrency} limit={3} className="cero-overview-section cero-upcoming-section !rounded-none !border-0 !bg-transparent !shadow-none !backdrop-blur-none !px-0"/></Entrance></div>
         <div className="contents md:order-1"><Entrance index={4}><Recent transactions={transactions} categories={categories} accounts={accounts} recurringTransactions={recurringTransactions} goals={goals} formatCurrency={formatCurrency}/></Entrance></div>
-        <div className="contents md:order-3">{upcomingGoals.length > 0 && <Entrance index={5}><ScheduledGoalsPreview goals={upcomingGoals} accounts={accounts} formatCurrency={formatCurrency}/></Entrance>}</div>
       </div>
     </div>
   </div>;

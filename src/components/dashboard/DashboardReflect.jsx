@@ -1,5 +1,6 @@
 import { WorkspaceTab, SectionHeading } from '@/components/shared/WorkspacePrimitives';
 import { useMemo, useState } from 'react';
+import NetWorthTrend from '@/components/reflect/NetWorthTrend';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { format } from 'date-fns';
 import {
@@ -313,8 +314,8 @@ export default function DashboardReflect() {
   const currency = useCurrency();
 
   const { data: categories = [] } = useCategories();
-  const { data: allTransactions = [] } = useAllTransactions();
-  const { data: accounts = [] } = useAccounts();
+  const { data: allTransactions = [], isSuccess: historyReady } = useAllTransactions();
+  const { data: accounts = [], isSuccess: accountsReady } = useAccounts();
   const { data: settings = {} } = useUserSettings();
   const { data: savingsGoals = [] } = useSavingsGoals();
   const { data: recurringTransactions = [] } = useRecurringTransactions();
@@ -535,6 +536,7 @@ export default function DashboardReflect() {
         />
       </div>
 
+      {report === "summary" && <div className="cero-reflect-net-worth"><NetWorthTrend accounts={accounts} transactions={allTransactions} ready={historyReady&&accountsReady} currency={currency} netWorth={netWorth} totalAssets={totalAssets} totalLiabilities={totalLiabilities}/></div>}
       <div className={report !== 'goals' ? 'hidden' : 'animate-child'}>
         <ReflectDeepAnalysis
           isYear={isYear}
