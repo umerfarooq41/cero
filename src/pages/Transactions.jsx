@@ -51,7 +51,7 @@ export default function Transactions() {
           {activeTab === 'history' && <button type="button" onClick={() => navigate('/add-transaction', { state: { backgroundLocation: location } })} className="cero-add-action cero-desktop-only-action"><span aria-hidden="true">+</span><span>Add</span></button>}
         </div>
 
-        {activeTab === "history" && <div className="mb-3"><MonthSelector currentMonth={currentMonth} onChange={setCurrentMonth} subtitle={null} bare className="max-w-[240px]"/></div>}
+
         <AnimatePresence mode="wait" initial={false}>
           <AppTabPanel key={activeTab}>
             {activeTab === 'history' ? (

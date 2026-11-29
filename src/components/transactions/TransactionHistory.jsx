@@ -1,5 +1,6 @@
 import { categoryFilterOptions } from '@/lib/categoryGroups';
 import { WorkspaceTab } from '@/components/shared/WorkspacePrimitives';
+import MonthSelector from '@/components/shared/MonthSelector';
 import { useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
@@ -565,7 +566,7 @@ export default function TransactionHistory({ currentMonth, onMonthChange }) {
 
   return (
     <div>
-      <div className="mb-2 text-xs text-muted-foreground">{globalScope ? `${filtered.length} transactions found · ${scopeLabel}` : `${filtered.length} posted transactions`}</div>
+      <div className="mb-2 flex min-w-0 items-center justify-between gap-2"><MonthSelector currentMonth={currentMonth} onChange={nextMonth=>{onMonthChange(nextMonth);setSelectedDate('');setDateMode('month');}} subtitle={null} bare className="max-w-[240px]"/><span className="shrink-0 text-right text-xs text-muted-foreground">{filtered.length} transactions</span></div>{globalScope&&<p className="mb-1 text-xs text-muted-foreground">{scopeLabel}</p>}
       <div className="cero-history-search mb-2 flex items-center gap-2 animate-child">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -574,7 +575,7 @@ export default function TransactionHistory({ currentMonth, onMonthChange }) {
             placeholder="Find transactions..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="h-10 rounded-md pl-9 pr-9"
+            className="h-9 rounded-md pl-9 pr-9"
           />
 
           {search && (

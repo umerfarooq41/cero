@@ -55,16 +55,16 @@ export default function MonthSelector({
         if (info.offset.x > 40) goToPreviousMonth();
       }}
       className={cn(
-        'cero-period-control',
+        'cero-period-control cero-compact-period',
         bare
-          ? 'flex w-full min-w-0 touch-pan-y select-none items-center justify-center gap-1 bg-transparent'
+          ? 'flex w-fit max-w-full min-w-0 touch-pan-y select-none items-center justify-start gap-1 bg-transparent'
           : 'flex w-full max-w-md touch-pan-y select-none items-center justify-center gap-1 rounded-md bg-transparent',
         className
       )}
     >
       <button
         type="button"
-        disabled={disabled} aria-label="Previous month" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-30" onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
+        disabled={disabled} aria-label="Previous month" className="flex h-9 w-8 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-foreground hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-30" onPointerUp={(event) => { if (event.pointerType !== 'mouse') event.currentTarget.blur(); }}
         onClick={goToPreviousMonth}
       >
         <ChevronLeft className="h-4 w-4" />
@@ -98,7 +98,7 @@ export default function MonthSelector({
         )}
       </motion.button>) : (
         <Select value={currentMonth} onValueChange={changeMonth} disabled={disabled}>
-          <SelectTrigger aria-label="Select month" className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-center text-sm font-medium [&>span]:flex [&>span]:flex-1 [&>span]:justify-center">
+          <SelectTrigger aria-label="Select month" className="h-9 min-w-0 w-auto flex-1 rounded-md border-0 bg-transparent px-1 text-center text-sm font-medium [&>span]:flex [&>span]:flex-1 [&>span]:justify-center">
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="center">
@@ -109,7 +109,7 @@ export default function MonthSelector({
 
       <button
         type="button"
-        disabled={disabled} aria-label="Next month" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-30"
+        disabled={disabled} aria-label="Next month" className="flex h-9 w-8 shrink-0 items-center justify-center rounded-md border-0 bg-transparent text-foreground hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-30"
         onClick={goToNextMonth}
       >
         <ChevronRight className="h-4 w-4" />
