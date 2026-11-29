@@ -9,7 +9,7 @@ import { Gauge, LayoutDashboard, ChevronRight, Receipt, Target, Info } from 'luc
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { calculateDiscretionaryPace } from '@/lib/dashboardPace';
 import UpcomingBillsPreview from '@/components/dashboard/UpcomingBillsPreview';
@@ -96,11 +96,14 @@ function AllowancePopover({ children }) {
 }
 function SafeCard({ allocations, categories, transactions, recurringTransactions, savingsGoals, allTransactions, currentMonth, formatCurrency }) {
   const reduced = useReducedMotion();
-  const authoritativeAllocations = buildAuthoritativeScheduledAllocations({ allocations, recurringTransactions, savingsGoals, currentMonth, allTransactions });
-  const pace = calculateDiscretionaryPace({
-    allocations: getDiscretionaryAllocations(authoritativeAllocations, categories),
-    transactions, currentMonth, now: new Date(),
-  });
+  const todayKey = new Date().toDateString();
+  const pace = useMemo(()=>{
+    const authoritativeAllocations = buildAuthoritativeScheduledAllocations({ allocations, recurringTransactions, savingsGoals, currentMonth, allTransactions });
+    return calculateDiscretionaryPace({
+      allocations: getDiscretionaryAllocations(authoritativeAllocations, categories),
+      transactions, currentMonth, now: new Date(),
+    });
+  },[allocations,categories,transactions,recurringTransactions,savingsGoals,allTransactions,currentMonth,todayKey]);
   const {index:paceIndex,selected:paceSelected,props:paceScrub}=useChartScrub(pace?.paceSeries.length??1,pace?.day??0,pace?.day??0);
   const activePace=pace?.paceSeries[paceIndex];
   if (!pace) return <Card className={cardStyle + ' border-primary/20'}><CardContent className="cero-hero space-y-2 px-0 py-3">
@@ -114,11 +117,11 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
       <div className="flex items-center justify-between gap-2 pr-10 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><span className={'text-sm font-medium '+statusColor}>{chip}</span></div>
       <div className="py-4 text-center"><p className="text-sm text-muted-foreground">{paceSelected===null?"Available today":activePace.day===0?"Month start":activePace.day+" "+format(new Date(currentMonth+"-01T12:00:00"),"MMM yyyy")+" · Cumulative spent"}</p><Money value={paceSelected===null?pace.leftToday:activePace.actual} formatCurrency={formatCurrency} className="cero-primary-amount mt-2"/><p className="mt-1 text-xs text-muted-foreground">{paceSelected===null?<>Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</>:<>Planned pace: <Money value={activePace.ideal} formatCurrency={formatCurrency}/></>}</p></div>
       <div className="cero-chart-scrub h-[150px] w-full min-w-0 touch-pan-y" {...paceScrub} aria-label="Cumulative discretionary spending versus planned pace" aria-valuetext={String(activePace.day)}>
-        <ResponsiveContainer width="100%" height="100%"><ComposedChart accessibilityLayer={false} data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
+        <ResponsiveContainer width="100%" height="100%"><ComposedChart key={currentMonth} accessibilityLayer={false} data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
           <XAxis dataKey="day" type="number" domain={[0,pace.daysInMonth]} ticks={[1,15,pace.daysInMonth]} tickFormatter={d=>d+' '+format(new Date(currentMonth+'-01T12:00:00'),'MMM')} axisLine={false} tickLine={false} tick={{fontSize:11,fill:'hsl(var(--muted-foreground))'}}/>
           <YAxis hide domain={[0,'auto']}/>
-          <Area type="linear" activeDot={false} dot={false} dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="hsl(var(--primary) / 0.09)" connectNulls={false} isAnimationActive={false}/>
-          <Line type="linear" activeDot={false} dataKey="ideal" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 5" dot={false} strokeWidth={1.2} isAnimationActive={false}/>
+          <Area type="linear" activeDot={false} dot={false} dataKey="actual" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="hsl(var(--primary) / 0.09)" connectNulls={false} isAnimationActive={!reduced} animationDuration={650} animationEasing="ease-out"/>
+          <Line type="linear" activeDot={false} dataKey="ideal" stroke="hsl(var(--muted-foreground))" strokeDasharray="4 5" dot={false} strokeWidth={1.2} isAnimationActive={!reduced} animationDuration={650} animationEasing="ease-out"/>
           <ReferenceDot x={activePace.day} y={activePace.actual} r={4} fill="hsl(var(--background))" stroke="hsl(var(--primary))" strokeWidth={2}/>
         </ComposedChart></ResponsiveContainer>
       </div>

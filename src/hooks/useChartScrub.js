@@ -17,7 +17,7 @@ export default function useChartScrub(count, defaultIndex, maxIndex=count-1){
    onPointerDown:e=>{
      setKeyboard(false);
      gesture.current={x:e.clientX,y:e.clientY,id:e.pointerId,mode:'pending'};
-     if(e.pointerType==='mouse')pick(e);
+     pick(e);
    },
    onPointerMove:e=>{
      if(e.pointerType==='mouse'){setKeyboard(false);pick(e);return;}
@@ -27,18 +27,19 @@ export default function useChartScrub(count, defaultIndex, maxIndex=count-1){
        const dx=Math.abs(e.clientX-g.x),dy=Math.abs(e.clientY-g.y);
        if(Math.max(dx,dy)<5)return;
        g.mode=dx>=dy?'horizontal':'vertical';
-       if(g.mode==='vertical')return;
+       if(g.mode==='vertical'){setSelected(null);return;}
        e.currentTarget.setPointerCapture(e.pointerId);
      }
      pick(e);
    },
    onPointerUp:e=>{
-     if(gesture.current?.mode==='pending')pick(e);
      gesture.current=null;
+     if(e.pointerType!=='mouse')setSelected(null);
    },
    onPointerCancel:()=>{gesture.current=null;setSelected(null);},
-   onPointerLeave:e=>{if(e.pointerType==='mouse'&&!keyboard)setSelected(null);},
-   onBlur:()=>{setKeyboard(false);},
+   onLostPointerCapture:e=>{if(e.pointerType!=='mouse'){gesture.current=null;setSelected(null);}},
+   onPointerLeave:e=>{if(e.pointerType==='mouse'||!e.currentTarget.hasPointerCapture(e.pointerId)){gesture.current=null;setSelected(null);}},
+   onBlur:()=>{setKeyboard(false);setSelected(null);},
    onKeyDown:e=>{if(['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key)){setKeyboard(true);e.preventDefault();if(e.key==='Escape')setSelected(null);else setSelected(e.key==='Home'?0:e.key==='End'?limit:Math.max(0,Math.min(limit,index+(e.key==='ArrowLeft'?-1:1))));}}
  };
  return {index,selected,reset:()=>setSelected(null),props};
