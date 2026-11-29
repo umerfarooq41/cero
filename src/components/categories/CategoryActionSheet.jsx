@@ -34,13 +34,13 @@ export default function CategoryActionSheet({ category, open, onClose, onEdit, o
             <span className="text-sm font-medium">Edit Category</span>
           </button>
 
-          {!category.parent_id && onAddSub && (
+          {category.is_group && onAddSub && (
             <button
               onClick={() => { onAddSub(category); onClose(); }}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-accent transition-colors text-left"
             >
               <Plus className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Add Subcategory</span>
+              <span className="text-sm font-medium">Add category</span>
             </button>
           )}
 

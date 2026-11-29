@@ -80,6 +80,7 @@ export default function CategoryEditorModal({
   parentCategories = [],
   initialType = 'expense',
   editingCategory = null,
+  allowGroups = false,
 }) {
 
 
@@ -89,8 +90,10 @@ export default function CategoryEditorModal({
   const [color, setColor] = useState(COLORS[0]);
   const [parentId, setParentId] = useState('');
   const [saving, setSaving] = useState(false);
+  const [isGroup,setIsGroup]=useState(false);
 
-  const isEditing = !!editingCategory;
+  const isEditing = !!editingCategory?.id;
+  const groupSchemaReady=parentCategories.some(c=>Object.prototype.hasOwnProperty.call(c,'is_group'));
 
   useEffect(() => {
     if (!open) return;
@@ -101,12 +104,14 @@ export default function CategoryEditorModal({
       setIcon(editingCategory.icon || 'tag');
       setColor(editingCategory.color || COLORS[0]);
       setParentId(editingCategory.parent_id || '');
+      setIsGroup(Boolean(editingCategory.is_group));
     } else {
       setName('');
       setType(initialType);
       setIcon('tag');
       setColor(randomColor());
       setParentId('');
+      setIsGroup(false);
     }
 
 
@@ -124,13 +129,14 @@ export default function CategoryEditorModal({
           type,
           icon,
           color,
-          parent_id: parentId && parentId !== 'none' ? parentId : undefined,
+          parent_id: !isGroup && parentId && parentId !== 'none' ? parentId : null,
+          ...(allowGroups && (groupSchemaReady || isGroup) ? {is_group:isGroup}:{}),
         },
         editingCategory?.id
       );
 
       onClose();
-    } finally {
+    } catch { /* caller displays the save error; keep editor open */ } finally {
       setSaving(false);
     }
   };
@@ -138,7 +144,7 @@ export default function CategoryEditorModal({
   const filteredParents = parentCategories.filter(
     (category) =>
       category.type === type &&
-      !category.parent_id &&
+      !category.parent_id && !category.is_archived && (category.is_group || category.id===editingCategory?.parent_id) &&
       category.id !== editingCategory?.id
   );
 
@@ -147,7 +153,7 @@ export default function CategoryEditorModal({
       <DialogContent className="sm:max-w-md app-desktop-editor">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Edit Category' : 'New Category'}
+            {isEditing ? (isGroup?'Edit Group':'Edit Category') : (isGroup?'New Group':'New Category')}
           </DialogTitle>
         </DialogHeader>
 
@@ -166,6 +172,7 @@ export default function CategoryEditorModal({
         </div>
 
         <div className="space-y-4 py-2">
+          {allowGroups&&<div className="space-y-1.5"><label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Create as</label><div className="grid grid-cols-2 gap-2">{[false,true].map(group=><button key={String(group)} type="button" aria-pressed={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId(\x27\x27);}} className={cn("rounded-lg px-3 py-2 text-sm font-medium",isGroup===group?"bg-primary text-primary-foreground":"bg-secondary text-muted-foreground")}>{group?"Group":"Category"}</button>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Name
@@ -208,10 +215,10 @@ export default function CategoryEditorModal({
             </div>
           </div>
 
-          {filteredParents.length > 0 && (
+          {!isGroup && (
             <div className="space-y-1.5">
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Parent optional
+                Parent group (optional)
               </label>
 
               <Select
@@ -221,10 +228,10 @@ export default function CategoryEditorModal({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="None top-level" />
+                  <SelectValue placeholder="None — standalone" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">None top-level</SelectItem>
+                  <SelectItem value="none">None — standalone</SelectItem>
                   {filteredParents.map((parent) => (
                     <SelectItem key={parent.id} value={parent.id}>
                       {parent.name}
@@ -294,7 +301,7 @@ export default function CategoryEditorModal({
           {editingCategory?.id && onDelete && <Button type="button" variant="ghost" className="text-destructive mr-auto" disabled={saving} onClick={()=>onDelete(editingCategory)}>Delete category</Button>}
           {editingCategory?.id && onArchive && <Button type="button" variant="outline" disabled={saving} onClick={()=>onArchive(editingCategory)}>Archive</Button>}
           <Button onClick={handleSave} disabled={saving || !name.trim()}>
-            {saving ? 'Saving…' : isEditing ? 'Save Changes' : 'Create category'}
+            {saving ? 'Saving…' : isEditing ? 'Save Changes' : isGroup?'Create group':'Create category'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -22,7 +22,7 @@ import { useCategories } from '@/hooks/useBudgetData';
 
 export default function ManageCategoriesPanel({embedded=false,request=null}) {
   const queryClient = useQueryClient();
-  const { data: categories = [] } = useCategories();
+  const { data: categories = [] } = useCategories(true);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
@@ -62,6 +62,7 @@ export default function ManageCategoriesPanel({embedded=false,request=null}) {
     } catch (error) {
       console.error('Category save failed:', error);
       toast.error(error.message || 'Could not save category');
+      throw error;
     }
   };
 
@@ -84,7 +85,7 @@ export default function ManageCategoriesPanel({embedded=false,request=null}) {
       await categoriesApi.delete(category.id);
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setDeleteTarget(null);
-      toast.success('Category deleted');
+      toast.success(category.is_group?'Group deleted; categories preserved':'Category deleted');
     } catch (error) {
       console.error('Category delete failed:', error);
       toast.error(error.message || 'Could not delete category');
@@ -206,6 +207,7 @@ export default function ManageCategoriesPanel({embedded=false,request=null}) {
         onSave={handleSave}
         onDelete={embedded ? category=>{setEditorOpen(false);setDeleteTarget(category);} : undefined}
         onArchive={embedded ? category=>{setEditorOpen(false);handleArchive(category);} : undefined}
+        allowGroups
         parentCategories={activeCategories}
         initialType={editingCategory?._preseed ? editingCategory.type : defaultType}
         editingCategory={
@@ -239,7 +241,7 @@ export default function ManageCategoriesPanel({embedded=false,request=null}) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete "{deleteTarget?.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              This is permanent. Any transactions or budget allocations linked to this category will lose their category reference. Consider archiving instead to preserve historical data.
+              {deleteTarget?.is_group ? `This group contains ${categories.filter(c=>c.parent_id===deleteTarget.id).length} categories. They will become standalone categories. All their transactions, allocations and recurring rules will be preserved.` : 'This is permanent. Any transactions or budget allocations linked to this category will lose their category reference. Consider archiving instead to preserve historical data.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -260,7 +262,7 @@ export default function ManageCategoriesPanel({embedded=false,request=null}) {
               onClick={() => handleDelete(deleteTarget)}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {deleteTarget?.is_group?'Delete group':'Delete'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

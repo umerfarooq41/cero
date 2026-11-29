@@ -107,6 +107,7 @@ export default function RecurringRuleModal({
 
   const filteredCategories = useMemo(() => {
     return categories.filter((category) => {
+      if(category.is_group) return false;
       const type = normalizeCategoryType(category.type);
 
       if (form.type === 'income') return type === 'income';

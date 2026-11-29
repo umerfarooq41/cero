@@ -28,7 +28,7 @@ function Money({value,currency}) {
 function CategoryPills({categories,value,onChange}){
  const [query,setQuery]=useState('');
  const [showAll,setShowAll]=useState(false);
- const eligible=categories.filter(c=>!c.is_archived&&['expense','income'].includes(c.type));
+ const eligible=categories.filter(c=>!c.is_group&&!c.is_archived&&['expense','income'].includes(c.type));
  const matching=eligible.filter(c=>c.name.toLowerCase().includes(query.trim().toLowerCase()));
  const ordered=[...matching].sort((a,b)=>Number(b.id===value)-Number(a.id===value));
  const visible=showAll||query.trim()?ordered:ordered.slice(0,8);

@@ -120,7 +120,7 @@ export default function CategoryCreatorModal({
   };
 
   const filteredParents = parentCategories.filter(
-    (c) => c.type === type && !c.parent_id
+    (c) => c.type === type && !c.parent_id && c.is_group && !c.is_archived
   );
 
   return (
@@ -188,7 +188,7 @@ export default function CategoryCreatorModal({
           {filteredParents.length > 0 && (
             <div className="space-y-1.5">
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Parent optional
+                Parent group (optional)
               </label>
               <Select
                 value={parentId || 'none'}

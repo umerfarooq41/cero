@@ -24,14 +24,14 @@ import {
 } from '@/lib/budgetLogic';
 import { useAuth } from '@/lib/AuthContext';
 
-export function useCategories() {
+export function useCategories(includeArchived = false) {
   const { session } = useAuth();
 
   return useQuery({
-    queryKey: ['categories', session?.user?.id],
+    queryKey: includeArchived ? ['categories', session?.user?.id, 'all'] : ['categories', session?.user?.id],
     queryFn: async () => {
       const categories = await categoriesApi.list();
-      return categories.filter(c => !c.is_archived);
+      return includeArchived ? categories : categories.filter(c => !c.is_archived);
     },
     enabled: Boolean(session?.user?.id),
   });

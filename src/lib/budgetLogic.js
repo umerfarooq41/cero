@@ -243,8 +243,8 @@ export function findAutoSweepTargets(accounts = [], categories = [], amount = 0)
     sourceCandidates[0];
 
   const savingsCategory =
-    categories.find((category) => category.type === 'savings' && !category.parent_id) ||
-    categories.find((category) => category.type === 'savings');
+    categories.find((category) => category.type === 'savings' && !category.is_group && !category.parent_id) ||
+    categories.find((category) => category.type === 'savings' && !category.is_group);
 
   return {
     sourceAccount,

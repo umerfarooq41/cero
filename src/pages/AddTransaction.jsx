@@ -300,6 +300,7 @@ export default function AddTransaction() {
   }, [transferPurpose, transferPurposeOptions, type, isEditing, readyEditId, id]);
 
   const filteredCategories = categories.filter((category) => {
+    if(category.is_group) return false;
     const categoryType = normalizeCategoryType(category.type);
 
     if (type === 'expense') {

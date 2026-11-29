@@ -36,7 +36,7 @@ export function getRuleCategoryId(rule) {
 }
 
 export function isLeafCategory(category, categories = []) {
-  return !categories.some((item) => item.parent_id === category.id);
+  return !category.is_group && !categories.some((item) => item.parent_id === category.id);
 }
 
 function getFrequencyKey(value) {
