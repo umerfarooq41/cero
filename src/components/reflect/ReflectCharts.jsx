@@ -1,3 +1,4 @@
+import CategoryIcon from '@/components/shared/CategoryIcon';
 import { SectionHeading as SharedSectionHeading } from '@/components/shared/WorkspacePrimitives';
 import { useMemo, useRef, useState } from 'react';
 import { BarChart3, ChartPie, LineChart, Target } from 'lucide-react';
@@ -269,7 +270,7 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
       for(const item of sorted){
         if(!item.groupId){groups.set('category:'+item.id,{...item,id:'category:'+item.id});continue;}
         const key='group:'+item.groupId;
-        if(!groups.has(key))groups.set(key,{id:key,name:item.groupName,color:item.groupColor,value:0,children:[]});
+        if(!groups.has(key))groups.set(key,{id:key,name:item.groupName,color:item.groupColor,icon:item.groupIcon,value:0,children:[]});
         const g=groups.get(key);g.value+=Number(item.value);g.children.push(item);
       }
       rows=[...groups.values()].sort((a,b)=>b.value-a.value);
@@ -435,7 +436,7 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
                   {groupedSpendingBreakdown.map(category => (
                     <div key={category.id || category.name} className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        {category.children?<button type="button" aria-expanded={!!expandedGroups[category.id]} onClick={()=>setExpandedGroups(old=>({...old,[category.id]:!old[category.id]}))} className="min-w-0 text-left text-foreground hover:text-primary">{expandedGroups[category.id]?'▾':'▸'} {category.name}</button>:<span className="min-w-0 truncate text-foreground">{category.name}</span>}
+                        {spendingMode==='groups'&&category.icon&&<CategoryIcon icon={category.icon} color={category.color} size="xs" bare/>}{category.children?<button type="button" aria-expanded={!!expandedGroups[category.id]} onClick={()=>setExpandedGroups(old=>({...old,[category.id]:!old[category.id]}))} className="min-w-0 text-left text-foreground hover:text-primary">{expandedGroups[category.id]?'▾':'▸'} {category.name}</button>:<span className="min-w-0 truncate text-foreground">{category.name}</span>}
                         <span className="flex shrink-0 items-center gap-4 font-semibold tabular-nums"><span className="hidden min-w-12 text-right font-normal text-muted-foreground lg:inline">{formatPercent(category.percent)}</span><CurrencyAmount amount={category.value} currency={currency} compact /></span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">

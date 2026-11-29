@@ -8,7 +8,7 @@ export function groupCategoryChoices(items=[], categories=items, query=''){
   const parent=parents.get(item.parent_id);
   if(term&&!String(item.name||'').toLowerCase().includes(term)&&!String(parent?.name||'').toLowerCase().includes(term))continue;
   const id=parent?.id||'standalone';
-  if(!buckets.has(id))buckets.set(id,{id,name:parent?.name||'Standalone categories',items:[]});
+  if(!buckets.has(id))buckets.set(id,{id,name:parent?.name||'Standalone categories',icon:parent?.icon,color:parent?.color,items:[]});
   buckets.get(id).items.push(item);
  }
  return [...buckets.values()].sort((a,b)=>a.id==='standalone'?1:b.id==='standalone'?-1:a.name.localeCompare(b.name));

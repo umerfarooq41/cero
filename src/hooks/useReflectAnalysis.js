@@ -347,7 +347,7 @@ export default function useReflectAnalysis({
         const key=categoryId||'uncategorized';
         const category=categories.find(c=>c.id===categoryId);
         const group=categories.find(c=>c.id===category?.parent_id && c.is_group);
-        if (!categorySpending.has(key)) categorySpending.set(key,{id:key,name,categoryId,value:0,color,groupId:group?.id,groupName:group?.name,groupColor:group?.color});
+        if (!categorySpending.has(key)) categorySpending.set(key,{id:key,name,categoryId,value:0,color,groupId:group?.id,groupName:group?.name,groupColor:group?.color,groupIcon:group?.icon,icon:category?.icon});
         categorySpending.get(key).value += amount;
       });
 

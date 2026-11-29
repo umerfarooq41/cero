@@ -47,7 +47,7 @@ export default function ManageCategoriesPanel({embedded=false,request=null}) {
     setEditorOpen(true);
   };
 
-  useEffect(()=>{if(!request||request.kind==='archived')return;const category=categories.find(item=>item.id===request.row?.id);if(request.kind==='subcategory'&&category)openAddSub(category);else if(category){setEditingCategory(category);setDefaultType(category.type);setEditorOpen(true);}else if(!request.row)openNew(request.type);},[request]);
+  useEffect(()=>{if(!request||request.kind==='archived'||request.kind==='groups')return;const category=categories.find(item=>item.id===request.row?.id);if(request.kind==='subcategory'&&category)openAddSub(category);else if(category){setEditingCategory(category);setDefaultType(category.type);setEditorOpen(true);}else if(!request.row)openNew(request.type);},[request]);
   const handleSave = async (data, existingId) => {
     try {
       if (existingId) {
@@ -97,7 +97,7 @@ export default function ManageCategoriesPanel({embedded=false,request=null}) {
 
   return (
     <div className="space-y-3 lg:space-y-5">
-      <div className={embedded&&request?.kind!=='archived'?"hidden":"contents"}>
+      <div className={embedded&&!['archived','groups'].includes(request?.kind)?"hidden":"contents"}>
       {archivedCategories.length > 0 && (
         <div className="flex justify-end">
           <Button type="button" variant="ghost" size="sm" onClick={() => setShowArchived((value) => !value)} className="gap-1.5 rounded-xl text-xs text-muted-foreground">

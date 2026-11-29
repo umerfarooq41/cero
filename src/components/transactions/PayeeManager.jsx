@@ -1,3 +1,4 @@
+import CategoryIcon from '@/components/shared/CategoryIcon';
 import { groupCategoryChoices } from '@/lib/categoryGroups';
 import {useState,useMemo} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
@@ -37,7 +38,7 @@ function CategoryPills({categories,value,onChange}){
  return <div role="group" aria-labelledby="payee-category-label" className="space-y-2">
  {eligible.length>8&&<Input aria-label="Search categories" placeholder="Search categories" value={query} onChange={e=>setQuery(e.target.value)} className="h-9"/>}
  <div className="flex flex-wrap gap-1.5"><CompactChoiceChip selected={!value} onClick={()=>onChange('')}>None</CompactChoiceChip>{!categories.some(c=>c.is_group)&&visible.map(c=><CompactChoiceChip key={c.id} selected={value===c.id} item={c} onClick={()=>onChange(c.id)}>{c.name}</CompactChoiceChip>)}</div>
- {categories.some(c=>c.is_group)&&grouped.map(g=><div key={g.id} className="space-y-1"><p className="text-xs text-muted-foreground">{g.name}</p><div className="flex flex-wrap gap-1.5">{g.items.map(c=><CompactChoiceChip key={c.id} selected={value===c.id} item={c} onClick={()=>onChange(c.id)}>{c.name}</CompactChoiceChip>)}</div></div>)}
+ {categories.some(c=>c.is_group)&&grouped.map(g=><div key={g.id} className="space-y-1"><div className="flex items-center gap-1 text-xs text-muted-foreground">{g.icon&&<CategoryIcon icon={g.icon} color={g.color} size="xs" bare/>}{g.name}</div><div className="flex flex-wrap gap-1.5">{g.items.map(c=><CompactChoiceChip key={c.id} selected={value===c.id} item={c} onClick={()=>onChange(c.id)}>{c.name}</CompactChoiceChip>)}</div></div>)}
  {!categories.some(c=>c.is_group)&&!query.trim()&&matching.length>8&&<button type="button" onClick={()=>setShowAll(v=>!v)} className="text-sm text-primary">{showAll?'Show less':'View all ('+matching.length+')'}</button>}
  {!matching.length&&<p className="text-xs text-muted-foreground">No matching categories.</p>}
  </div>;
