@@ -1,3 +1,4 @@
+import FinancialSummaryMetrics from '@/components/shared/FinancialSummaryMetrics';
 import { WorkspaceAddButton, WorkspaceTab, RegisterHeader, RegisterRow, RegisterInspector } from '@/components/shared/WorkspacePrimitives';
 import MobileHeaderActions from '@/components/layout/MobileHeaderActions';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -533,10 +534,8 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
         {selected&&<><Button variant="ghost" size="icon" disabled={!canWrite} className="size-7" aria-label="Edit selected item" onClick={editSelected}><Pencil className="size-3.5"/></Button><Button variant="ghost" size="icon" className="hidden workspace:inline-flex size-7" aria-label="Clear selection" onClick={()=>setSelectedKey(null)}><X className="size-4"/></Button></>}
       </div>
       <section className={cn("relative space-y-2",!selected&&"hidden workspace:block")}>
-        {selected&&<button type="button" aria-label="Edit selected item" disabled={!canWrite} onClick={editSelected} className="absolute right-0 top-0 -translate-y-1 rounded p-1 text-muted-foreground hover:text-primary workspace:hidden"><Pencil className="size-3.5"/></button>}
-        <div className={cn(selected?"grid grid-cols-3 gap-2 pr-5 workspace:pr-0":"space-y-2")}>
-          {balanceItems.map(([label,value])=><div key={label} className={cn("min-w-0",selected?"flex flex-col gap-1":"flex justify-between gap-2 text-sm")}><span className="text-xs text-muted-foreground">{label}</span><span className={cn("cero-amount-nowrap tabular-nums text-sm font-medium",label==='Remaining'&&activeType==='expense'&&value<0&&"text-destructive",label==='Remaining'&&activeType==='expense'&&value>0&&"text-emerald-600 dark:text-emerald-400")}>{formatCurrency(value)}</span></div>)}
-        </div>
+        {selected&&<div className="flex justify-end workspace:hidden"><button type="button" aria-label="Edit selected item" disabled={!canWrite} onClick={editSelected} className="rounded p-1 text-muted-foreground hover:text-primary"><Pencil className="size-3.5"/></button></div>}
+        {selected?<FinancialSummaryMetrics items={balanceItems.map(([label,value])=>[label,formatCurrency(value),label==='Remaining'&&activeType==='expense'?(value<0?'text-destructive':value>0?'text-emerald-600 dark:text-emerald-400':undefined):undefined])}/>:<div className="space-y-2">{balanceItems.map(([label,value])=><div key={label} className="flex justify-between gap-2 text-sm"><span className="text-xs text-muted-foreground">{label}</span><span className="tabular-nums text-sm font-medium">{formatCurrency(value)}</span></div>)}</div>}
         {selected?<div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Tracked share" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,Math.max(0,summaryPlanned>0?Math.round(summaryTracked/summaryPlanned*100):summaryTracked>0?100:0))}><div className="h-full rounded-full bg-primary" style={{width:Math.min(100,Math.max(0,summaryPlanned>0?summaryTracked/summaryPlanned*100:summaryTracked>0?100:0))+'%'}}/></div>: [['Budget funding',unifiedTotals.budgetFunding],['Left to allocate',unifiedTotals.leftToAllocate]].map(([label,value])=><div key={label} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{label}</span><span className="tabular-nums">{formatCurrency(value)}</span></div>)}
       </section>
       {selectedRules.length>0&&<section className="space-y-2 border-t border-border/60 pt-2">
