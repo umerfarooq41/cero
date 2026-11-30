@@ -2410,3 +2410,11 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-account-register .cero-inline-detail-row .cero-detail-panel{padding:8px 10px 12px!important;}
 .cero-account-register .cero-inline-detail-row .cero-detail-section>div:first-child{align-items:center;}
 .cero-account-register .cero-inline-detail-row .cero-detail-section{line-height:1.5;}
+
+/* Settings: moderate section spacing, comfortable controls. */
+.cero-desktop-workspace .cero-settings-page .settings-section{margin-bottom:12px!important;}
+.cero-desktop-workspace .cero-settings-page .settings-section:last-of-type{margin-bottom:0!important;}
+.cero-desktop-workspace .cero-settings-page .settings-section-header{padding-block:8px!important;}
+.cero-desktop-workspace .cero-settings-page .settings-row{min-height:52px;padding-block:9px;gap:12px;}
+.cero-settings-page .settings-row button[data-slot="button"]{border-radius:8px;}
+@media(min-width:1024px){.cero-desktop-workspace .cero-settings-page .settings-section{margin-bottom:18px!important;}}

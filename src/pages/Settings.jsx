@@ -367,7 +367,7 @@ export default function Settings() {
         
       />
 
-      <main className="cero-settings-page cero-page-content mx-auto w-full max-w-4xl px-4 py-2 pb-24 md:px-5 md:pb-8 lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-3">
+      <main className="cero-settings-page cero-page-content mx-auto w-full max-w-4xl px-4 py-2 pb-10 md:px-5 md:pb-8 lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-3">
         <SettingsSection
           title="Account"
           description="Manage sign-in status and account access."
@@ -379,7 +379,6 @@ export default function Settings() {
               tone="blue"
               label={user.user_metadata?.full_name || user.email}
               description={user.email}
-              stackOnMobile
             >
               <Button
                 variant="outline"
@@ -499,7 +498,7 @@ export default function Settings() {
           </SettingRow>
         </SettingsSection>
 
-        <SettingsSection title="Management" description="Manage reusable transaction information." tone="blue">
+        <SettingsSection title="Management" description="Manage reusable account and transaction information." tone="blue">
           <SettingRow icon={User} tone="blue" label="Payees" description="Rename, merge or organize payees">
             <Button variant="outline" size="sm" onClick={()=>navigate('/settings/payees')}>Manage</Button>
           </SettingRow>
@@ -531,7 +530,7 @@ export default function Settings() {
             label="Auto-Sweep"
             description={settings.budgetLogic.autoSweepSurplus
               ? `${accounts.find((a) => a.id === settings.budgetLogic.autoSweepSourceAccountId)?.name || 'From'} → ${accounts.find((a) => a.id === settings.budgetLogic.autoSweepDestinationAccountId)?.name || 'To'} · ${settings.budgetLogic.autoSweepAmountMode === 'fixed' ? 'Fixed' : settings.budgetLogic.autoSweepAmountMode === 'percent' ? 'Percent' : 'Surplus'} · ${settings.budgetLogic.autoSweepExecutionMode === 'automatic' ? 'Automatic' : 'Ask first'}`
-              : 'Record a transfer between Cero accounts after month-end, using surplus, a fixed amount or a percentage. Choose automatic posting or approval first.'}
+              : 'Automatically or manually transfer surplus, a fixed amount or a percentage after month-end.'}
             onClick={() => {
               if (!requireOnline()) return;
               setShowAutoSweepDialog(true);
