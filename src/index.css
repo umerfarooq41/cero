@@ -2424,3 +2424,21 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-account-fields .cero-account-input-row,.cero-account-fields section>button[aria-expanded]{min-height:58px;padding-block:9px;}
 .cero-account-fields .cero-account-value-input::placeholder{color:hsl(var(--muted-foreground));}
 @media(max-width:1023px){.cero-account-register .cero-account-data-row:hover{background:transparent!important;}.cero-account-register .cero-account-mobile-meta{font-size:12px!important;line-height:1.4;}}
+
+/* Shared flat expanded register rhythm for Plan and Accounts. */
+@media(max-width:1023px){
+ .cero-desktop-workspace :is(.cero-plan-table,.cero-account-register) .cero-inline-detail-row .cero-detail-panel{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important;padding:8px 10px 12px!important;}
+ .cero-desktop-workspace .cero-plan-table .cero-plan-row-expanded{background:transparent!important;}
+ .cero-desktop-workspace .cero-plan-table .cero-plan-row-expanded th[scope="row"]{color:hsl(var(--primary));}
+ .cero-desktop-workspace .cero-plan-table .cero-inline-detail-row>td{border-bottom:1px solid hsl(var(--border)/.6);}
+ .cero-desktop-workspace .cero-plan-table .cero-compact-plan-details{gap:10px;}
+ .cero-desktop-workspace .cero-plan-table .cero-plan-tracked-progress{margin-block:4px;}
+ .cero-desktop-workspace .cero-plan-table .cero-quick-allocation .cero-allocation-action{min-height:36px!important;padding-block:6px;}
+ .cero-desktop-workspace .cero-account-register .cero-inline-detail-row>td{padding:2px 0 4px!important;border-bottom:1px solid hsl(var(--border)/.6);}
+ .cero-desktop-workspace .cero-account-register .cero-account-activity{gap:5px;}
+ .cero-desktop-workspace .cero-account-register .cero-mobile-activity-month{margin-block:0!important;min-height:32px!important;}
+ .cero-desktop-workspace .cero-account-register .cero-mobile-activity-month>div{gap:6px;}
+ .cero-desktop-workspace .cero-account-register .cero-account-recent{border-top:1px solid hsl(var(--border)/.6)!important;padding-top:10px!important;gap:4px;}
+ .cero-desktop-workspace .cero-account-register .cero-account-recent-row{min-height:38px;padding-block:3px;line-height:1.35;}
+ .cero-desktop-workspace .cero-account-register .cero-account-history-link{display:inline-flex;align-items:center;min-height:36px;align-self:flex-start;}
+}
