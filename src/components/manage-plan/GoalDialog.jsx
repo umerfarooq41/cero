@@ -1,3 +1,4 @@
+import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
 import { EditorChoice, EditorAmount } from './EditorFields';
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -150,7 +151,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
 
         <div className="app-dialog-scroll space-y-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Name</label>
+            <label className="text-sm font-medium text-foreground">Name</label>
             <Input
               ref={nameRef}
               value={form.name}
@@ -162,20 +163,20 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Target amount</label>
+              <label className="text-sm font-medium text-foreground">Target amount</label>
               <EditorAmount value={form.target_amount} onChange={value=>updateForm('target_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Starting amount</label>
+              <label className="text-sm font-medium text-foreground">Starting amount</label>
               <EditorAmount value={form.current_amount} onChange={value=>updateForm('current_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
 
             {form.contribution_mode !== 'fixed' && (
               <div className="space-y-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Target date</label>
+                <label className="text-sm font-medium text-foreground">Target date</label>
                 <Input
                   value={form.target_date}
                   onChange={(event) => updateForm('target_date', event.target.value)}
@@ -186,7 +187,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Contribution mode</label>
+            <label className="text-sm font-medium text-foreground">Contribution mode</label>
             <EditorChoice disabled={fixedScheduleLocked} value={form.contribution_mode} onChange={value=>updateForm('contribution_mode',value)} items={[{id:'fixed',name:'Fixed contributions'},{id:'flexible',name:'Flexible contributions'}]}/>
             <p className="text-xs text-muted-foreground">{form.contribution_mode === 'fixed' ? 'Each planned contribution completes one scheduled occurrence.' : 'Contribute any amount, multiple times whenever you want.'}</p>
           </div>
@@ -197,13 +198,13 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
                 <p className="text-sm font-semibold">Contribution schedule</p>
                 <p className="text-xs text-muted-foreground">{fixedScheduleLocked ? 'Fixed contribution terms can’t be changed after creation.' : 'Set the number of contributions, their frequency, and the first contribution due date.'}</p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Contributions</label>
+                  <label className="text-sm font-medium text-foreground">Contributions</label>
                   <Input disabled={fixedScheduleLocked} value={form.duration_count} onChange={(event) => updateForm('duration_count', event.target.value)} type="number" min="1" step="1" inputMode="numeric" placeholder="12" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Contribution frequency</label>
+                  <label className="text-sm font-medium text-foreground">Contribution frequency</label>
                   <Select disabled={fixedScheduleLocked} value={form.frequency} onValueChange={(value) => updateForm('frequency', value)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -216,83 +217,29 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">First contribution due</label>
+                  <label className="text-sm font-medium text-foreground">First contribution due</label>
                   <Input disabled={fixedScheduleLocked} value={form.start_date} onChange={(event) => updateForm('start_date', event.target.value)} type="date" />
                 </div>
               </div>
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">From account</label>
+              <label className="text-sm font-medium text-foreground">From account</label>
               <EditorChoice accounts value={form.from_account_id} onChange={value=>updateForm('from_account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">To account</label>
+              <label className="text-sm font-medium text-foreground">To account</label>
               <EditorChoice accounts value={form.to_account_id} onChange={value=>updateForm('to_account_id',value)} items={savingsAccounts.filter(a=>a.id!==form.from_account_id)} placeholder="Select savings account"/>
             </div>
           </div>
 
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between py-2">
-              <div className="flex items-center gap-3">
-                <CategoryIcon icon={form.icon_key || 'target'} color={form.color_key || '#276FE4'} size="sm" />
-                <div>
-                  <p className="text-sm font-medium">Appearance</p>
-                  <p className="text-xs text-muted-foreground">Color and icon</p>
-                </div>
-              </div><ChevronDown className="size-4 text-muted-foreground group-open:rotate-180"/></summary>
-            <div className="space-y-4 pb-3 pt-2">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Color</label>
-
-            <div className="app-appearance-colors">
-              {COLORS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => updateForm('color_key', item)}
-                  className={cn(
-                    'app-color-swatch',
-                    form.color_key === item ? 'is-selected' : ''
-                  )}
-                  style={{ backgroundColor: item }}
-                  aria-label={`Use color ${item}`}
-                  aria-pressed={form.color_key === item}
-                />
-              ))}
-            </div>
-          </div>
+          <EditorPalette label="Goal color" colors={COLORS} color={form.color_key} onColor={v=>updateForm('color_key',v)} icon={form.icon_key} onIcon={v=>updateForm('icon_key',v)}/>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Icon</label>
-
-            <div className="app-appearance-icons">
-              {iconNames.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => updateForm('icon_key', item)}
-                  className={cn(
-                    'app-icon-choice', form.icon_key === item && 'is-selected'
-                  )}
-                  title={item}
-                  aria-label={`Use icon ${item}`}
-                  aria-pressed={form.icon_key === item}
-                >
-                  <CategoryIcon icon={item} color={form.icon_key === item ? form.color_key : '#888'} size="sm" bare />
-                </button>
-              ))}
-            </div>
-          </div>
-
-            </div>
-          </details>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Note</label>
+            <label className="text-sm font-medium text-foreground">Note</label>
             <Textarea
               value={form.note}
               onChange={(event) => updateForm('note', event.target.value)}
@@ -309,7 +256,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
         )}
         <DialogFooter className="app-dialog-actions shrink-0 border-t border-border/40 bg-background/95 pt-3">
           
-          <Button onClick={handleSubmit} disabled={saving || !form.name.trim()}>
+          <Button className="h-11 w-full rounded-xl text-sm font-semibold" onClick={handleSubmit} disabled={saving || !form.name.trim()}>
             {saving ? 'Saving…' : isEditing ? 'Save Changes' : 'Create goal'}
           </Button>
         </DialogFooter>

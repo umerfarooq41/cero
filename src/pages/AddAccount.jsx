@@ -1,3 +1,4 @@
+import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
 import { useAppSheetKeyboard } from '@/hooks/useAppSheetKeyboard';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
@@ -64,9 +65,6 @@ function normalizeColor(value) {
 
 function formatBalance(value){return value!==''&&Number.isFinite(Number(value))?Number(value).toFixed(2):value;}
 
-function AccountField({label,value,meta,icon:Icon,open,onToggle,children}) {
-  return <section className="border-b border-border/60"><button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-14 w-full items-center gap-3 py-2 text-left"><Icon className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{label}</span><span className="cero-account-field-value block break-words text-sm text-foreground">{value}</span></span>{meta&&<span className="text-xs capitalize text-muted-foreground">{meta}</span>}<ChevronDown className={cn('size-4 shrink-0 text-muted-foreground',open&&'rotate-180')}/></button>{open&&<div className="space-y-2 pb-3">{children}</div>}</section>;
-}
 export default function AddAccount() {
   useAppSheetKeyboard();
   const navigate = useNavigate();
@@ -203,20 +201,20 @@ export default function AddAccount() {
 
       <main className="app-route-sheet-body mx-auto w-full max-w-3xl px-4 py-2">
         <section className="cero-account-fields">
-          <AccountField label="Account type" value={getAccountType(type)?.label || 'Select type'} meta={getAccountType(type)?.category} icon={Wallet} open={expanded==='type'} onToggle={()=>setExpanded(v=>v==='type'?'':'type')}>
+          <EditorField label="Account type" value={getAccountType(type)?.label || 'Select type'} meta={getAccountType(type)?.category} icon={Wallet} open={expanded==='type'} onToggle={()=>setExpanded(v=>v==='type'?'':'type')}>
             {['asset','liability'].filter(category=>!isEditing||!existingAccount||existingAccount.category===category).map(category=><div key={category} className="space-y-1.5"><p className="text-xs capitalize text-muted-foreground">{category==='asset'?'Assets':'Liabilities'}</p><div className="flex flex-wrap gap-1.5">{accountTypes.filter(t=>t.category===category).map(t=><CompactChoiceChip key={t.value} selected={type===t.value} onClick={()=>{setType(t.value);if(t.category!=='asset')setPrimary(false);setExpanded('');}}>{t.label}</CompactChoiceChip>)}</div></div>)}
-          </AccountField>
-          {type!=='cash'&&<AccountField label="Institution" value={institution||'Select institution'} icon={Landmark} open={expanded==='institution'} onToggle={()=>{setExpanded(v=>v==='institution'?'':'institution');setSearch('');setAdding(false);setShowAll(false);}}>
+          </EditorField>
+          {type!=='cash'&&<EditorField label="Institution" value={institution||'Select institution'} icon={Landmark} open={expanded==='institution'} onToggle={()=>{setExpanded(v=>v==='institution'?'':'institution');setSearch('');setAdding(false);setShowAll(false);}}>
             <Input aria-label="Search institutions" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search institutions…" className="h-9"/>
             <div className="flex flex-wrap gap-1.5">{institutionOptions(accounts,savedInstitutions).sort((a,b)=>Number(accounts.some(x=>x.institution_name===b))-Number(accounts.some(x=>x.institution_name===a))||a.localeCompare(b)).filter(n=>n.toLowerCase().includes(search.trim().toLowerCase())).slice(0,showAll||search?Infinity:8).map(n=><CompactChoiceChip key={n} selected={institution===n} onClick={()=>{setInstitution(n);setExpanded('');}}>{n}</CompactChoiceChip>)}
             <CompactChoiceChip action onClick={()=>{setAdding(true);setCustom(search.trim());}}>Add institution</CompactChoiceChip><CompactChoiceChip selected={!institution} onClick={()=>{setInstitution('');setExpanded('');}}>None</CompactChoiceChip></div>
             {!search&&<button type="button" className="text-xs text-primary" onClick={()=>setShowAll(v=>!v)}>{showAll?'Show less':'View all institutions'}</button>}
             {adding&&<div className="space-y-2 border-t border-border pt-2"><Input aria-label="New institution name" maxLength={120} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Institution name"/><div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={()=>setAdding(false)}>Cancel</Button><Button size="sm" disabled={!custom.trim()} onClick={()=>{const n=custom.trim();const existing=institutionOptions(accounts,savedInstitutions).find(x=>x.toLowerCase()===n.toLowerCase());setInstitution(existing||n);setAdding(false);setExpanded('');}}>Add institution</Button></div></div>}
-          </AccountField>}
+          </EditorField>}
           <label className="cero-account-input-row"><Tag className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Account name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Main" className="cero-account-value-input w-full bg-transparent text-sm text-foreground outline-none"/></span></label>
           <label className="cero-account-input-row"><Banknote className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{isEditing?'Current balance':'Starting balance'}</span><input type="number" step="0.01" inputMode="decimal" value={balance} onChange={e=>setBalance(e.target.value)} onBlur={()=>setBalance(formatBalance)} placeholder="0.00" className="cero-account-value-input w-full bg-transparent text-sm text-foreground outline-none"/></span></label>
           {getAccountType(type)?.category==='asset'&&<div className="cero-account-input-row"><Star className="size-5 shrink-0 text-muted-foreground"/><span className="flex-1 text-sm">Primary account</span><Switch aria-label="Primary account" checked={primary} onCheckedChange={setPrimary}/></div>}
-          <section className="py-3"><div className="mb-3 flex items-center gap-3"><Palette className="size-5 shrink-0 text-muted-foreground"/><span className="text-sm font-medium">Account color</span></div><div className="cero-account-palette">{palette.map(item=><button key={item} type="button" onClick={()=>setColor(item)} className={cn('app-color-swatch',normalizeColor(color)===normalizeColor(item)&&'is-selected')} style={{backgroundColor:item}} aria-label={'Use color '+item} aria-pressed={normalizeColor(color)===normalizeColor(item)}/>)}</div></section>
+          <EditorPalette label="Account color" colors={palette} color={color} onColor={setColor}/>
         </section>
       </main>
         <div className="app-route-sheet-footer">

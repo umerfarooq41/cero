@@ -1,3 +1,6 @@
+import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
+import CompactChoiceChip from '@/components/shared/CompactChoiceChip';
+import {EditorChoice} from '@/components/manage-plan/EditorFields';
 import { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -158,7 +161,7 @@ export default function CategoryEditorModal({
         </DialogHeader>
 
         <div className="app-dialog-scroll">
-        <div className="flex items-center gap-3 p-3 rounded-2xl app-card-surface-soft backdrop-blur-xl">
+        <div className="flex items-center gap-3 py-2">
           <CategoryIcon icon={icon} color={color} size="lg" />
 
           <div className="min-w-0">
@@ -172,9 +175,9 @@ export default function CategoryEditorModal({
         </div>
 
         <div className="space-y-4 py-2">
-          {allowGroups&&<div className="space-y-1.5"><label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Create as</label><div className="grid grid-cols-2 gap-2">{[false,true].map(group=><button key={String(group)} type="button" aria-pressed={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId('');}} className={cn("rounded-lg px-3 py-2 text-sm font-medium",isGroup===group?"bg-primary text-primary-foreground":"bg-secondary text-muted-foreground")}>{group?"Group":"Category"}</button>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
+          {allowGroups&&<div className="space-y-1.5"><label className="text-sm font-medium text-foreground">Create as</label><div className="flex flex-wrap gap-1.5">{[false,true].map(group=><CompactChoiceChip key={String(group)} selected={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId('')}}>{group?'Group':'Category'}</CompactChoiceChip>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <label className="text-sm font-medium text-foreground">
               Name
             </label>
             <Input
@@ -189,118 +192,35 @@ export default function CategoryEditorModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <label className="text-sm font-medium text-foreground">
               Type
             </label>
 
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {['income', 'expense', 'savings', 'debt'].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    setType(item);
-                    setParentId('');
-                  }}
-                  className={cn(
-                    'py-2 px-2 rounded-lg text-xs font-medium transition-all capitalize',
-                    type === item
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'bg-secondary text-muted-foreground hover:bg-accent'
-                  )}
-                >
-                  {item}
-                </button>
+                <CompactChoiceChip key={item} selected={type===item} onClick={()=>{setType(item);setParentId('')}}>{item[0].toUpperCase()+item.slice(1)}</CompactChoiceChip>
               ))}
             </div>
           </div>
 
           {!isGroup && (
             <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-medium text-foreground">
                 Parent group (optional)
               </label>
 
-              <Select
-                value={parentId || 'none'}
-                onValueChange={(value) =>
-                  setParentId(value === 'none' ? '' : value)
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="None — standalone" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">None — standalone</SelectItem>
-                  {filteredParents.map((parent) => (
-                    <SelectItem key={parent.id} value={parent.id}>
-                      {parent.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <EditorChoice value={parentId||'none'} onChange={v=>setParentId(v==='none'?'':v)} items={[{id:'none',name:'None — standalone'},...filteredParents]}/>
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Color
-            </label>
-
-            <div className="app-appearance-colors">
-              {COLORS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setColor(item)}
-                  className={cn(
-                    'app-color-swatch',
-                    color === item
-                      ? 'is-selected' : ''
-                  )}
-                  style={{ backgroundColor: item }}
-                  aria-label={`Use color ${item}`}
-                  aria-pressed={color === item}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Icon
-            </label>
-
-            <div className="app-appearance-icons">
-              {iconNames.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setIcon(item)}
-                  className={cn(
-                    'app-icon-choice', icon === item && 'is-selected'
-                  )}
-                  title={item}
-                  aria-label={`Use icon ${item}`}
-                  aria-pressed={icon === item}
-                >
-                  <CategoryIcon
-                    icon={item}
-                    color={icon === item ? color : '#888'}
-                    size="sm"
-                    bare
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
+          <EditorPalette label={isGroup?'Group color':'Category color'} colors={COLORS} color={color} onColor={setColor} icon={icon} onIcon={setIcon}/>
         </div>
 
         </div>
         <DialogFooter className="app-dialog-actions">
           {editingCategory?.id && onDelete && <Button type="button" variant="ghost" className="text-destructive mr-auto" disabled={saving} onClick={()=>onDelete(editingCategory)}>Delete category</Button>}
           {editingCategory?.id && onArchive && <Button type="button" variant="outline" disabled={saving} onClick={()=>onArchive(editingCategory)}>Archive</Button>}
-          <Button onClick={handleSave} disabled={saving || !name.trim()}>
+          <Button className="h-11 w-full rounded-xl text-sm font-semibold" onClick={handleSave} disabled={saving || !name.trim()}>
             {saving ? 'Saving…' : isEditing ? 'Save Changes' : isGroup?'Create group':'Create category'}
           </Button>
         </DialogFooter>

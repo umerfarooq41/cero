@@ -1,3 +1,5 @@
+import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
+import CompactChoiceChip from '@/components/shared/CompactChoiceChip';
 import { Switch } from '@/components/ui/switch';
 import { EditorChoice, EditorAmount } from './EditorFields';
 import { ChevronDown } from 'lucide-react';
@@ -244,7 +246,7 @@ export default function RecurringRuleModal({
 
         <div className="space-y-3 py-1">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <label className="text-sm font-medium text-foreground">
               Name
             </label>
             <Input
@@ -259,28 +261,15 @@ export default function RecurringRuleModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <label className="text-sm font-medium text-foreground">
               Type
             </label>
-            <AppTabs
-              tabs={TYPE_TABS}
-              value={form.type}
-              onChange={(value) => {
-                if (hasPostedDebtHistory || isFixedDebtLocked) return;
-                updateForm('type', value);
-                updateForm('category_id', 'none');
-                updateForm('account_id', 'none');
-                updateForm('to_account_id', 'none');
-              }}
-              size="sm"
-              layoutId="recurring-type-highlight"
-              className={cn((hasPostedDebtHistory || isFixedDebtLocked) && 'pointer-events-none opacity-70')}
-            />
+            <div className="flex flex-wrap gap-1.5">{['income','expense','transfer'].map(value=><CompactChoiceChip key={value} selected={form.type===value} onClick={()=>{if(hasPostedDebtHistory||isFixedDebtLocked)return;updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}}>{value==='transfer'?'Debt':value==='income'?'Income':'Expenses'}</CompactChoiceChip>)}</div>
           </div>
 
           {form.type === 'transfer' && !isCompletedDebt && (
             <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Payment mode</label>
+              <label className="text-sm font-medium text-foreground">Payment mode</label>
               <Select value={form.payment_mode} disabled={hasPostedDebtHistory || isFixedDebtLocked} onValueChange={(value) => updateForm('payment_mode', value)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -305,7 +294,7 @@ export default function RecurringRuleModal({
                 </p>
               </div>
               {hasPostedDebtHistory && (
-                <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/35 px-3 py-2.5">
+                <div className="grid gap-3 rounded-xl bg-muted/35 px-3 py-2.5">
                   <div>
                     <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">First installment</p>
                     <p className="mt-1 text-sm font-medium">{formatRecurringDate(editingRule?.start_date || form.next_due_date)}</p>
@@ -316,16 +305,16 @@ export default function RecurringRuleModal({
                   </div>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Total debt</label>
+                  <label className="text-sm font-medium text-foreground">Total debt</label>
                   <Input value={form.total_amount} onChange={(event) => {
                     const total = Number(event.target.value || 0);
                     setForm((current) => ({ ...current, total_amount: event.target.value, amount: Number(current.duration_count) > 0 && total > 0 ? (total / Number(current.duration_count)).toFixed(2) : current.amount }));
                   }} disabled={hasPostedDebtHistory || isFixedDebtLocked} type="number" min="0" step="0.01" inputMode="decimal" placeholder="0.00" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{hasPostedDebtHistory ? 'Installments left' : 'Installments'}</label>
+                  <label className="text-sm font-medium text-foreground">{hasPostedDebtHistory ? 'Installments left' : 'Installments'}</label>
                   <Input
                     value={hasPostedDebtHistory ? Math.max(0, debtInstallments - postedInstallments) : form.duration_count}
                     onChange={(event) => {
@@ -355,17 +344,17 @@ export default function RecurringRuleModal({
             </div>
           )}
 
-          {!isCompletedDebt && <div className="grid grid-cols-2 gap-3">
+          {!isCompletedDebt && <div className="grid gap-3">
             {!(form.type === 'transfer' && form.payment_mode === 'fixed' && !hasPostedDebtHistory) && (
               <div className="space-y-1.5">
-                <label className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <label className="whitespace-nowrap text-sm font-medium text-foreground">
                   {form.type === 'transfer' ? 'Payment amount' : 'Amount'}
                 </label>
                 <EditorAmount value={form.amount} onChange={value=>updateForm('amount',value)} disabled={isFixedDebtLocked}/>
               </div>
             )}
             <div className="space-y-1.5">
-              <label className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <label className="whitespace-nowrap text-sm font-medium text-foreground">
                 Frequency
               </label>
               <Select value={form.frequency} disabled={isFixedDebtLocked} onValueChange={(value) => updateForm('frequency', value)}>
@@ -383,23 +372,23 @@ export default function RecurringRuleModal({
             </div>
             {form.type === 'transfer' && form.payment_mode === 'fixed' && !hasPostedDebtHistory && (
             <div className="space-y-1.5">
-              <label className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground">Category</label>
+              <label className="whitespace-nowrap text-sm font-medium text-foreground">Category</label>
               <EditorChoice value={form.category_id} onChange={value=>updateForm('category_id',value)} items={[{id:'none',name:'No category'},...filteredCategories]} placeholder="No category"/>
             </div>
             )}
           </div>}
 
           {!isCompletedDebt && !(form.type === 'transfer' && form.payment_mode === 'fixed' && !hasPostedDebtHistory) && (
-          <div className={cn('grid gap-3', form.type === 'transfer' ? 'grid-cols-1' : 'grid-cols-2')}>
+          <div className="grid gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-medium text-foreground">
                 Category
               </label>
               <EditorChoice value={form.category_id} onChange={value=>updateForm('category_id',value)} items={[{id:'none',name:'No category'},...filteredCategories]} placeholder="No category"/>
             </div>
 
             <div className={cn('space-y-1.5', form.type === 'transfer' && 'hidden')}>
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-medium text-foreground">
                 Account
               </label>
               <EditorChoice accounts value={form.account_id} onChange={value=>updateForm('account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
@@ -408,13 +397,13 @@ export default function RecurringRuleModal({
           )}
 
           {form.type === 'transfer' && !isCompletedDebt && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3">
               <div className="min-w-0 space-y-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pay from</label>
+                <label className="text-sm font-medium text-foreground">Pay from</label>
                 <EditorChoice accounts value={form.account_id} onChange={value=>updateForm('account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
               </div>
               <div className="min-w-0 space-y-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <label className="text-sm font-medium text-foreground">
                   Debt account
                 </label>
                 <EditorChoice accounts value={form.to_account_id} onChange={value=>updateForm('to_account_id',value)} items={liabilityAccounts.filter(a=>a.id!==form.account_id)} placeholder="Select liability account"/>
@@ -423,7 +412,7 @@ export default function RecurringRuleModal({
           )}
 
           {!isCompletedDebt && <div className="min-w-0 space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-medium text-foreground">
                 {form.type === 'transfer' ? (hasPostedDebtHistory ? 'Next installment' : 'First installment') : 'Next due date'}
               </label>
               <Input
@@ -460,60 +449,10 @@ export default function RecurringRuleModal({
             <Switch checked={form.is_active} onCheckedChange={value=>updateForm('is_active',value)} aria-label="Active rule"/>
           </label>}
 
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between py-2">
-              <div className="flex items-center gap-3">
-                <CategoryIcon icon={form.icon} color={form.color} size="sm" />
-                <div>
-                  <p className="text-sm font-medium">Appearance</p>
-                  <p className="text-xs text-muted-foreground">Color and icon</p>
-                </div>
-              </div><ChevronDown className="size-4 text-muted-foreground group-open:rotate-180"/></summary>
-
-            <div className="space-y-3 pb-3 pt-2">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Color</label>
-                <div className="app-appearance-colors">
-                  {COLORS.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => updateForm('color', item)}
-                      className={cn(
-                        'app-color-swatch',
-                        form.color === item ? 'is-selected' : ''
-                      )}
-                      style={{ backgroundColor: item }}
-                      aria-pressed={form.color === item}
-                      aria-label={`Use color ${item}`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Icon</label>
-                <div className="app-appearance-icons">
-                  {iconNames.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => updateForm('icon', item)}
-                      className={cn('app-icon-choice', form.icon === item && 'is-selected')}
-                      title={item}
-                      aria-label={`Use icon ${item}`}
-                      aria-pressed={form.icon === item}
-                    >
-                      <CategoryIcon icon={item} color={form.icon === item ? form.color : '#888'} size="sm" bare />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </details>
+          <EditorPalette label="Rule color" colors={COLORS} color={form.color} onColor={v=>updateForm('color',v)} icon={form.icon} onIcon={v=>updateForm('icon',v)}/>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <label className="text-sm font-medium text-foreground">
               Note
             </label>
             <Textarea
@@ -528,7 +467,7 @@ export default function RecurringRuleModal({
         </div>
         {saveError && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive break-words">{saveError}</p>}
         <DialogFooter className="app-dialog-actions">
-          <Button onClick={handleSave} disabled={saving || !form.name.trim()}>
+          <Button className="h-11 w-full rounded-xl text-sm font-semibold" onClick={handleSave} disabled={saving || !form.name.trim()}>
             {saving ? 'Saving...' : isEditing ? (isDebt ? 'Update Debt' : 'Update Rule') : (isDebt ? 'Create debt' : 'Create rule')}
           </Button>
         </DialogFooter>
