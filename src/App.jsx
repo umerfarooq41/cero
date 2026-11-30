@@ -229,11 +229,13 @@ const AuthenticatedApp = () => {
         <Route path="/plan" element={<Plan />} />
         <Route
           path="/edit-plan"
-          element={<Navigate to="/manage-plan?tab=monthly-plan" replace />}
+          element={<Navigate to="/plan" replace />}
         />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/accounts" element={<Accounts />} />
         <Route path="/manage-plan" element={<ManagePlan />} />
+        <Route path="/settings/recurring" element={<ManagePlan />} />
+        <Route path="/settings/goals" element={<ManagePlan />} />
 
         <Route path="/add-transaction" element={<LazyPage><AddTransaction /></LazyPage>} />
         <Route path="/transactions/:id/edit" element={<LazyPage><AddTransaction /></LazyPage>} />

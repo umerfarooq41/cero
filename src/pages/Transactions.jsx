@@ -3,7 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { CalendarClock, Clock3, Plus, Settings, WifiOff } from 'lucide-react';
+import { CalendarClock, Clock3, Settings, WifiOff, Repeat, ChevronRight } from 'lucide-react';
 
 import MonthSelector from '@/components/shared/MonthSelector';
 import PageHeader from '@/components/layout/PageHeader';
@@ -38,7 +38,6 @@ export default function Transactions() {
     <div ref={scope} className="min-h-screen bg-transparent">
       <PageHeader
         title="Transactions"
-        mobileAction={activeTab === "history" && <button type="button" aria-label="Add transaction" className="cero-header-icon" onClick={() => navigate("/add-transaction", {state:{backgroundLocation:location}})}><Plus size={22}/></button>}
         action={<div className="flex items-center gap-1">
           {!navigator.onLine && <WifiOff className="size-[18px] text-muted-foreground" aria-label="Offline"/>}
           <button type="button" aria-label="Open settings" className="grid lg:hidden size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted/60" onClick={() => navigate('/settings')}><Settings className="size-[19px]"/></button>
@@ -57,7 +56,7 @@ export default function Transactions() {
             {activeTab === 'history' ? (
               <TransactionHistory currentMonth={currentMonth} onMonthChange={setCurrentMonth} />
             ) : (
-              <ScheduledTransactions />
+              <><button type="button" className="flex w-full items-center gap-2 py-3 text-sm font-medium text-primary" onClick={()=>navigate('/settings/recurring',{state:{from:'scheduled'}})}><Repeat size={17}/><span className="flex-1 text-left">Manage recurring rules</span><ChevronRight size={16}/></button><ScheduledTransactions /></>
             )}
           </AppTabPanel>
         </AnimatePresence>

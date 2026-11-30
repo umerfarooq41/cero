@@ -163,6 +163,7 @@ export default function AddTransaction() {
   const navigate = useNavigate();
   const location=useLocation();
   const returnTo=typeof location.state?.returnTo==='string'&&/^\/settings\/payees\/[a-f0-9-]+$/i.test(location.state.returnTo)?location.state.returnTo:'/transactions';
+  const closeTransaction=()=>{if(location.state?.returnToOrigin&&location.state?.backgroundLocation)navigate(-1);else navigate(returnTo);};
   const { id } = useParams();
   const isEditing = Boolean(id);
   const queryClient = useQueryClient();
@@ -366,7 +367,7 @@ export default function AddTransaction() {
         if (error) throw error;
         invalidateScheduledQueries(queryClient);
         toast.success('Payment schedule corrected');
-        navigate(returnTo);
+        closeTransaction();
       } catch (error) {
         console.error('Linked payment save failed:', error);
         const message = error?.message || 'Could not save the payment';
@@ -458,7 +459,7 @@ export default function AddTransaction() {
       await queryClient.invalidateQueries({queryKey:['payees']});
 
       toast.success(isEditing ? 'Transaction updated' : 'Transaction added');
-      navigate(returnTo);
+      closeTransaction();
     } catch (error) {
       console.error('Transaction save failed:', error);
       toast.error(error.message || 'Could not save transaction');
@@ -490,7 +491,7 @@ export default function AddTransaction() {
 
       toast.success('Transaction deleted');
       setDeleteOpen(false);
-      navigate(returnTo);
+      closeTransaction();
     } catch (error) {
       console.error('Transaction delete failed:', error);
       toast.error(error.message || 'Could not delete transaction');
@@ -500,7 +501,7 @@ export default function AddTransaction() {
     }
   };
 
-  if(isEditing&&(transactionsPending||categoriesPending||accountsPending||!existingTransaction||readyEditId!==id))return createPortal(<><div className="app-route-sheet-backdrop"/><div className="app-route-sheet app-sheet-surface app-desktop-route-form cero-route-editor"><header className="flex items-center justify-between p-4"><h1 className="text-base font-semibold">Edit transaction</h1><button type="button" aria-label="Close" onClick={()=>navigate(returnTo)}><X className="size-5"/></button></header><div className="space-y-3 p-5 text-sm text-muted-foreground" role="status">{transactionsError?'Could not load transaction.':!transactionsPending&&!existingTransaction?'Transaction not found.':'Loading transaction…'}{transactionsError&&<Button onClick={()=>refetchTransactions()}>Retry</Button>}</div></div></>,document.body);
+  if(isEditing&&(transactionsPending||categoriesPending||accountsPending||!existingTransaction||readyEditId!==id))return createPortal(<><div className="app-route-sheet-backdrop"/><div className="app-route-sheet app-sheet-surface app-desktop-route-form cero-route-editor"><header className="flex items-center justify-between p-4"><h1 className="text-base font-semibold">Edit transaction</h1><button type="button" aria-label="Close" onClick={()=>closeTransaction()}><X className="size-5"/></button></header><div className="space-y-3 p-5 text-sm text-muted-foreground" role="status">{transactionsError?'Could not load transaction.':!transactionsPending&&!existingTransaction?'Transaction not found.':'Loading transaction…'}{transactionsError&&<Button onClick={()=>refetchTransactions()}>Retry</Button>}</div></div></>,document.body);
   return createPortal(
     <>
       <div className="app-route-sheet-backdrop" aria-hidden="true" />
@@ -509,7 +510,7 @@ export default function AddTransaction() {
         <div className={"mx-auto mb-3 h-1 w-9 rounded-full bg-muted-foreground/35 lg:hidden "+(!isRecurringDateCorrection?"hidden":"")} aria-hidden="true" />
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold">{isEditing ? 'Edit transaction' : 'Add transaction'}</h1>
-          <button type="button" onClick={() => navigate(returnTo)} aria-label="Close" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted/60"><X className="size-5" /></button>
+          <button type="button" onClick={() => closeTransaction()} aria-label="Close" className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted/60"><X className="size-5" /></button>
         </div>
       </header>
 
@@ -539,7 +540,7 @@ export default function AddTransaction() {
           </div>
         </main>
         <div className="app-route-sheet-footer">
-          <Button type="button" variant="outline" className="hidden lg:inline-flex" onClick={() => navigate(returnTo)} disabled={saving}>Cancel</Button>
+          <Button type="button" variant="outline" className="hidden lg:inline-flex" onClick={() => closeTransaction()} disabled={saving}>Cancel</Button>
             <Button type="button" className="w-full" disabled={saving || deleting || !date || !occurrenceDate || !(Number(amount) > 0)} onClick={handleSubmit}>
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
@@ -580,7 +581,7 @@ export default function AddTransaction() {
         </div>
       </main>
         <div className="app-route-sheet-footer">
-          <Button type="button" variant="outline" className="hidden lg:inline-flex" onClick={() => navigate(returnTo)} disabled={saving}>Cancel</Button>
+          <Button type="button" variant="outline" className="hidden lg:inline-flex" onClick={() => closeTransaction()} disabled={saving}>Cancel</Button>
         <Button
           onClick={()=>{if(operation){if(finishCalc())toast.info("Calculation complete. Tap Save to confirm.");return;}handleSubmit();}}
           disabled={saving || deleting || !(Number(amount)>0) || !date || !accountId || (type==="transfer"&&(!toAccountId||toAccountId===accountId)) || (requiresCategory&&!categoryId)}

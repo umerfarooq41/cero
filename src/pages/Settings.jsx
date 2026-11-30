@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Brush, Calculator, CircleDollarSign, Download, Upload, Fingerprint, Globe, LogOut, Palette, ShieldCheck, Trash2, User, Landmark, ChevronRight } from 'lucide-react';
+import { AlertTriangle, Brush, Calculator, CircleDollarSign, Download, Upload, Fingerprint, Globe, LogOut, Palette, ShieldCheck, Trash2, User, Landmark, ChevronRight, Repeat, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -503,6 +503,8 @@ export default function Settings() {
             <Button variant="ghost" size="icon" aria-label="Manage payees" onClick={()=>navigate('/settings/payees')}><ChevronRight size={18}/></Button>
           </SettingRow>
           <SettingRow icon={Landmark} label="Institutions" description="Manage financial institutions"><Button variant="ghost" size="icon" aria-label="Manage institutions" onClick={()=>navigate('/settings/institutions')}><ChevronRight size={18}/></Button></SettingRow>
+          <SettingRow icon={Repeat} label="Recurring rules" description="Manage recurring income, expenses and debt"><Button variant="ghost" size="icon" aria-label="Manage recurring rules" onClick={()=>navigate('/settings/recurring')}><ChevronRight size={18}/></Button></SettingRow>
+          <SettingRow icon={Target} label="Savings goals" description="Manage savings goals"><Button variant="ghost" size="icon" aria-label="Manage savings goals" onClick={()=>navigate('/settings/goals')}><ChevronRight size={18}/></Button></SettingRow>
         </SettingsSection>
         <SettingsSection
           title="Budget Behavior"

@@ -4,7 +4,7 @@ import {
   CalendarCheck,
   LayoutDashboard,
   Receipt,
-  SlidersHorizontal,
+  Plus,
   WalletCards,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -35,12 +35,7 @@ const navItems = [
     label: 'Accounts',
     matches: ['/accounts', '/add-account'],
   },
-  {
-    path: '/manage-plan',
-    icon: SlidersHorizontal,
-    label: 'Workplace',
-    matches: ['/manage-plan', '/categories'],
-  },
+
 ];
 
 function isNavItemActive(pathname, item) {
@@ -88,7 +83,8 @@ export default function BottomNav() {
 
       <nav className="app-bottom-nav fixed inset-x-0 bottom-0 z-50 md:hidden">
         <div className="mx-auto grid h-full w-full max-w-3xl grid-cols-5">
-          {navItems.map((item) => {
+          {[...navItems.slice(0,2),{path:'/add-transaction',label:'Add',icon:Plus,action:true},...navItems.slice(2)].map((item) => {
+            if(item.action)return <Link key={item.path} to={item.path} state={{backgroundLocation:location,returnToOrigin:true}} aria-label="Add transaction" className="flex flex-col items-center justify-center gap-1"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Plus className="size-6"/></span><span className="text-[10px] font-medium text-primary">Add</span></Link>;
             const isActive = isNavItemActive(location.pathname, item);
             const Icon = item.icon;
 

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarCheck, LayoutDashboard, Receipt, Settings, SlidersHorizontal, WalletCards } from 'lucide-react';
+import { CalendarCheck, LayoutDashboard, Receipt, Settings, WalletCards } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { cn } from '@/lib/utils';
 
@@ -8,7 +8,6 @@ const items = [
   ['/plan', 'Plan', CalendarCheck, ['/plan', '/edit-plan']],
   ['/transactions', 'Transactions', Receipt, ['/transactions', '/add-transaction']],
   ['/accounts', 'Accounts', WalletCards, ['/accounts', '/add-account']],
-  ['/manage-plan', 'Workplace', SlidersHorizontal, ['/manage-plan', '/categories']],
   ['/settings', 'Settings', Settings, ['/settings']],
 ];
 

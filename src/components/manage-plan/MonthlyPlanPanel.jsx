@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import AllocationStatus from '@/components/shared/AllocationStatus';
 import FinancialSummaryMetrics from '@/components/shared/FinancialSummaryMetrics';
 import { WorkspaceAddButton, WorkspaceTab, RegisterHeader, RegisterRow, RegisterInspector } from '@/components/shared/WorkspacePrimitives';
@@ -5,7 +6,7 @@ import MobileHeaderActions from '@/components/layout/MobileHeaderActions';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { format, subMonths } from 'date-fns';
-import { ChevronDown, Copy, Save, LockKeyhole, Plus, Pencil, X, CheckCircle2, Repeat } from 'lucide-react';
+import { ChevronDown, Copy, Save, LockKeyhole, Plus, Pencil, X, CheckCircle2, Repeat, Target, ChevronRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
@@ -559,6 +560,7 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
         {Object.entries(sectionConfig).map(([type,config])=><WorkspaceTab key={type} active={activeType===type} onClick={()=>{setActiveType(type);setSelectedKey(null);setKeypad(null);}}>{config.title}</WorkspaceTab>)}
         </nav><Button variant="ghost" size="sm" className="cero-desktop-only-action shrink-0" aria-pressed={hideZero} onClick={()=>{setHideZero(v=>!v);setSelectedKey(null)}}>{hideZero?"Show zero":"Hide zero"}</Button><WorkspaceAddButton disabled={!canWrite} onClick={()=>requestEditor(activeType==='savings'?'goal':activeType==='debt'?'recurring':'category')} aria-label={'Add '+sectionConfig[activeType].title}><Plus className="size-4"/><span>Add</span></WorkspaceAddButton><Button variant="ghost" size="sm" className="shrink-0 cero-desktop-only-action" aria-label="Archived categories" onClick={()=>requestEditor('archived')}> <span className="md:hidden" aria-hidden="true">⋯</span><span className="hidden md:inline">Archived categories</span></Button>
       </div>
+      {activeType==='savings'&&<Link to="/settings/goals" state={{from:'plan'}} onClick={event=>{if(dirty&&!window.confirm('Discard unsaved allocation changes?'))event.preventDefault();}} className="flex items-center gap-2 py-3 text-sm font-medium text-primary"><Target size={17}/><span className="flex-1">Manage savings goals</span><ChevronRight size={16}/></Link>}
       {isPlanLoading ? <Skeleton className="h-80 w-full"/> : <div className="grid min-w-0 grid-cols-1 workspace:grid-cols-[minmax(0,1fr)_minmax(260px,30%)]">
         <div className="overflow-auto workspace:max-h-[65vh]">
           <table className="cero-plan-table w-full table-fixed text-sm md:min-w-[480px]"><colgroup><col className="cero-plan-category-col"/><col className="cero-plan-value-col"/><col className="cero-plan-tracked-col"/><col className="cero-plan-value-col"/></colgroup>
