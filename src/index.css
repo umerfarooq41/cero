@@ -2013,7 +2013,7 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-reflect-summary .cero-financial-detail-row{font-size:13px;line-height:1.45;min-height:26px;}
 .cero-reflect-summary .cero-financial-detail-row>span:last-child{font-weight:500;text-align:right;}
 .cero-reflect-summary .cero-reflect-cashflow+div{padding-block:8px;}
-.cero-desktop-workspace nav[aria-label="Reflect reports"]>button{font-size:14px!important;}
+
 .cero-desktop-workspace .cero-recurring-register tbody tr:not(.cero-inline-detail-row){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;}
 .cero-desktop-workspace .cero-recurring-register tbody tr:not(.cero-inline-detail-row)>td:first-child{grid-column:1;grid-row:1;}
 .cero-desktop-workspace .cero-recurring-register tbody tr:not(.cero-inline-detail-row)>td:nth-child(2),.cero-desktop-workspace .cero-recurring-register tbody tr:not(.cero-inline-detail-row)>td:nth-child(3){display:none!important;}
@@ -2542,28 +2542,28 @@ html.dark { --muted-foreground: 215 17% 75%; }
 .cero-desktop-workspace .cero-dashboard-page .cero-section-title,
 .cero-desktop-workspace .cero-dashboard-overview :is(.cero-section-title,h2,h3),
 .cero-desktop-workspace :is(.cero-section-title,.cero-dashboard-section-title) {font-size:var(--cero-type-section)!important;font-weight:600;}
-.cero-desktop-workspace nav.cero-workplace-tabs>button[aria-pressed] {font-size:14px!important;}
+.cero-desktop-workspace nav.cero-workplace-tabs>button[aria-pressed] {font-size:var(--cero-type-tab,14px)!important;}
 .cero-desktop-workspace .cero-dashboard-overview .cero-hero .cero-primary-amount {font-size:32px!important;}
 [role="dialog"] :is(.text-xs,[class~="text-[10px]"],[class~="text-[11px]"]) {font-size:12px;line-height:1.45;}
 [role="dialog"] .text-sm {font-size:14px;line-height:1.45;}
 @media(min-width:1024px){
  .cero-desktop-workspace {
-  --cero-type-page:24px;--cero-type-section:18px;--cero-type-body:15px;
-  --cero-type-meta:13px;--cero-type-detail:13px;--cero-type-month:20px;
-  --cero-money-size:15px;--cero-money-hero:32px;--cero-row-min:40px;
+  --cero-type-page:24px;--cero-type-section:18px;--cero-type-body:16px;--cero-type-tab:18px;
+  --cero-type-meta:13px;--cero-type-detail:13px;--cero-type-month:22px;
+  --cero-money-size:16px;--cero-money-hero:32px;--cero-row-min:40px;
  }
  .cero-desktop-workspace .cero-dashboard-overview .cero-hero .cero-primary-amount {font-size:36px!important;}
  .cero-desktop-workspace .app-main-scroll :is(.cero-adaptive-register,.cero-plan-table) tbody tr:not(.cero-inline-detail-row)>:is(td,th) {font-size:var(--cero-type-body);height:40px;}
  .cero-desktop-workspace .app-main-scroll :is(.cero-adaptive-register,.cero-plan-table) thead th {font-size:12px;font-weight:600;letter-spacing:.045em;text-transform:uppercase;color:hsl(var(--muted-foreground));}
- .cero-desktop-workspace .cero-dashboard-page .cero-financial-detail-row {font-size:15px;min-height:36px;}
+ .cero-desktop-workspace .cero-dashboard-page .cero-financial-detail-row {font-size:var(--cero-type-body);min-height:36px;}
  .cero-desktop-workspace .cero-dashboard-page .recharts-cartesian-axis-tick-value {font-size:12px!important;}
- [role="dialog"] .text-sm {font-size:15px;}
+ [role="dialog"] .text-sm {font-size:16px;}
  [role="dialog"] .text-xs {font-size:13px;}
 }
 
 /* Register alignment and navigation: desktop only, preserving touch layouts. */
 @media(min-width:1024px){
- .cero-desktop-sidebar .cero-desktop-nav-link{font-size:15px;line-height:1.45;min-height:46px;}
+ .cero-desktop-sidebar .cero-desktop-nav-link{font-size:16px;line-height:1.45;min-height:46px;}
  .cero-desktop-sidebar .cero-desktop-nav-link[aria-current="page"]{font-weight:600;}
  .cero-desktop-sidebar .text-xs{font-size:12px;line-height:1.4;}
  .cero-desktop-workspace .app-main-scroll :is(.cero-plan-table,.cero-adaptive-register) :is(th,td){vertical-align:middle;}
@@ -2608,4 +2608,13 @@ html.dark { --muted-foreground: 215 17% 75%; }
  .cero-desktop-workspace .cero-settings-page .settings-row{min-height:52px;padding-block:10px;gap:12px;}
  .cero-desktop-workspace .cero-settings-page .settings-row [role="combobox"]{min-height:36px;}
  [role="dialog"] [role="tab"],[role="dialog"] button[aria-pressed]{font-size:14px;}
+}
+
+@media(min-width:1024px){
+ .cero-desktop-workspace .app-main-scroll :is(.cero-plan-table,.cero-adaptive-register) tbody tr:not(.cero-inline-detail-row)>:is(td,th) button:not([aria-label]){font-size:inherit;}
+ .cero-desktop-workspace .app-main-scroll .cero-plan-table .cero-plan-group-row>th{font-size:16px;}
+ .cero-desktop-workspace .app-main-scroll .cero-detail-panel :is(dt,dd){font-size:var(--cero-type-body);}
+ .cero-desktop-workspace .app-main-scroll .cero-register-inspector :is(dt,dd){font-size:var(--cero-type-body);}
+ .cero-desktop-workspace .app-main-scroll .cero-workplace-tabs>button[aria-pressed="false"]{color:hsl(var(--foreground)/.82);}
+ .cero-desktop-workspace .app-main-scroll .cero-tab-toolbar button:not([aria-pressed]):not([aria-label]){font-size:15px;}
 }

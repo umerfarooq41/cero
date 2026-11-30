@@ -22,7 +22,7 @@ export default function DesktopTopNav() {
       <nav aria-label="Main navigation" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-4 workspace:px-3">
         {items.map(([path, label, Icon, matches]) => {
           const active = matches.some(match => pathname === match || (match !== '/' && pathname.startsWith(match + '/')));
-          return <Link key={path} to={path} aria-label={label} title={label} aria-current={active ? 'page' : undefined} className={cn('cero-desktop-nav-link flex min-h-[46px] shrink-0 items-center justify-center gap-3 rounded-md px-2 workspace:justify-start workspace:px-3 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0', path === '/settings' && 'mt-auto', active ? 'bg-primary/10 text-primary' : 'text-foreground/80 hover:bg-muted hover:text-foreground')}><Icon className="size-5 shrink-0" aria-hidden="true"/><span className="hidden workspace:inline">{label}</span></Link>;
+          return <Link key={path} to={path} aria-label={label} title={label} aria-current={active ? 'page' : undefined} className={cn('cero-desktop-nav-link flex min-h-[46px] shrink-0 items-center justify-center gap-3 rounded-md px-2 workspace:justify-start workspace:px-3 text-[15px] lg:text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0', path === '/settings' && 'mt-auto', active ? 'bg-primary/10 text-primary' : 'text-foreground/80 hover:bg-muted hover:text-foreground')}><Icon className="size-5 shrink-0" aria-hidden="true"/><span className="hidden workspace:inline">{label}</span></Link>;
         })}
       </nav>
     </aside>
