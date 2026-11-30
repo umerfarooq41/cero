@@ -1171,8 +1171,8 @@ main,
   }
 
   :where(
-    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.app-amount-input),
-    textarea,
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.app-amount-input):not(.cero-account-value-input),
+    textarea:not(.cero-account-value-input),
     [role='combobox']
   ) {
     background: hsl(var(--card) / var(--app-control-alpha)) !important;
@@ -1184,8 +1184,8 @@ main,
   }
 
   :where(
-    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.app-amount-input):focus,
-    textarea:focus,
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.app-amount-input):not(.cero-account-value-input):focus,
+    textarea:not(.cero-account-value-input):focus,
     [role='combobox'][data-state='open'],
     [role='combobox']:focus
   ) {
@@ -1614,7 +1614,7 @@ main,
   @media (min-width: 1024px) {
     :is(.cero-desktop-workspace, .app-desktop-modal, .app-desktop-confirm, .app-route-sheet.app-sheet-surface) :where(
       input:not([type='checkbox']):not([type='radio']):not([type='range']),
-      textarea,
+      textarea:not(.cero-account-value-input),
       [role='combobox']
     ) {
       backdrop-filter: none !important;
@@ -2166,13 +2166,13 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
     font-size:13px!important;font-weight:500!important;line-height:1.4!important;
     text-transform:none!important;letter-spacing:normal!important;
   }
-  :is(.cero-dialog,.cero-route-editor) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not(.cero-hero-amount-input):not([cmdk-input]),select,[role=combobox],textarea) {
+  :is(.cero-dialog,.cero-route-editor) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not(.cero-hero-amount-input):not([cmdk-input]):not(.cero-account-value-input),select,[role=combobox],textarea:not(.cero-account-value-input)) {
     border-radius:6px!important;box-shadow:none!important;font-size:14px!important;
     border-color:hsl(var(--border))!important;background:hsl(var(--background))!important;
   }
-  :is(.cero-dialog,.cero-route-editor) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not(.cero-hero-amount-input):not([cmdk-input]),select,[role=combobox]) {height:var(--cero-dialog-control)!important;min-height:var(--cero-dialog-control)!important;padding-inline:10px;}
-  :is(.cero-dialog,.cero-route-editor) textarea {min-height:64px;padding:8px 10px;}
-  :is(.cero-dialog,.cero-route-editor) :is(input,textarea,select,[role=combobox]):focus-visible {outline:2px solid hsl(var(--ring)/.75)!important;outline-offset:1px;box-shadow:none!important;}
+  :is(.cero-dialog,.cero-route-editor) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not(.cero-hero-amount-input):not([cmdk-input]):not(.cero-account-value-input),select,[role=combobox]) {height:var(--cero-dialog-control)!important;min-height:var(--cero-dialog-control)!important;padding-inline:10px;}
+  :is(.cero-dialog,.cero-route-editor) textarea:not(.cero-account-value-input) {min-height:64px;padding:8px 10px;}
+  :is(.cero-dialog,.cero-route-editor) :is(input:not(.cero-account-value-input),textarea:not(.cero-account-value-input),select,[role=combobox]):focus-visible {outline:2px solid hsl(var(--ring)/.75)!important;outline-offset:1px;box-shadow:none!important;}
   :is(.cero-dialog,.cero-route-editor) svg.lucide {stroke-width:var(--cero-icon-stroke,1.8);}
   :is(.cero-dialog,.cero-route-editor) .app-card-surface-soft {
     background:hsl(var(--muted)/.38)!important;background-image:none!important;border:1px solid hsl(var(--border))!important;
@@ -2462,3 +2462,9 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-account-input-row .cero-account-value-input{appearance:none;border:0;outline:0;box-shadow:none;border-radius:0;background:transparent;padding:0;font:inherit;min-width:0;}
 .cero-account-input-row .cero-account-value-input::placeholder{color:hsl(var(--muted-foreground));opacity:1;}
 .cero-editor-fields>button[aria-expanded]{min-height:58px;padding-block:9px;}
+
+/* Shared row notes: compact, top-aligned, and borderless. */
+.cero-account-input-row.cero-note-row{align-items:flex-start;padding-block:12px;}
+.cero-note-row>svg{margin-top:2px;}
+.cero-account-input-row textarea.cero-account-value-input{display:block;resize:none;min-height:48px;height:auto;line-height:1.5;overflow-wrap:anywhere;}
+.cero-account-input-row input[type=date].cero-account-value-input{min-width:0;max-width:100%;}

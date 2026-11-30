@@ -1,3 +1,5 @@
+import {EditorInput} from '@/components/shared/EditorPrimitives';
+import {FileText as NoteIcon} from 'lucide-react';
 import AmountKeypad from '@/components/shared/AmountKeypad';
 import EditorTypeTabs from '@/components/shared/EditorTypeTabs';
 import CategoryIcon from '@/components/shared/CategoryIcon';
@@ -534,7 +536,7 @@ export default function AddTransaction() {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="linked-payment-note" className="text-sm font-medium">Note</label>
-              <Textarea id="linked-payment-note" value={note} onChange={(event) => setNote(event.target.value)} />
+              <EditorInput label="Note" icon={NoteIcon} multiline id="linked-payment-note" value={note} onChange={(event) => setNote(event.target.value)} />
             </div>
             {linkedSaveError && <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{linkedSaveError}</div>}
           </div>
@@ -577,7 +579,7 @@ export default function AddTransaction() {
             {requiresCategory&&<ExpandField label={transferPurpose===TRANSFER_PURPOSES.savingsAllocation?'Savings category':'Debt category'} icon={LayoutGrid} value={categories.find(c=>c.id===categoryId)?.name} open={expanded==='category'} onToggle={()=>toggleField('category')}><ChipOptions categoryGroups={categories} items={filteredCategories.filter(c=>!c.is_archived||c.id===categoryId)} value={categoryId} onChoose={v=>choose(setCategoryId,v)} onAdd={()=>setNewCategory(true)}/></ExpandField>}
           </>}
           <ExpandField label="Date" icon={CalendarDays} value={date?format(parseISO(date),'d MMMM yyyy'):''} open={expanded==='date'} onToggle={()=>toggleField('date')}><QuickDates value={date} onChange={v=>choose(setDate,v)}/></ExpandField>
-          <div className="pt-4"><label className="mb-2 block text-xs text-muted-foreground" htmlFor="manual-note">Note (optional)</label><Textarea id="manual-note" aria-label="Note" value={note} onFocus={()=>{if(finishCalc()){setKeypad(false);setExpanded('');}}} onChange={e=>setNote(e.target.value)} placeholder="Add a note" className="min-h-12 resize-none"/></div>
+          <EditorInput label="Note (optional)" icon={NoteIcon} multiline id="manual-note" aria-label="Note" value={note} onFocus={()=>{if(finishCalc()){setKeypad(false);setExpanded('');}}} onChange={e=>setNote(e.target.value)} placeholder="Add a note"/>
         </div>
       </main>
         <div className="app-route-sheet-footer">
