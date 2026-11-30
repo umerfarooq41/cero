@@ -56,8 +56,16 @@ const colors = [
   '#8845F5',
 ];
 
+function normalizeColor(value) {
+  const text=String(value||'').trim().toLowerCase();
+  if(/^#[0-9a-f]{3}$/.test(text))return '#'+text.slice(1).split('').map(c=>c+c).join('');
+  return text;
+}
+
+function formatBalance(value){return value!==''&&Number.isFinite(Number(value))?Number(value).toFixed(2):value;}
+
 function AccountField({label,value,meta,icon:Icon,open,onToggle,children}) {
-  return <section className="border-b border-border/60"><button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-14 w-full items-center gap-3 py-2 text-left"><Icon className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{label}</span><span className="mt-1 block break-words text-sm text-muted-foreground">{value}</span></span>{meta&&<span className="text-xs capitalize text-muted-foreground">{meta}</span>}<ChevronDown className={cn('size-4 shrink-0 text-muted-foreground',open&&'rotate-180')}/></button>{open&&<div className="space-y-2 pb-3">{children}</div>}</section>;
+  return <section className="border-b border-border/60"><button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-14 w-full items-center gap-3 py-2 text-left"><Icon className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{label}</span><span className="cero-account-field-value block break-words text-sm text-foreground">{value}</span></span>{meta&&<span className="text-xs capitalize text-muted-foreground">{meta}</span>}<ChevronDown className={cn('size-4 shrink-0 text-muted-foreground',open&&'rotate-180')}/></button>{open&&<div className="space-y-2 pb-3">{children}</div>}</section>;
 }
 export default function AddAccount() {
   useAppSheetKeyboard();
@@ -86,6 +94,8 @@ export default function AddAccount() {
   const [primary, setPrimary] = useState(false);
   const [balance, setBalance] = useState('');
   const [color, setColor] = useState(colors[0]);
+  const originalColor=existingAccount?.color;
+  const palette=originalColor&&!colors.some(item=>normalizeColor(item)===normalizeColor(originalColor))?[...colors,originalColor]:colors;
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -96,7 +106,7 @@ export default function AddAccount() {
     setInstitution(existingAccount.institution_name || '');
     setType(getAccountType(existingAccount.type, existingAccount.category)?.value || '');
     setPrimary(Boolean(existingAccount.is_primary));
-    setBalance(String(existingAccount.balance ?? ''));
+    setBalance(formatBalance(String(existingAccount.balance ?? '')));
     setColor(existingAccount.color || colors[0]);
   }, [existingAccount]);
 
@@ -203,10 +213,10 @@ export default function AddAccount() {
             {!search&&<button type="button" className="text-xs text-primary" onClick={()=>setShowAll(v=>!v)}>{showAll?'Show less':'View all institutions'}</button>}
             {adding&&<div className="space-y-2 border-t border-border pt-2"><Input aria-label="New institution name" maxLength={120} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Institution name"/><div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={()=>setAdding(false)}>Cancel</Button><Button size="sm" disabled={!custom.trim()} onClick={()=>{const n=custom.trim();const existing=institutionOptions(accounts,savedInstitutions).find(x=>x.toLowerCase()===n.toLowerCase());setInstitution(existing||n);setAdding(false);setExpanded('');}}>Add institution</Button></div></div>}
           </AccountField>}
-          <label className="cero-account-input-row"><Tag className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Account name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Main" className="cero-account-value-input mt-1 w-full bg-transparent text-sm text-muted-foreground outline-none focus:text-foreground"/></span></label>
-          <label className="cero-account-input-row"><Banknote className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{isEditing?'Current balance':'Starting balance'}</span><input type="number" step="0.01" inputMode="decimal" value={balance} onChange={e=>setBalance(e.target.value)} placeholder="0.00" className="cero-account-value-input mt-1 w-full bg-transparent text-sm text-muted-foreground outline-none focus:text-foreground"/></span></label>
+          <label className="cero-account-input-row"><Tag className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Account name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Main" className="cero-account-value-input w-full bg-transparent text-sm text-foreground outline-none"/></span></label>
+          <label className="cero-account-input-row"><Banknote className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{isEditing?'Current balance':'Starting balance'}</span><input type="number" step="0.01" inputMode="decimal" value={balance} onChange={e=>setBalance(e.target.value)} onBlur={()=>setBalance(formatBalance)} placeholder="0.00" className="cero-account-value-input w-full bg-transparent text-sm text-foreground outline-none"/></span></label>
           {getAccountType(type)?.category==='asset'&&<div className="cero-account-input-row"><Star className="size-5 shrink-0 text-muted-foreground"/><span className="flex-1 text-sm">Primary account</span><Switch aria-label="Primary account" checked={primary} onCheckedChange={setPrimary}/></div>}
-          <section className="py-3"><div className="mb-3 flex items-center gap-3"><Palette className="size-5 shrink-0 text-muted-foreground"/><span className="text-sm font-medium">Account color</span></div><div className="cero-account-palette">{colors.map(item=><button key={item} type="button" onClick={()=>setColor(item)} className={cn('app-color-swatch',color===item&&'is-selected')} style={{backgroundColor:item}} aria-label={'Use color '+item} aria-pressed={color===item}/>)}</div></section>
+          <section className="py-3"><div className="mb-3 flex items-center gap-3"><Palette className="size-5 shrink-0 text-muted-foreground"/><span className="text-sm font-medium">Account color</span></div><div className="cero-account-palette">{palette.map(item=><button key={item} type="button" onClick={()=>setColor(item)} className={cn('app-color-swatch',normalizeColor(color)===normalizeColor(item)&&'is-selected')} style={{backgroundColor:item}} aria-label={'Use color '+item} aria-pressed={normalizeColor(color)===normalizeColor(item)}/>)}</div></section>
         </section>
       </main>
         <div className="app-route-sheet-footer">

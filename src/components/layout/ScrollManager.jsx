@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 function getScrollTargets() {
@@ -42,6 +42,7 @@ function scrollToTop() {
 
 export default function ScrollManager() {
   const location = useLocation();
+  const previous = useRef(null);
 
   useLayoutEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -50,8 +51,10 @@ export default function ScrollManager() {
   }, []);
 
   useLayoutEffect(() => {
+    const prior=previous.current;
+    previous.current={pathname:location.pathname,key:location.key};
     if (location.hash) return;
-
+    if(prior?.pathname===location.pathname&&prior.key===location.key)return;
     scrollToTop();
   }, [location.key, location.pathname, location.search, location.hash]);
 

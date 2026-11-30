@@ -2418,3 +2418,9 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-desktop-workspace .cero-settings-page .settings-row{min-height:52px;padding-block:9px;gap:12px;}
 .cero-settings-page .settings-row button[data-slot="button"]{border-radius:8px;}
 @media(min-width:1024px){.cero-desktop-workspace .cero-settings-page .settings-section{margin-bottom:18px!important;}}
+
+/* Match editable and selected values and keep register metadata on one line. */
+.cero-account-fields .cero-account-field-value,.cero-account-fields .cero-account-value-input{margin-top:2px;color:hsl(var(--foreground))!important;line-height:1.4;}
+.cero-account-fields .cero-account-input-row,.cero-account-fields section>button[aria-expanded]{min-height:58px;padding-block:9px;}
+.cero-account-fields .cero-account-value-input::placeholder{color:hsl(var(--muted-foreground));}
+@media(max-width:1023px){.cero-account-register .cero-account-data-row:hover{background:transparent!important;}.cero-account-register .cero-account-mobile-meta{font-size:12px!important;line-height:1.4;}}
