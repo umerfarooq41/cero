@@ -19,6 +19,7 @@ import {
   getFixedDebtNextDueDate,
   getUpcomingRecurringRules,
 } from '../src/lib/recurringTransactions.js';
+import { getGoalPlannedAmountForMonth } from '../src/lib/goals.js';
 import { getTransactionDeltas } from '../src/lib/transactionEffects.js';
 
 const accounts = [
@@ -135,4 +136,28 @@ test('recurring and fixed debt schedules respect month-end and stored due-date a
     { id: 'later', is_active: true, next_due_date: '2026-12-01' },
     { id: 'first', is_active: true, next_due_date: '2026-11-15' },
   ], 2).map(rule => rule.id), ['first', 'later']);
+});
+
+test('goal reporting separates posted contributions by budget period from lifetime funding', () => {
+  const rows = [
+    { id: 'a', type: 'transfer', savings_goal_id: 'g', amount: 334, date: '2026-10-30' },
+    { id: 'b', type: 'transfer', savings_goal_id: 'g', amount: 334, date: '2026-11-30' },
+    { id: 'c', type: 'transfer', savings_goal_id: 'g', amount: 50, date: '2026-11-30', source_type: 'goal_withdrawal' },
+    { id: 'd', type: 'transfer', amount: 999, date: '2026-11-30' },
+  ];
+  const november = getGoalFundingTotals(filterTransactionsByBudgetMonth(rows, '2026-11'));
+  assert.equal(november.fundedByGoal.g, 334);
+  assert.equal(november.netByGoal.g, 284);
+  const [goal] = attachGoalFundingProgress([{id:'g', target_amount:1000, starting_amount:0}], rows);
+  assert.equal(goal.funded_amount, 668);
+  assert.equal(goal.current_amount, 618);
+  assert.equal(getGoalRemaining(goal), 332);
+});
+
+test('goal monthly plan follows selected period rather than current screen or date', () => {
+  const goal = {target_amount:3000, starting_amount:0, start_date:'2026-10-01', target_date:'2026-12-01'};
+  assert.equal(getGoalPlannedAmountForMonth(goal,'2026-09'), null);
+  assert.equal(getGoalPlannedAmountForMonth(goal,'2026-10'), 1000);
+  assert.equal(getGoalPlannedAmountForMonth(goal,'2026-12'), 1000);
+  assert.equal(getGoalPlannedAmountForMonth(goal,'2027-01'), null);
 });
