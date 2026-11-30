@@ -2368,3 +2368,9 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-chart-scrub,.cero-chart-scrub:focus,.cero-chart-scrub:focus-visible,.cero-chart-scrub :focus,.cero-chart-scrub :focus-visible{outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important;}
 .cero-chart-scrub[data-keyboard="true"]:focus-visible{outline:2px solid hsl(var(--ring))!important;outline-offset:3px;}
 .cero-chart-scrub,.cero-chart-scrub .recharts-wrapper,.cero-chart-scrub svg{touch-action:pan-y;}
+
+/* Transaction type baseline spans the register, not just the tab labels. */
+.cero-history-type-toolbar{display:block!important;width:100%!important;max-width:none!important;border:0!important;box-shadow:none!important;}
+.cero-history-tab-baseline{display:block;width:100%;min-width:0;box-shadow:inset 0 -1px 0 hsl(var(--border));}
+.cero-history-type-toolbar nav.cero-workplace-tabs{width:100%!important;max-width:none!important;justify-content:flex-start!important;border:0!important;box-shadow:none!important;}
+.cero-history-type-toolbar .cero-history-count{border:0!important;box-shadow:none!important;}
