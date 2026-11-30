@@ -2500,3 +2500,22 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
   .cero-desktop-workspace .cero-reflect-report-content[data-report="spending"] { gap: 16px 32px; }
   .cero-desktop-workspace .cero-dashboard-page nav.cero-workplace-tabs > button[aria-pressed] { font-size: 14px; }
 }
+
+/* Desktop Overview: independent content in a two-column, two-row grid. */
+@media (min-width:1024px) {
+  .cero-desktop-workspace .cero-dashboard-overview .cero-safe-hero {grid-column:1;grid-row:2;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-dashboard-activity {display:contents;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-dashboard-activity [data-dashboard-entry="3"] {grid-column:1;grid-row:3;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-dashboard-activity [data-dashboard-entry]:has(.cero-upcoming-section) {grid-column:1;grid-row:3;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-dashboard-activity [data-dashboard-entry]:not(:has(.cero-upcoming-section)) {grid-column:2;grid-row:2;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-section-title,
+  .cero-desktop-workspace .cero-dashboard-overview h2,
+  .cero-desktop-workspace .cero-dashboard-overview h3 {font-size:16px!important;line-height:1.4;}
+  .cero-desktop-workspace .cero-dashboard-overview :is(.text-xs,.text-\\[10px\\],.text-\\[11px\\]) {font-size:13px!important;line-height:1.45;}
+  .cero-desktop-workspace .cero-dashboard-overview .text-sm {font-size:14px!important;line-height:1.45;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-hero .cero-primary-amount {font-size:42px!important;line-height:1.15;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-secondary-amount {font-size:22px!important;}
+  .cero-desktop-workspace .cero-dashboard-overview .recharts-cartesian-axis-tick-value {font-size:12px!important;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-upcoming-section {padding-top:0!important;}
+  .cero-desktop-workspace .cero-dashboard-overview .cero-overview-section > div:first-child {padding-top:0;}
+}
