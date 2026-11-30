@@ -265,10 +265,10 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
       completed,
       overallProgress: totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0,
     };
-  }, [reflectGoals, safeGoalTransactions]);
+  }, [reflectGoals, safeGoalTransactions, selectedYear, selectedMonth]);
 
   const priorityGoals = useMemo(
-    () => sortGoalsByPriority(reflectGoals).slice(0, 3),
+    () => sortGoalsByPriority(reflectGoals),
     [reflectGoals]
   );
 
@@ -303,7 +303,7 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
           }}
         >
           <motion.div
-            className="grid min-w-0 grid-cols-[74px_minmax(0,1fr)] items-center gap-3"
+            className="grid min-w-0 grid-cols-[74px_minmax(0,1fr)] items-center gap-3 lg:block"
             variants={{
               hidden: { y: 8, opacity: 0 },
               show: {
@@ -313,7 +313,7 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
               },
             }}
           >
-            <ProgressRing value={stats.overallProgress}>
+            <div className="lg:hidden"><ProgressRing value={stats.overallProgress}>
               <div>
                 <p className="text-base font-bold leading-none tabular-nums">
                   {Math.round(clampPercent(stats.overallProgress))}%
@@ -322,9 +322,9 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
                   Saved
                 </p>
               </div>
-            </ProgressRing>
+            </ProgressRing></div>
 
-            <div className="min-w-0 space-y-1.5">
+            <div className="min-w-0 space-y-1.5 lg:hidden">
               <MetricLine
                 label="Saved"
                 value={<Money value={stats.totalSaved} currency={currency} />}
@@ -346,7 +346,41 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
             </div>
           </motion.div>
 
-          <div className="min-w-0 space-y-2.5 border-t border-border/45 pt-3">
+          <div className="hidden lg:block space-y-4">
+            <div className="grid grid-cols-4 gap-6">
+              {[
+                ['Total saved', stats.totalSaved],
+                ['Total target', stats.totalTarget],
+                [isYear ? 'Saved this year' : 'Saved this month', stats.periodContribution],
+                ['Planned per month', stats.monthlyRequired],
+              ].map(([label, value]) => <div key={label} className="min-w-0">
+                <p className="text-sm text-muted-foreground">{label}</p>
+                <p className={cn('cero-primary-amount mt-2', label === 'Total saved' && 'text-[hsl(var(--success))]')}><CurrencyAmount amount={value} currency={currency}/></p>
+              </div>)}
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Overall savings progress" aria-valuenow={clampPercent(stats.overallProgress)} aria-valuemin={0} aria-valuemax={100}>
+              <motion.div className="h-full rounded-full bg-primary" initial={{width:0}} animate={{width:clampPercent(stats.overallProgress)+'%'}}/>
+            </div>
+            <p className="text-sm text-muted-foreground">{Math.round(clampPercent(stats.overallProgress))}% saved · {stats.completed}/{reflectGoals.length} funded</p>
+          </div>
+          <div className="hidden lg:grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 border-b border-border py-2 text-xs text-muted-foreground">
+            <span>Goal</span><span>Saved / target</span><span>Progress</span><span>Monthly plan</span><span>Status</span>
+          </div>
+          <div className="hidden lg:block divide-y divide-border/60">
+            {priorityGoals.map(goal => {
+              const progress = getGoalProgress(goal);
+              const track = getGoalTrackState(goal);
+              const monthly = getGoalPlannedAmountForMonth(goal, `${selectedYear}-${selectedMonth}`);
+              return <div key={goal.id} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-4 py-4 text-sm">
+                <span className="font-medium break-words">{goal.name}</span>
+                <span><Money value={goal.current_amount} currency={currency}/> / <Money value={goal.target_amount} currency={currency}/></span>
+                <div className="space-y-1"><span>{Math.round(progress)}%</span><div className="h-1.5 rounded-full bg-muted overflow-hidden"><motion.div className="h-full bg-primary rounded-full" initial={{width:0}} animate={{width:clampPercent(progress)+'%'}}/></div></div>
+                <span>{monthly === null ? 'No deadline' : <Money value={monthly} currency={currency}/>}</span>
+                <span className={cn('text-right',track.tone==='good'?'text-[hsl(var(--success))]':track.tone==='warning'?'text-yellow-600 dark:text-yellow-400':'text-muted-foreground')}>{track.label}</span>
+              </div>;
+            })}
+          </div>
+          <div className="min-w-0 space-y-2.5 border-t border-border/45 pt-3 lg:hidden">
             {priorityGoals.map((goal, index) => {
               const progress = getGoalProgress(goal);
               const track = getGoalTrackState(goal);
