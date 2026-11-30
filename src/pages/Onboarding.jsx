@@ -226,6 +226,7 @@ export default function Onboarding() {
       if (!accountAlreadyExists) {
         await accountsApi.create({
           name: cleanAccountName,
+          is_primary: existingAccounts.length === 0,
           type: 'checking',
           category: 'asset',
           balance: Number.parseFloat(accountBalance) || 0,
