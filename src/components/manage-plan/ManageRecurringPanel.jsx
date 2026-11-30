@@ -252,7 +252,7 @@ export default function ManageRecurringPanel({embedded=false,request=null}) {
       <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
         <DialogContent className="sm:max-w-xs">
           <DialogHeader><DialogTitle>{deleteTarget?.type === 'transfer' ? 'Delete debt?' : 'Delete recurring rule?'}</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">{deleteTarget?.type === 'transfer' ? 'Permanently delete this debt and its linked payments, reverse their account effects, and remove the debt principal. Archive instead to preserve history.' : 'Delete this recurring rule? Existing posted transactions will remain in your history. This cannot be undone.'}</p>
+          <p className="text-sm text-muted-foreground">{deleteTarget?.type === 'transfer' ? 'Delete all linked payments manually first. Only confirm if this debt\'s full original principal was added to the liability account when created. Deleting removes that principal and the schedule. Archive instead to preserve history.' : 'Delete this recurring rule? Existing posted transactions will remain in your history. This cannot be undone.'}</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => { const rule = deleteTarget; setDeleteTarget(null); handleDelete(rule); }}>Delete</Button>

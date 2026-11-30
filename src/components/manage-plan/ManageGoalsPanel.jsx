@@ -179,10 +179,10 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
     setDeleting(true);
     try {
       await savingsGoalsApi.delete(goal.id);
-      toast.success('Savings goal deleted and linked transactions reversed');
+      toast.success('Savings goal deleted');
     } catch (error) {
       console.error('Savings goal delete failed:', error);
-      toast.error('Deletion not completed. Some transactions may already be reversed. Review the remaining history before retrying.');
+      toast.error(error.message || 'Could not delete savings goal. Delete linked transactions first.');
     } finally {
       invalidateGoalContributionQueries(queryClient);
       refresh();
@@ -250,15 +250,14 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete savings goal?</AlertDialogTitle>
             <AlertDialogDescription>
-              Delete {deleteTarget?.name} and all its linked transactions, including withdrawals.
-              Account effects will be reversed and future contributions removed.
+              Delete {deleteTarget?.name} and its future schedule. Delete all linked transactions manually first, or archive to preserve history.
               Existing savings that were never transferred will not be moved.
               This cannot be undone. If a reversal fails, the goal remains and completed reversals are retained.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(event) => { event.preventDefault(); handleDelete(deleteTarget); }}>{deleting ? 'Deleting…' : 'Delete & reverse'}</AlertDialogAction>
+            <AlertDialogAction disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(event) => { event.preventDefault(); handleDelete(deleteTarget); }}>{deleting ? 'Deleting…' : 'Delete'}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

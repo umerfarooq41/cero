@@ -356,12 +356,6 @@ export const savingsGoalsApi = {
   },
   delete: async (id) => {
     if (!id) throw new Error("Savings goal is required.");
-    const linked = await listRows("transactions", { filters: { savings_goal_id: id } });
-    // Reverse newest transactions first, using the existing financial RPC.
-    // Stop on failure; a retry reads the remaining transactions from the server.
-    for (const transaction of linked) {
-      await transactionsApi.delete(transaction.id);
-    }
     const { error } = await supabase.rpc("cero_delete_empty_savings_goal", {
       p_goal_id: id,
     });
