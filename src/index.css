@@ -2590,3 +2590,19 @@ html.dark { --muted-foreground: 215 17% 75%; }
  [role="dialog"] .text-sm {font-size:15px;}
  [role="dialog"] .text-xs {font-size:13px;}
 }
+
+/* Register alignment and navigation: desktop only, preserving touch layouts. */
+@media(min-width:1024px){
+ .cero-desktop-sidebar .cero-desktop-nav-link{font-size:15px;line-height:1.45;min-height:46px;}
+ .cero-desktop-sidebar .cero-desktop-nav-link[aria-current="page"]{font-weight:600;}
+ .cero-desktop-sidebar .text-xs{font-size:12px;line-height:1.4;}
+ .cero-desktop-workspace .app-main-scroll :is(.cero-plan-table,.cero-adaptive-register) :is(th,td){vertical-align:middle;}
+ .cero-desktop-workspace .app-main-scroll :is(.cero-plan-table,.cero-adaptive-register) thead th{padding-block:9px;}
+ .cero-desktop-workspace .app-main-scroll :is(.cero-plan-table,.cero-adaptive-register) tbody tr:not(.cero-inline-detail-row):not(.cero-account-group-row)>:is(td,th){padding-block:7px;}
+ .cero-desktop-workspace .app-main-scroll .cero-plan-table .cero-plan-group-row>th{font-size:16px;font-weight:600;}
+ .cero-desktop-workspace .cero-plan-table .cero-plan-group-row{background:hsl(var(--muted)/.55);}
+ .cero-desktop-workspace .app-main-scroll .cero-account-register .cero-account-group-row>td{font-size:16px!important;font-weight:600;color:hsl(var(--foreground));height:auto;padding:14px 8px 6px!important;}
+ .cero-desktop-workspace .cero-account-recent-row{min-height:40px;align-items:center;}
+ .cero-desktop-workspace .cero-register-inspector{line-height:1.45;}
+ .cero-desktop-workspace .cero-register-inspector .tabular-nums{font-variant-numeric:tabular-nums;}
+}
