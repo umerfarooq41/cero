@@ -1,3 +1,4 @@
+import {EditorAmount} from '@/components/manage-plan/EditorFields';
 import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
 import { useAppSheetKeyboard } from '@/hooks/useAppSheetKeyboard';
 import { createPortal } from 'react-dom';
@@ -212,7 +213,7 @@ export default function AddAccount() {
             {adding&&<div className="space-y-2 border-t border-border pt-2"><Input aria-label="New institution name" maxLength={120} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Institution name"/><div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={()=>setAdding(false)}>Cancel</Button><Button size="sm" disabled={!custom.trim()} onClick={()=>{const n=custom.trim();const existing=institutionOptions(accounts,savedInstitutions).find(x=>x.toLowerCase()===n.toLowerCase());setInstitution(existing||n);setAdding(false);setExpanded('');}}>Add institution</Button></div></div>}
           </EditorField>}
           <label className="cero-account-input-row"><Tag className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Account name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Main" className="cero-account-value-input w-full bg-transparent text-sm text-foreground outline-none"/></span></label>
-          <label className="cero-account-input-row"><Banknote className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{isEditing?'Current balance':'Starting balance'}</span><input type="number" step="0.01" inputMode="decimal" value={balance} onChange={e=>setBalance(e.target.value)} onBlur={()=>setBalance(formatBalance)} placeholder="0.00" className="cero-account-value-input w-full bg-transparent text-sm text-foreground outline-none"/></span></label>
+          <EditorAmount label={isEditing?'Current balance':'Starting balance'} signed value={balance} onChange={setBalance} onDone={()=>setBalance(v=>formatBalance(v))}/>
           {getAccountType(type)?.category==='asset'&&<div className="cero-account-input-row"><Star className="size-5 shrink-0 text-muted-foreground"/><span className="flex-1 text-sm">Primary account</span><Switch aria-label="Primary account" checked={primary} onCheckedChange={setPrimary}/></div>}
           <EditorPalette label="Account color" colors={palette} color={color} onColor={setColor}/>
         </section>
