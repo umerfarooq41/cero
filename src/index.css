@@ -2442,3 +2442,10 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
  .cero-desktop-workspace .cero-account-register .cero-account-recent-row{min-height:38px;padding-block:3px;line-height:1.35;}
  .cero-desktop-workspace .cero-account-register .cero-account-history-link{display:inline-flex;align-items:center;min-height:36px;align-self:flex-start;}
 }
+
+/* Keep register row separators; remove redundant internal expanded-panel rules. */
+@media(max-width:1023px){
+ .cero-desktop-workspace :is(.cero-plan-table,.cero-account-register) tr.cero-inline-detail-row>td{border-top:0!important;}
+ .cero-desktop-workspace .cero-account-register .cero-account-recent{border-top:0!important;padding-top:8px!important;}
+ .cero-desktop-workspace .cero-plan-table .cero-compact-plan-details>section{border-top:0!important;}
+}
