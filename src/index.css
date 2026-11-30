@@ -2395,3 +2395,10 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 }
 
 @media(max-width:1023px){.cero-account-data-row{touch-action:pan-y;}.cero-desktop-workspace .cero-account-register tbody tr.cero-account-swipe-row{display:block!important;min-height:0!important;padding:0!important;border:0!important;}.cero-desktop-workspace .cero-account-register tbody tr.cero-account-swipe-row>td{display:block!important;padding:0!important;}}
+
+/* Account-specific density and always-visible color palette. */
+.cero-account-palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:420px;margin-inline:auto;}
+.cero-account-palette .app-color-swatch{width:100%;max-width:32px;aspect-ratio:1;height:auto;min-width:0;justify-self:center;}
+.cero-account-fields .cero-account-input-row{min-height:50px;padding-block:6px;}
+.cero-account-fields section>button[aria-expanded]{min-height:50px;padding-block:6px;}
+@media(max-width:1023px){.cero-account-register .cero-account-mobile-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}.cero-account-register .cero-account-data-row>td:first-child{min-width:0;}.cero-account-register .cero-account-data-row>td:first-child button{min-width:0;width:100%;}.cero-account-register .cero-account-data-row>td:first-child button>span{min-width:0;}}
