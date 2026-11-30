@@ -1,3 +1,5 @@
+import {EditorInput} from '@/components/shared/EditorPrimitives';
+import {Calendar as RowCalendar, Clock as RowClock, FileText as RowNote, Banknote as RowMoney} from 'lucide-react';
 import EditorTypeTabs from '@/components/shared/EditorTypeTabs';
 import {ArrowDownLeft as TypeIncome,ArrowUpRight as TypeExpense,PiggyBank as TypeSavings,ArrowLeftRight as TypeDebt} from 'lucide-react';
 import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
@@ -163,26 +165,10 @@ export default function CategoryEditorModal({
         </DialogHeader>
 
         <div className="app-dialog-scroll">
-        <div className="flex items-center gap-3 py-2">
-          <CategoryIcon icon={icon} color={color} size="lg" />
-
-          <div className="min-w-0">
-            <div className="text-sm font-semibold truncate">
-              {name.trim() || (isGroup?'Group Name':'Category Name')}
-            </div>
-            <div className="text-xs text-muted-foreground capitalize">
-              {type}
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-4 py-2">
-          {allowGroups&&<div className="space-y-1.5"><label className="text-sm font-medium text-foreground">Create as</label><div className="flex flex-wrap gap-1.5">{[false,true].map(group=><CompactChoiceChip key={String(group)} selected={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId('')}}>{group?'Group':'Category'}</CompactChoiceChip>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
+        <div className="space-y-2 py-1">
+          {allowGroups&&<div className="space-y-1.5"><div className="flex flex-wrap gap-1.5">{[false,true].map(group=><CompactChoiceChip key={String(group)} selected={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId('')}}>{group?'Group':'Category'}</CompactChoiceChip>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">
-              Name
-            </label>
-            <Input
+            <EditorInput label={isGroup?"Group name":"Category name"}
               
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -194,20 +180,14 @@ export default function CategoryEditorModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">
-              Type
-            </label>
+            
 
             <EditorTypeTabs value={type} onChange={v=>{setType(v);setParentId('')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expense',icon:TypeExpense},{value:'savings',label:'Savings',icon:TypeSavings},{value:'debt',label:'Debt',icon:TypeDebt}]}/>
           </div>
 
           {!isGroup && (
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">
-                Parent group (optional)
-              </label>
-
-              <EditorChoice value={parentId||'none'} onChange={v=>setParentId(v==='none'?'':v)} items={[{id:'none',name:'None — standalone'},...filteredParents]}/>
+              <EditorChoice label="Parent group (optional)" value={parentId||'none'} onChange={v=>setParentId(v==='none'?'':v)} items={[{id:'none',name:'None — standalone'},...filteredParents]}/>
             </div>
           )}
 

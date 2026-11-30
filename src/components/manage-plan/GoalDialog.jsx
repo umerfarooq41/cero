@@ -1,3 +1,5 @@
+import {EditorInput} from '@/components/shared/EditorPrimitives';
+import {Calendar as RowCalendar, Clock as RowClock, FileText as RowNote, Banknote as RowMoney} from 'lucide-react';
 import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
 import { EditorChoice, EditorAmount } from './EditorFields';
 import { ChevronDown } from 'lucide-react';
@@ -137,23 +139,10 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           <DialogTitle>{isEditing ? 'Edit Goal' : 'New Goal'}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex items-center gap-3 py-2">
-          <CategoryIcon icon={form.icon_key || 'target'} color={form.color_key || '#276FE4'} size="lg" />
-
-          <div className="min-w-0">
-            <div className="truncate text-sm font-semibold lg:text-base">{form.name.trim() || 'Goal Name'}</div>
-            <div className="text-xs text-muted-foreground">
-              Target {form.target_amount ? Number(form.target_amount).toLocaleString() : '0'}
-              {form.target_date ? ` · ${formatGoalDate(form.target_date)}` : ''}
-            </div>
-          </div>
-        </div>
-
-        <div className="app-dialog-scroll space-y-3">
+        <div className="app-dialog-scroll space-y-1">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">Name</label>
-            <Input
-              ref={nameRef}
+            <EditorInput label="Name"
+              inputRef={nameRef}
               value={form.name}
               onChange={(event) => updateForm('name', event.target.value)}
               placeholder="e.g. Emergency fund"
@@ -163,21 +152,18 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
             />
           </div>
 
-          <div className="grid gap-3">
+          <div className="grid gap-1">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">Target amount</label>
-              <EditorAmount value={form.target_amount} onChange={value=>updateForm('target_amount',value)} disabled={fixedScheduleLocked}/>
+              <EditorAmount label="Target amount" value={form.target_amount} onChange={value=>updateForm('target_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">Starting amount</label>
-              <EditorAmount value={form.current_amount} onChange={value=>updateForm('current_amount',value)} disabled={fixedScheduleLocked}/>
+              <EditorAmount label="Starting amount" value={form.current_amount} onChange={value=>updateForm('current_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
 
             {form.contribution_mode !== 'fixed' && (
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground">Target date</label>
-                <Input
+                <EditorInput label="Target date" icon={RowCalendar}
                   value={form.target_date}
                   onChange={(event) => updateForm('target_date', event.target.value)}
                   type="date"
@@ -187,60 +173,44 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">Contribution mode</label>
-            <EditorChoice disabled={fixedScheduleLocked} value={form.contribution_mode} onChange={value=>updateForm('contribution_mode',value)} items={[{id:'fixed',name:'Fixed contributions'},{id:'flexible',name:'Flexible contributions'}]}/>
+            <EditorChoice label="Contribution mode" disabled={fixedScheduleLocked} value={form.contribution_mode} onChange={value=>updateForm('contribution_mode',value)} items={[{id:'fixed',name:'Fixed contributions'},{id:'flexible',name:'Flexible contributions'}]}/>
             <p className="text-xs text-muted-foreground">{form.contribution_mode === 'fixed' ? 'Each planned contribution completes one scheduled occurrence.' : 'Contribute any amount, multiple times whenever you want.'}</p>
           </div>
 
           {form.contribution_mode === 'fixed' && (
-            <div className="rounded-2xl app-card-surface-soft p-3 space-y-3">
+            <div className="space-y-1 py-2">
               <div>
                 <p className="text-sm font-semibold">Contribution schedule</p>
                 <p className="text-xs text-muted-foreground">{fixedScheduleLocked ? 'Fixed contribution terms can’t be changed after creation.' : 'Set the number of contributions, their frequency, and the first contribution due date.'}</p>
               </div>
-              <div className="grid gap-3">
+              <div className="grid gap-1">
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-foreground">Contributions</label>
-                  <Input disabled={fixedScheduleLocked} value={form.duration_count} onChange={(event) => updateForm('duration_count', event.target.value)} type="number" min="1" step="1" inputMode="numeric" placeholder="12" />
+                  <EditorInput label="Contributions" icon={RowMoney} disabled={fixedScheduleLocked} value={form.duration_count} onChange={(event) => updateForm('duration_count', event.target.value)} type="number" min="1" step="1" inputMode="numeric" placeholder="12" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-foreground">Contribution frequency</label>
-                  <Select disabled={fixedScheduleLocked} value={form.frequency} onValueChange={(value) => updateForm('frequency', value)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="weekly">Weekly</SelectItem>
-                      <SelectItem value="biweekly">Biweekly</SelectItem>
-                      <SelectItem value="monthly">Monthly</SelectItem>
-                      <SelectItem value="quarterly">Quarterly</SelectItem>
-                      <SelectItem value="yearly">Yearly</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <EditorChoice label="Contribution frequency" icon={RowClock} value={form.frequency} disabled={fixedScheduleLocked} onChange={v=>updateForm('frequency',v)} items={[{"id":"weekly","name":"Weekly"},{"id":"biweekly","name":"Biweekly"},{"id":"monthly","name":"Monthly"},{"id":"quarterly","name":"Quarterly"},{"id":"yearly","name":"Yearly"}]}/>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-foreground">First contribution due</label>
-                  <Input disabled={fixedScheduleLocked} value={form.start_date} onChange={(event) => updateForm('start_date', event.target.value)} type="date" />
+                  <EditorInput label="First contribution due" icon={RowCalendar} disabled={fixedScheduleLocked} value={form.start_date} onChange={(event) => updateForm('start_date', event.target.value)} type="date" />
                 </div>
               </div>
             </div>
           )}
 
-          <div className="grid gap-3">
+          <div className="grid gap-1">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">From account</label>
-              <EditorChoice accounts value={form.from_account_id} onChange={value=>updateForm('from_account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
+              <EditorChoice label="From account" accounts value={form.from_account_id} onChange={value=>updateForm('from_account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-foreground">To account</label>
-              <EditorChoice accounts value={form.to_account_id} onChange={value=>updateForm('to_account_id',value)} items={savingsAccounts.filter(a=>a.id!==form.from_account_id)} placeholder="Select savings account"/>
+              <EditorChoice label="To account" accounts value={form.to_account_id} onChange={value=>updateForm('to_account_id',value)} items={savingsAccounts.filter(a=>a.id!==form.from_account_id)} placeholder="Select savings account"/>
             </div>
           </div>
 
           <EditorPalette label="Goal color" colors={COLORS} color={form.color_key} onColor={v=>updateForm('color_key',v)} icon={form.icon_key} onIcon={v=>updateForm('icon_key',v)}/>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground">Note</label>
-            <Textarea
+            <EditorInput multiline label="Note" icon={RowNote}
               value={form.note}
               onChange={(event) => updateForm('note', event.target.value)}
               placeholder="Why this goal matters"
