@@ -1,6 +1,6 @@
 import { useReducedMotion } from 'framer-motion';
 import useChartScrub from '@/hooks/useChartScrub';
-import { useMemo,useState,useEffect } from 'react';
+import { useState,useEffect } from 'react';
 import { format,subMonths,parseISO } from 'date-fns';
 import { Area,AreaChart,ResponsiveContainer,XAxis,YAxis,ReferenceDot } from 'recharts';
 import { reconstructNetWorth } from '@/lib/netWorthHistory';
@@ -13,15 +13,15 @@ export default function NetWorthTrend({accounts,transactions,ready,currency,netW
   const [range,setRange]=useState('6M');
   const reducedMotion=useReducedMotion();
   const now=new Date(),today=toLocalIsoDate(now);
-  const historical=useMemo(()=>ready?reconstructNetWorth(accounts,transactions,new Date(today+'T12:00:00')):[],[accounts,transactions,ready,today]);
+  const historical=ready?reconstructNetWorth(accounts,transactions,new Date(today+'T12:00:00')):[];
   const signature=JSON.stringify(historical);
   useEffect(()=>{
-    if(!ready||!navigator.onLine||!historical.length)return;
+    if(!ready||!navigator.onLine||signature==='[]')return;
     // Optional cache: chart remains usable before migration or when offline.
     supabase.rpc('cero_cache_net_worth_history',{p_points:JSON.parse(signature)}).then(({error})=>{if(error&&error.code!=='PGRST202')console.warn('Net worth cache unavailable',error.message);});
   },[ready,signature]);
   const cutoff=range==='All'?'0000-00-00':toLocalIsoDate(subMonths(now,ranges[range]));
-  const data=useMemo(()=>[...historical.filter(p=>p.date>=cutoff),{date:today,type:'live',assets:totalAssets,liabilities:totalLiabilities,value:netWorth}].map(p=>({...p,label:p.type==='live'?'Today':format(parseISO(p.date),'d MMM'),key:p.date+':'+p.type})),[historical,cutoff,today,totalAssets,totalLiabilities,netWorth]);
+  const data=[...historical.filter(p=>p.date>=cutoff),{date:today,type:'live',assets:totalAssets,liabilities:totalLiabilities,value:netWorth}].map(p=>({...p,label:p.type==='live'?'Today':format(parseISO(p.date),'d MMM'),key:p.date+':'+p.type}));
   const {index,selected,reset,props:scrub}=useChartScrub(data.length,data.length-1);
   const active=data[index],previous=data[index-1],change=previous?active.value-previous.value:null;
   const money=v=><CurrencyAmount amount={v} currency={currency} compact/>;
