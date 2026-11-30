@@ -6,7 +6,7 @@ import CategoryIcon from '@/components/shared/CategoryIcon';
 import { getPrimaryAccount, accountDisplayName } from '@/lib/accountTypes';
 import AccountChoices from '@/components/shared/AccountChoices';
 import { groupCategoryChoices } from '@/lib/categoryGroups';
-import QuickDates from '@/components/shared/QuickDates';
+import QuickDates,{InlineDateField} from '@/components/shared/QuickDates';
 import { usePayees } from '@/components/transactions/PayeeManager';
 import { useAppSheetKeyboard } from '@/hooks/useAppSheetKeyboard';
 import { createPortal } from 'react-dom';
@@ -528,11 +528,11 @@ export default function AddTransaction() {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="recurring-payment-date" className="text-sm font-medium">Actual payment date</label>
-              <Input id="recurring-payment-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+              <InlineDateField id="recurring-payment-date" label="Payment date" value={date} onChange={setDate}/>
             </div>
             <div className="space-y-1.5">
               <label htmlFor="scheduled-occurrence-date" className="text-sm font-medium">Scheduled installment date</label>
-              <Input id="scheduled-occurrence-date" type="date" value={occurrenceDate} onChange={(event) => setOccurrenceDate(event.target.value)} />
+              <InlineDateField id="scheduled-occurrence-date" label="Scheduled date" value={occurrenceDate} onChange={setOccurrenceDate} context="schedule"/>
             </div>
             <div className="space-y-1.5">
               <label htmlFor="linked-payment-note" className="text-sm font-medium">Note</label>
@@ -578,7 +578,7 @@ export default function AddTransaction() {
             {toAccountId&&<p className="py-2 text-xs text-muted-foreground">{transferPurposeOptions.find(o=>o.value===transferPurpose)?.description}</p>}
             {requiresCategory&&<ExpandField label={transferPurpose===TRANSFER_PURPOSES.savingsAllocation?'Savings category':'Debt category'} icon={LayoutGrid} value={categories.find(c=>c.id===categoryId)?.name} open={expanded==='category'} onToggle={()=>toggleField('category')}><ChipOptions categoryGroups={categories} items={filteredCategories.filter(c=>!c.is_archived||c.id===categoryId)} value={categoryId} onChoose={v=>choose(setCategoryId,v)} onAdd={()=>setNewCategory(true)}/></ExpandField>}
           </>}
-          <ExpandField label="Date" icon={CalendarDays} value={date?format(parseISO(date),'d MMMM yyyy'):''} open={expanded==='date'} onToggle={()=>toggleField('date')}><QuickDates value={date} onChange={v=>choose(setDate,v)}/></ExpandField>
+          <ExpandField label="Date" icon={CalendarDays} value={date?format(parseISO(date),'d MMMM yyyy'):''} open={expanded==='date'} onToggle={()=>toggleField('date')}><QuickDates value={date} onCancel={()=>setExpanded('')} onChange={v=>choose(setDate,v)}/></ExpandField>
           <EditorInput label="Note (optional)" icon={NoteIcon} multiline id="manual-note" aria-label="Note" value={note} onFocus={()=>{if(finishCalc()){setKeypad(false);setExpanded('');}}} onChange={e=>setNote(e.target.value)} placeholder="Add a note"/>
         </div>
       </main>

@@ -229,6 +229,11 @@ export default function RecurringRuleModal({
         {(isCompletedDebt||hasPostedDebtHistory)&&<p className="text-xs text-muted-foreground">{isCompletedDebt?'Completed · Paid in full':postedInstallments+' of '+debtInstallments+' paid'}</p>}
 <div className="space-y-1 py-1">
           <div className="space-y-1.5">
+            
+            <EditorTypeTabs value={form.type} disabled={hasPostedDebtHistory||isFixedDebtLocked} onChange={value=>{updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expenses',icon:TypeExpense},{value:'transfer',label:'Debt',icon:TypeDebt}]}/>
+          </div>
+
+          <div className="space-y-1.5">
             <EditorInput label="Name"
               inputRef={nameRef}
               value={form.name}
@@ -238,11 +243,6 @@ export default function RecurringRuleModal({
                 if (event.key === 'Enter') handleSave();
               }}
             />
-          </div>
-
-          <div className="space-y-1.5">
-            
-            <EditorTypeTabs value={form.type} disabled={hasPostedDebtHistory||isFixedDebtLocked} onChange={value=>{updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expenses',icon:TypeExpense},{value:'transfer',label:'Debt',icon:TypeDebt}]}/>
           </div>
 
           {form.type === 'transfer' && !isCompletedDebt && (

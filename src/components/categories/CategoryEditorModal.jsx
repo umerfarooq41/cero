@@ -168,6 +168,12 @@ export default function CategoryEditorModal({
         <div className="space-y-2 py-1">
           {allowGroups&&<div className="space-y-1.5"><div className="flex flex-wrap gap-1.5">{[false,true].map(group=><CompactChoiceChip key={String(group)} selected={isGroup===group} onClick={()=>{setIsGroup(group);if(group)setParentId('')}}>{group?'Group':'Category'}</CompactChoiceChip>)}</div>{isGroup&&<p className="text-xs text-muted-foreground">Groups summarize their categories and cannot receive transactions or allocations.</p>}</div>}
           <div className="space-y-1.5">
+            
+
+            <EditorTypeTabs value={type} onChange={v=>{setType(v);setParentId('')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expense',icon:TypeExpense},{value:'savings',label:'Savings',icon:TypeSavings},{value:'debt',label:'Debt',icon:TypeDebt}]}/>
+          </div>
+
+          <div className="space-y-1.5">
             <EditorInput label={isGroup?"Group name":"Category name"}
               
               value={name}
@@ -177,12 +183,6 @@ export default function CategoryEditorModal({
                 if (e.key === 'Enter') handleSave();
               }}
             />
-          </div>
-
-          <div className="space-y-1.5">
-            
-
-            <EditorTypeTabs value={type} onChange={v=>{setType(v);setParentId('')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expense',icon:TypeExpense},{value:'savings',label:'Savings',icon:TypeSavings},{value:'debt',label:'Debt',icon:TypeDebt}]}/>
           </div>
 
           {!isGroup && (
