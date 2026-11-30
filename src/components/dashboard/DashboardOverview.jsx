@@ -117,7 +117,7 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
     <div className="relative">
       <div className="flex items-center justify-between gap-2 pr-10 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><span className={'text-sm font-medium '+statusColor}>{chip}</span></div>
       <div className="py-4 text-center"><p className="text-sm text-muted-foreground">{paceSelected===null?"Available today":activePace.day===0?"Month start":activePace.day+" "+format(new Date(currentMonth+"-01T12:00:00"),"MMM yyyy")+" · Cumulative spent"}</p><Money value={paceSelected===null?pace.leftToday:activePace.actual} formatCurrency={formatCurrency} className="cero-primary-amount mt-2"/><p className="mt-1 text-xs text-muted-foreground">{paceSelected===null?<>Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</>:<>Planned pace: <Money value={activePace.ideal} formatCurrency={formatCurrency}/></>}</p></div>
-      <div className="cero-chart-scrub h-[150px] w-full min-w-0 touch-pan-y" {...paceScrub} aria-label="Cumulative discretionary spending versus planned pace" aria-valuetext={String(activePace.day)}>
+      <div className="cero-chart-scrub h-[150px] lg:h-[230px] w-full min-w-0 touch-pan-y" {...paceScrub} aria-label="Cumulative discretionary spending versus planned pace" aria-valuetext={String(activePace.day)}>
         <ResponsiveContainer width="100%" height="100%"><ComposedChart key={currentMonth} accessibilityLayer={false} data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
           <XAxis dataKey="day" type="number" domain={[0,pace.daysInMonth]} ticks={[1,15,pace.daysInMonth]} tickFormatter={d=>d+' '+format(new Date(currentMonth+'-01T12:00:00'),'MMM')} axisLine={false} tickLine={false} tick={{fontSize:11,fill:'hsl(var(--muted-foreground))'}}/>
           <YAxis hide domain={[0,'auto']}/>
@@ -129,7 +129,7 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
       <div className="grid grid-cols-2 gap-3 pt-1 text-center">
         {[['Spent today',pace.spentToday],['Left this month',pace.remaining]].map(([label,value]) => <div key={label} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><Money value={value} formatCurrency={formatCurrency} className="cero-secondary-amount"/></div>)}
       </div>
-      <p className="pt-2 text-center text-xs text-muted-foreground">{pace.daysRemaining} days left this month</p>
+      <p className="pt-2 text-center text-xs text-muted-foreground">{pace.daysRemaining} {pace.daysRemaining === 1 ? 'day' : 'days'} left this month</p>
     </div>
     <AllowancePopover>
         <h3 className="mb-3 text-sm font-semibold">Allowance calculation</h3>
