@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import {
   getGoalProgress,
   getGoalFundedAmount,
+  getGoalOccurrenceStatus,
   sortGoalsByPriority,
   todayIsoDate,
 } from '@/lib/goals';
@@ -181,12 +182,16 @@ function isGoalTransferTransaction(transaction) {
 
 function getGoalTrackState(goal) {
   const target = safeNumber(goal?.target_amount);
-  const current = safeNumber(goal?.current_amount);
+  const current = getGoalFundedAmount(goal);
 
   if (!target || current >= target) {
     return { label: current >= target ? 'Funded' : 'No target', tone: 'good' };
   }
 
+  if (goal.contribution_mode === 'fixed') {
+    const status = getGoalOccurrenceStatus(goal);
+    return {label:status.label,tone:['due_today','overdue'].includes(status.key)?'warning':'default'};
+  }
   if (!goal?.target_date) {
     return { label: 'No deadline', tone: 'default' };
   }
@@ -368,6 +373,16 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
                 <span className={cn('text-right',track.tone==='good'?'text-[hsl(var(--success))]':track.tone==='warning'?'text-yellow-600 dark:text-yellow-400':'text-muted-foreground')}>{track.label}</span>
               </div>;
             })}
+          </div>
+          <div className="hidden lg:grid grid-cols-2 gap-8 pt-5">
+            <section className="space-y-3"><SectionHeading title="Contribution history" icon={Target} subtitle="Recorded contributions in selected period"/>
+              {Object.entries(goalTransactions.reduce((totals,t)=>{const amount=Object.entries(sumGoalTransactionsByGoal([t])).filter(([id])=>reflectGoalIds.has(id)).reduce((sum,[,v])=>sum+v,0);const month=String(t.date||'').slice(0,7);if(amount>0&&month)totals[month]=(totals[month]||0)+amount;return totals;},{})).sort(([a],[b])=>a.localeCompare(b)).map(([month,amount])=><div key={month} className="flex justify-between text-sm"><span>{month}</span><Money value={amount} currency={currency}/></div>)}
+              {stats.periodContribution===0&&<p className="text-sm text-muted-foreground">No contributions recorded in this period.</p>}
+            </section>
+            <section className="space-y-3"><SectionHeading title="Next milestones" icon={Target}/>
+              {priorityGoals.map(goal=>{const progress=getGoalProgress(goal);const next=[25,50,75,100].find(p=>p>progress)||100;return <div key={goal.id} className="flex justify-between gap-3 text-sm"><span>{goal.name} · {next}%</span><Money value={Math.max(0,safeNumber(goal.target_amount)*next/100-getGoalFundedAmount(goal))} currency={currency}/></div>})}
+              <p className="text-xs text-muted-foreground">Additional funding needed to reach the next milestone.</p>
+            </section>
           </div>
           <div className="min-w-0 space-y-2.5 border-t border-border/45 pt-3 lg:hidden">
             {priorityGoals.map((goal, index) => {

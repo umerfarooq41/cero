@@ -259,12 +259,18 @@ export default function DashboardOverview({ currentMonth, allocations = [], budg
     })
     .sort((a, b) => String((a.contribution_mode === 'fixed' ? a.next_due_date : a.target_date) || '').localeCompare(String((b.contribution_mode === 'fixed' ? b.next_due_date : b.target_date) || '')));
   return <div className="cero-dashboard-overview mx-auto max-w-3xl md:max-w-none">
-    <AllocationStatus amount={num(budget.leftToAllocate)} formatCurrency={formatCurrency} to="/plan" className="cero-overview-allocation mx-auto mb-2 max-w-3xl" style={{order:-2}}/>
+    <AllocationStatus amount={num(budget.leftToAllocate)} formatCurrency={formatCurrency} to="/plan" className={"cero-overview-allocation mx-auto mb-2 max-w-3xl "+(num(budget.leftToAllocate)<-0.005?"cero-overallocated-warning":"")} style={{order:-2}}/>
     <div className="cero-safe-hero mx-auto w-full max-w-3xl border-b border-border text-center"><Entrance index={0}><SafeCard allocations={allocations} categories={categories} transactions={transactions} recurringTransactions={recurringTransactions} savingsGoals={savingsGoals} allTransactions={allTransactions} currentMonth={currentMonth} formatCurrency={formatCurrency}/></Entrance></div>
     <div className="cero-dashboard-activity contents md:grid md:grid-cols-2 md:gap-4 md:pt-4 lg:grid-cols-2 lg:gap-8">
       <div className="contents">
         <div className="contents md:order-2"><Entrance index={3}><UpcomingBillsPreview recurringTransactions={activeRecurring} scheduledGoals={activeGoals} accounts={accounts} categories={categories} transactions={allTransactions} allocations={allocations} currentMonth={currentMonth} formatCurrency={formatCurrency} limit={3} className="cero-overview-section cero-upcoming-section !rounded-none !border-0 !bg-transparent !shadow-none !backdrop-blur-none !px-0"/></Entrance></div>
         <div className="contents md:order-1"><Entrance index={4}><Recent transactions={transactions} categories={categories} accounts={accounts} recurringTransactions={recurringTransactions} goals={goals} formatCurrency={formatCurrency}/></Entrance></div>
+        <div className="cero-overview-accounts hidden lg:block"><Section title="Accounts summary" icon={LayoutDashboard} action={<Action to="/accounts">View all <ChevronRight size={14}/></Action>}>
+          {accounts.length ? <dl className="divide-y divide-border/40">{[
+            ['Total assets', accounts.filter(a=>a.category==='asset').reduce((sum,a)=>sum+num(a.balance),0)],
+            ['Outstanding liabilities', accounts.filter(a=>a.category==='liability').reduce((sum,a)=>sum+Math.abs(num(a.balance)),0)],
+          ].map(([label,value])=><div key={label} className="flex items-center justify-between gap-3 py-3 text-sm"><dt>{label}</dt><dd><Money value={value} formatCurrency={formatCurrency}/></dd></div>)}</dl>:<p className="text-sm text-muted-foreground">No accounts yet.</p>}
+        </Section></div>
       </div>
     </div>
   </div>;

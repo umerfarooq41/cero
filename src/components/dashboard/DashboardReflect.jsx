@@ -2,7 +2,9 @@ import { WorkspaceTab, SectionHeading } from '@/components/shared/WorkspacePrimi
 import { useMemo, useState } from 'react';
 import NetWorthTrend from '@/components/reflect/NetWorthTrend';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
-import { format } from 'date-fns';
+import { format, subMonths } from 'date-fns';
+import { Link } from 'react-router-dom';
+import { filterTransactionsByBudgetMonth } from '@/lib/budgetLogic';
 import {
   AlertTriangle,
   BarChart3,
@@ -450,6 +452,11 @@ export default function DashboardReflect() {
     topCategory,
   } = analysis;
 
+  const previousMonth = format(subMonths(new Date(Number(selectedYear), Number(selectedMonth)-1, 1),1),'yyyy-MM');
+  const previousRows = filterTransactionsByBudgetMonth(allTransactions, previousMonth, settings);
+  const previousIncome = previousRows.filter(t=>t.type==='income').reduce((sum,t)=>sum+safeNumber(t.amount),0);
+  const previousExpenses = previousRows.filter(t=>t.type==='expense').reduce((sum,t)=>sum+safeNumber(t.amount),0);
+  const topExpenses = periodTransactions.filter(t=>t.type==='expense').sort((a,b)=>safeNumber(b.amount)-safeNumber(a.amount)).slice(0,5);
   const insights = useMemo(
     () =>
       buildReflectInsights({
@@ -547,7 +554,9 @@ export default function DashboardReflect() {
         />
       </div>
 
-      {report === "summary" && <div className="cero-reflect-net-worth"><NetWorthTrend accounts={historyAccounts} transactions={allTransactions} ready={historyReady&&accountsReady&&historyAccountsReady} currency={currency} netWorth={netWorth} totalAssets={totalAssets} totalLiabilities={totalLiabilities}/></div>}
+      {report === "summary" && <div className="cero-reflect-net-worth"><NetWorthTrend accounts={historyAccounts} transactions={allTransactions} ready={historyReady&&accountsReady&&historyAccountsReady} currency={currency} netWorth={netWorth} totalAssets={totalAssets} totalLiabilities={totalLiabilities}/><dl className="hidden lg:block space-y-2 pt-4 text-sm">{[["Total assets",totalAssets],["Total liabilities",totalLiabilities]].map(([label,value])=><div key={label} className="flex justify-between"><dt>{label}</dt><dd><CurrencyAmount amount={value} currency={currency}/></dd></div>)}</dl></div>}
+      {report==='summary' && !isYear && <section className="hidden lg:block space-y-3"><SectionHeading title="Change vs previous month"/>{historyReady && previousRows.length ? <dl className="space-y-2 text-sm">{[['Income',income-previousIncome],['Expenses',expenses-previousExpenses],['Operating cash flow',netCashFlow-(previousIncome-previousExpenses)]].map(([label,value])=><div key={label} className="flex justify-between"><dt>{label}</dt><dd><MoneyMetric amount={value} currency={currency} signed/></dd></div>)}</dl>:<p className="text-sm text-muted-foreground">No previous month records available.</p>}</section>}
+      {report==='spending' && <section className="hidden lg:block cero-top-expenses space-y-3"><SectionHeading title="Top expenses"/>{topExpenses.length ? topExpenses.map(t=><Link key={t.id} to={`/transactions/${t.id}/edit`} className="flex justify-between gap-3 border-b border-border/40 py-2 text-sm"><span>{t.payee || t.description || categories.find(c=>c.id===t.category_id)?.name || 'Expense'}<span className="block text-xs text-muted-foreground">{t.date}</span></span><CurrencyAmount amount={t.amount} currency={currency}/></Link>):<p className="text-sm text-muted-foreground">No expenses recorded.</p>}</section>}
       <div className={report !== 'goals' ? 'hidden' : 'animate-child'}>
         <ReflectDeepAnalysis
           isYear={isYear}

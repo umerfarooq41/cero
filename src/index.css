@@ -2519,3 +2519,14 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
   .cero-desktop-workspace .cero-dashboard-overview .cero-upcoming-section {padding-top:0!important;}
   .cero-desktop-workspace .cero-dashboard-overview .cero-overview-section > div:first-child {padding-top:0;}
 }
+
+@media(min-width:1024px){
+.cero-desktop-workspace .cero-dashboard-overview .cero-overview-accounts{grid-column:2;grid-row:3;min-width:0;}
+.cero-desktop-workspace .cero-dashboard-overview .cero-overallocated-warning{background:hsl(var(--destructive)/.07);border:1px solid hsl(var(--destructive)/.25);border-radius:8px;padding:12px 16px;}
+.cero-desktop-workspace .cero-dashboard-page :is(.text-xs,.text-\[10px\],.text-\[11px\]){font-size:13px!important;line-height:1.45;}
+.cero-desktop-workspace .cero-dashboard-page .text-sm{font-size:14px!important;}
+.cero-desktop-workspace .cero-dashboard-page .cero-section-title{font-size:16px!important;}
+.cero-desktop-workspace .cero-dashboard-page .recharts-cartesian-axis-tick-value{font-size:12px!important;}
+.cero-desktop-workspace .cero-dashboard-page .app-page-header h1{font-size:24px!important;}
+.cero-desktop-workspace .cero-top-expenses{grid-column:2;grid-row:2;}
+}
