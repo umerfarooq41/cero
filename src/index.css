@@ -2530,3 +2530,10 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-desktop-workspace .cero-dashboard-page .app-page-header h1{font-size:24px!important;}
 .cero-desktop-workspace .cero-top-expenses{grid-column:2;grid-row:2;}
 }
+
+@media(min-width:1024px){
+.cero-desktop-workspace .cero-reflect-report-content[data-report="summary"]>.cero-reflect-charts-wrap{grid-column:1;grid-row:2;align-self:start;}
+.cero-desktop-workspace .cero-reflect-report-content[data-report="summary"]>.cero-reflect-net-worth{grid-column:2;grid-row:2;align-self:start;}
+.cero-desktop-workspace .cero-reflect-report-content[data-report="summary"]{font-size:14px;}
+.cero-desktop-workspace .cero-reflect-report-content[data-report="summary"] :is(.text-xs,.text-sm){font-size:14px!important;line-height:1.5;}
+}

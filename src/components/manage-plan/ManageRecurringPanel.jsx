@@ -192,7 +192,7 @@ export default function ManageRecurringPanel({embedded=false,request=null}) {
   const handleDelete = async (rule) => {
     try {
       await recurringTransactionsApi.delete(rule.id);
-      await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      await queryClient.invalidateQueries();
       await refresh();
       toast.success('Recurring rule deleted');
     } catch (error) {
@@ -252,10 +252,10 @@ export default function ManageRecurringPanel({embedded=false,request=null}) {
       <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
         <DialogContent className="sm:max-w-xs">
           <DialogHeader><DialogTitle>{deleteTarget?.type === 'transfer' ? 'Delete debt?' : 'Delete recurring rule?'}</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">{deleteTarget?.type === 'transfer' && (Number(deleteTarget.total_amount || 0) - Number(recurringPaidByRule[deleteTarget.id] || 0) > 0.005 || allTransactions.some((tx) => tx.recurring_transaction_id === deleteTarget.id)) ? 'This debt has an outstanding balance or payment history. It cannot be deleted. Archive it instead.' : 'Delete this recurring rule? Existing posted transactions will remain in your history. This cannot be undone.'}</p>
+          <p className="text-sm text-muted-foreground">{deleteTarget?.type === 'transfer' ? 'Permanently delete this debt and its linked payments, reverse their account effects, and remove the debt principal. Archive instead to preserve history.' : 'Delete this recurring rule? Existing posted transactions will remain in your history. This cannot be undone.'}</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            {deleteTarget?.type === 'transfer' && (Number(deleteTarget.total_amount || 0) - Number(recurringPaidByRule[deleteTarget.id] || 0) > 0.005 || allTransactions.some((tx) => tx.recurring_transaction_id === deleteTarget.id)) ? <Button onClick={() => { handleArchive(deleteTarget); setDeleteTarget(null); }}>Archive Debt</Button> : <Button variant="destructive" onClick={() => { const rule = deleteTarget; setDeleteTarget(null); handleDelete(rule); }}>Delete</Button>}
+            <Button variant="destructive" onClick={() => { const rule = deleteTarget; setDeleteTarget(null); handleDelete(rule); }}>Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
