@@ -1,3 +1,5 @@
+import EditorTypeTabs from '@/components/shared/EditorTypeTabs';
+import {ArrowDownLeft as TypeIncome,ArrowUpRight as TypeExpense,ArrowLeftRight as TypeDebt} from 'lucide-react';
 import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
 import CompactChoiceChip from '@/components/shared/CompactChoiceChip';
 import { Switch } from '@/components/ui/switch';
@@ -264,7 +266,7 @@ export default function RecurringRuleModal({
             <label className="text-sm font-medium text-foreground">
               Type
             </label>
-            <div className="flex flex-wrap gap-1.5">{['income','expense','transfer'].map(value=><CompactChoiceChip key={value} selected={form.type===value} onClick={()=>{if(hasPostedDebtHistory||isFixedDebtLocked)return;updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}}>{value==='transfer'?'Debt':value==='income'?'Income':'Expenses'}</CompactChoiceChip>)}</div>
+            <EditorTypeTabs value={form.type} disabled={hasPostedDebtHistory||isFixedDebtLocked} onChange={value=>{updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expenses',icon:TypeExpense},{value:'transfer',label:'Debt',icon:TypeDebt}]}/>
           </div>
 
           {form.type === 'transfer' && !isCompletedDebt && (

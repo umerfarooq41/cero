@@ -1,3 +1,5 @@
+import EditorTypeTabs from '@/components/shared/EditorTypeTabs';
+import {ArrowDownLeft as TypeIncome,ArrowUpRight as TypeExpense,PiggyBank as TypeSavings,ArrowLeftRight as TypeDebt} from 'lucide-react';
 import {EditorPalette,EditorField} from '@/components/shared/EditorPrimitives';
 import CompactChoiceChip from '@/components/shared/CompactChoiceChip';
 import {EditorChoice} from '@/components/manage-plan/EditorFields';
@@ -196,11 +198,7 @@ export default function CategoryEditorModal({
               Type
             </label>
 
-            <div className="flex flex-wrap gap-1.5">
-              {['income', 'expense', 'savings', 'debt'].map((item) => (
-                <CompactChoiceChip key={item} selected={type===item} onClick={()=>{setType(item);setParentId('')}}>{item[0].toUpperCase()+item.slice(1)}</CompactChoiceChip>
-              ))}
-            </div>
+            <EditorTypeTabs value={type} onChange={v=>{setType(v);setParentId('')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expense',icon:TypeExpense},{value:'savings',label:'Savings',icon:TypeSavings},{value:'debt',label:'Debt',icon:TypeDebt}]}/>
           </div>
 
           {!isGroup && (

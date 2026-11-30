@@ -1,3 +1,4 @@
+import EditorTypeTabs from '@/components/shared/EditorTypeTabs';
 import CategoryIcon from '@/components/shared/CategoryIcon';
 import { getPrimaryAccount, accountDisplayName } from '@/lib/accountTypes';
 import AccountChoices from '@/components/shared/AccountChoices';
@@ -102,9 +103,7 @@ function CurrencyPrefix({ currency }) {
   );
 }
 
-function TransactionTypeSelector({ value, onChange }) {
-  return <nav aria-label="Transaction type" className="flex border-b border-border">{typeOptions.map(({value:key,label,icon:Icon})=><button key={key} type="button" aria-pressed={value===key} onClick={()=>onChange(key)} className={'flex flex-1 items-center justify-center gap-2 border-b-2 py-3 text-sm font-medium transition-colors '+(value===key?'border-primary text-primary':'border-transparent text-muted-foreground')}><Icon className="size-4"/>{label}</button>)}</nav>;
-}
+function TransactionTypeSelector({value,onChange}) {return <EditorTypeTabs value={value} onChange={onChange} options={typeOptions} label="Transaction type"/>;}
 
 function normalizeCategoryType(type) {
   if (type === 'saving') return 'savings';
