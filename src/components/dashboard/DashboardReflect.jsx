@@ -37,6 +37,7 @@ import {
 } from '@/hooks/useBudgetData';
 import { useCurrency } from '@/hooks/useCurrency';
 import { buildPlanTotals } from '@/lib/planData';
+import { getGoalFundingTotals } from '@/lib/goals';
 import useReflectAnalysis from '@/hooks/useReflectAnalysis.js';
 
 const tooltipStyle = {
@@ -360,6 +361,15 @@ export default function DashboardReflect() {
   const { data: analysisTransactions = [] } =
     useTransactionsForMonths(analysisMonths);
 
+  const reflectGoals = useMemo(() => {
+    if (!historyReady) return savingsGoals;
+    const { fundedByGoal } = getGoalFundingTotals(allTransactions);
+    return savingsGoals.map(goal => ({
+      ...goal,
+      funded_amount: Math.max(0, Number(goal.starting_amount || 0) + Number(fundedByGoal[goal.id] || 0)),
+    }));
+  }, [savingsGoals, allTransactions, historyReady]);
+
   const monthTransactions = monthBudget.transactions || [];
 
   const monthPlanTotals = useMemo(
@@ -543,7 +553,8 @@ export default function DashboardReflect() {
           isYear={isYear}
           selectedYear={selectedYear}
           selectedMonth={isYear ? selectedMonth : analysisMonth}
-          goals={savingsGoals}
+          goals={reflectGoals}
+          allocations={isYear ? [] : monthAllocations}
           goalTransactions={periodTransactions}
           currency={currency}
         />
