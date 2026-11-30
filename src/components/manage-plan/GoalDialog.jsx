@@ -97,6 +97,11 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
       return;
     }
 
+    if (form.contribution_mode === 'fixed' && (!Number.isSafeInteger(Number(form.duration_count)) || Number(form.duration_count) < 1 || !form.start_date)) {
+      toast.error('Enter a valid number of contributions and first due date');
+      return;
+    }
+
     const preserveFixedSchedule = Boolean(editingGoal?.id) && (editingGoal?.contribution_mode || 'flexible') === 'fixed';
 
     onSave({
@@ -119,7 +124,6 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
         ? editingGoal.start_date
         : (form.contribution_mode === 'fixed' ? form.start_date : (editingGoal?.start_date || todayIsoDate())),
       next_due_date: preserveFixedSchedule ? editingGoal.next_due_date : (form.contribution_mode === 'fixed' ? form.start_date : null),
-      completed_at: editingGoal?.completed_at || null,
       contribution_mode: preserveFixedSchedule ? 'fixed' : form.contribution_mode,
       from_account_id: form.from_account_id === 'none' ? null : form.from_account_id,
       to_account_id: form.to_account_id === 'none' ? null : form.to_account_id,
@@ -158,8 +162,10 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
             </div>
 
             <div className="space-y-1.5">
-              <EditorAmount label="Starting amount" value={form.current_amount} onChange={value=>updateForm('current_amount',value)} disabled={fixedScheduleLocked}/>
+              <EditorAmount label="Already saved" value={form.current_amount} onChange={value=>updateForm('current_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
+
+            {!fixedScheduleLocked && <p className="px-3 text-xs text-muted-foreground">Money already in your savings account. This does not create a transfer.</p>}
 
             {form.contribution_mode !== 'fixed' && (
               <div className="space-y-1.5">

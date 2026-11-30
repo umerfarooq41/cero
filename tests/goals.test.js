@@ -68,3 +68,9 @@ test('goal planning respects its start and target months', () => {
   assert.equal(isGoalPlannedForMonth(goal, '2026-05'), true);
   assert.equal(isGoalPlannedForMonth(goal, '2026-09'), false);
 });
+
+ test('goal progress never reports fully funded while money remains', () => {
+  assert.equal(getGoalProgress({target_amount:8000,current_amount:1000}),12.5);
+  assert.equal(getGoalProgress({target_amount:8000,current_amount:7999.99}),99.9);
+  assert.equal(getGoalProgress({target_amount:8000,current_amount:8000}),100);
+});

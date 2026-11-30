@@ -259,7 +259,7 @@ export function getGoalProgress(goal) {
 
   if (!target) return 0;
 
-  return Math.min(100, Math.round((funded / target) * 1000) / 10);
+  return funded >= target ? 100 : Math.min(99.9, Math.round((funded / target) * 1000) / 10);
 }
 
 export function getGoalRemaining(goal) {
