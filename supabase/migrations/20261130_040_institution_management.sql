@@ -54,4 +54,36 @@ BEGIN
 END; $$;
 REVOKE ALL ON FUNCTION public.cero_register_account_institution() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER accounts_register_institution AFTER INSERT OR UPDATE OF institution_name ON public.accounts FOR EACH ROW EXECUTE FUNCTION public.cero_register_account_institution();
+-- Preserve existing restore/reset implementation using atomic wrappers.
+CREATE FUNCTION public.cero_restore_backup_with_institutions(p_backup jsonb)
+RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $
+DECLARE uid uuid:=auth.uid(); result jsonb; item jsonb;
+BEGIN
+ IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(uid::text,0));
+ -- Remove old directory through the secured operation before restoring accounts.
+ FOR item IN SELECT jsonb_build_object('name',name) FROM public.user_institutions WHERE user_id=uid LOOP
+   PERFORM public.cero_manage_institution('delete',item->>'name',NULL);
+ END LOOP;
+ SELECT to_jsonb(public.cero_restore_backup(p_backup #- '{data,institutions}')) INTO result;
+ IF p_backup->'data' ? 'institutions' THEN
+   FOR item IN SELECT value FROM jsonb_array_elements(p_backup->'data'->'institutions') LOOP
+     PERFORM public.cero_manage_institution('add',item->>'name',NULL);
+   END LOOP;
+ END IF;
+ RETURN result;
+END; $;
+CREATE FUNCTION public.cero_reset_user_data_with_institutions()
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $
+DECLARE uid uuid:=auth.uid(); item record;
+BEGIN
+ IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(uid::text,0));
+ PERFORM public.cero_reset_user_data();
+ FOR item IN SELECT name FROM public.user_institutions WHERE user_id=uid LOOP
+   PERFORM public.cero_manage_institution('delete',item.name,NULL);
+ END LOOP;
+END; $;
+REVOKE ALL ON FUNCTION public.cero_restore_backup_with_institutions(jsonb), public.cero_reset_user_data_with_institutions() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.cero_restore_backup_with_institutions(jsonb), public.cero_reset_user_data_with_institutions() TO authenticated;
 COMMIT;

@@ -32,6 +32,15 @@ export function validateCeroBackup(backup) {
     }
   });
 
+  if (backup.data.institutions !== undefined) {
+    const names = new Set();
+    if (!Array.isArray(backup.data.institutions)) throw new Error('Invalid institutions section');
+    for (const item of backup.data.institutions) {
+      const name = item?.name;
+      if (typeof name !== 'string' || !name.trim() || name !== name.trim() || name.length > 120 || names.has(name.toLowerCase())) throw new Error('Invalid or duplicate institution name');
+      names.add(name.toLowerCase());
+    }
+  }
   const primaryAccounts = backup.data.accounts.filter(a => a.is_primary === true && !a.is_archived);
   if (primaryAccounts.length > 1) throw new Error("Cero backup contains multiple active primary accounts.");
   for (const account of backup.data.accounts) {
