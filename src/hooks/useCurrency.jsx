@@ -1,11 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getUserSettings } from '@/lib/budgetData';
 import { useAuth } from '@/lib/AuthContext';
-import {
-  formatCurrencyNumberText,
-  getCurrencyCode,
-  getCurrencySymbol,
-} from '@/lib/currencies';
+import CurrencyAmount from '@/components/shared/CurrencyAmount';
 
 export function useCurrency() {
   const { session } = useAuth();
@@ -30,39 +26,5 @@ export function useCurrencyFormatter() {
 }
 
 export function formatCurrency(amount, currency = 'SAR') {
-  const code = getCurrencyCode(currency);
-  const symbol = getCurrencySymbol(code);
-  const value = formatCurrencyNumberText(Math.abs(amount || 0));
-
-  if (code === 'SAR') {
-    return (
-      <span className="cero-currency-amount inline-flex items-center gap-1 align-middle whitespace-nowrap text-inherit tabular-nums">
-        <span
-          className="
-            cero-currency-symbol inline-block
-            h-[1em]
-            w-[1em]
-            shrink-0
-            bg-current
-            align-middle
-          "
-          style={{
-            WebkitMask: 'url(/sar.svg) center / contain no-repeat',
-            mask: 'url(/sar.svg) center / contain no-repeat',
-          }}
-        />
-
-        <span className="leading-none tabular-nums">
-          {value}
-        </span>
-      </span>
-    );
-  }
-
-  return (
-    <span className="cero-currency-amount inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums">
-      <span>{symbol}</span>
-      <span className="tabular-nums">{value}</span>
-    </span>
-  );
+  return <CurrencyAmount amount={Math.abs(amount || 0)} currency={currency}/>;
 }

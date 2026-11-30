@@ -2,29 +2,10 @@ import { ArrowLeftRight } from 'lucide-react';
 import CategoryIcon from '@/components/shared/CategoryIcon';
 import SourceBadge from '@/components/shared/SourceBadge';
 import { cn } from '@/lib/utils';
-import { formatCurrencyNumberText } from '@/lib/currencies';
+import SharedCurrencyAmount from '@/components/shared/CurrencyAmount';
 
-function CurrencyAmount({ value, formatCurrency }) {
-  if (formatCurrency) {
-    return (
-      <span className="inline-flex items-center align-middle whitespace-nowrap tabular-nums">
-        {formatCurrency(value)}
-      </span>
-    );
-  }
-
-  return (
-    <span className="inline-flex items-center gap-1 align-middle whitespace-nowrap tabular-nums">
-      <img
-        src="/sar.svg"
-        alt="SAR"
-        className="h-4 w-4 inline-block dark:invert"
-      />
-      <span className="tabular-nums">
-        {formatCurrencyNumberText(Math.abs(value || 0))}
-      </span>
-    </span>
-  );
+function CurrencyAmount({value,formatCurrency}){
+ return formatCurrency?formatCurrency(value):<SharedCurrencyAmount amount={Math.abs(value||0)} currency="SAR"/>;
 }
 
 function formatTransactionType(type) {

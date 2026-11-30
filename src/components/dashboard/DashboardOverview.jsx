@@ -33,7 +33,7 @@ function getDateLabel(value) {
 function Money({ value, formatCurrency, className = '' }) {
   // Cero's formatter returns a React element (SAR uses an SVG mask), not a string.
   // Rendering that element directly preserves the selected currency and prevents .match crashes.
-  return <span className={className + ' inline-flex items-center tabular-nums [&>span]:gap-[0.18em] [&>span>span]:font-inherit [&>span>span]:leading-none [&>span>span:first-child]:!h-[0.86em] [&>span>span:first-child]:!w-[0.86em]'}>{formatCurrency(num(value))}</span>;
+  return <span className={className + ' inline-flex items-center tabular-nums'}>{formatCurrency(num(value))}</span>;
 }
 function Entrance({ children, index }) {
   const reduced = useReducedMotion();
@@ -140,7 +140,7 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
           <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Remaining days</dt><dd className="shrink-0 text-right tabular-nums">{pace.daysRemaining ? '÷ '+pace.daysRemaining : '—'}</dd></div>
           <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-2 font-medium"><dt>Daily allowance</dt><dd className="shrink-0 text-right"><Money value={pace.allowance} formatCurrency={formatCurrency}/></dd></div>
           <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Spent today</dt><dd className="shrink-0 text-right"><Money value={-pace.spentToday} formatCurrency={formatCurrency}/></dd></div>
-          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-2 font-semibold"><dt className="text-sm">Available today</dt><dd className="shrink-0 text-right"><Money value={pace.leftToday} formatCurrency={formatCurrency} className="text-lg text-primary"/></dd></div>
+          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-2 font-semibold"><dt className="text-sm">Available today</dt><dd className="shrink-0 text-right"><Money value={pace.leftToday} formatCurrency={formatCurrency} className="cero-secondary-amount text-primary"/></dd></div>
         </dl>
         {(pace.spent-pace.spentToday > pace.budget || pace.spentToday > pace.allowance) && <p className="mt-2 text-xs text-muted-foreground">Remaining allowance cannot fall below zero.</p>}
         <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Excludes separately planned bills, debt and savings. Remaining days include today when viewing the current month.</p>

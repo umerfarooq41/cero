@@ -1,3 +1,4 @@
+import SharedCurrencyAmount from '@/components/shared/CurrencyAmount';
 import { SectionHeading } from '@/components/shared/WorkspacePrimitives';
 import { useMemo } from 'react';
 import { Activity, BarChart3, Wallet, ChevronDown } from 'lucide-react';
@@ -28,52 +29,15 @@ export const formatCurrencyText = (value, currency) => {
   return `${symbol} ${formatNumber(value)}`;
 };
 
-function RiyalIcon({ className }) {
-  return (
-    <span
-      className={cn('cero-currency-symbol inline-block shrink-0 bg-current', className)}
-      style={{
-        WebkitMask: "url('/sar.svg') center / contain no-repeat",
-        mask: "url('/sar.svg') center / contain no-repeat",
-      }}
-    />
-  );
-}
-
-export function CurrencyAmount({
-  amount,
-  currency,
-  compact = false,
-  className,
-}) {
-  const code = getCurrencyCode(currency);
-  const symbol = getCurrencySymbol(currency);
-
-  return (
-    <span
-      className={cn(
-        'cero-currency-amount inline-flex items-center gap-1 align-middle whitespace-nowrap leading-none text-current tabular-nums',
-        className
-      )}
-    >
-      {code === 'SAR' ? (
-        <RiyalIcon
-          className={compact ? 'h-[0.82em] w-[0.82em]' : 'h-[0.9em] w-[0.9em]'}
-        />
-      ) : (
-        <span>{symbol}</span>
-      )}
-
-      <span className="tabular-nums">{formatNumber(amount)}</span>
-    </span>
-  );
+export function CurrencyAmount({amount,currency,className}) {
+ return <SharedCurrencyAmount amount={amount} currency={currency} className={className}/>;
 }
 
 export function InlineMoney({ children, className }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center align-middle whitespace-nowrap leading-none text-current tabular-nums',
+        'cero-money-inline inline-flex items-center align-middle whitespace-nowrap text-current tabular-nums',
         className
       )}
     >
@@ -289,7 +253,7 @@ function SummaryCard({
     >
       <div
         className={cn(
-          'text-lg font-bold tracking-tight tabular-nums sm:text-xl',
+          'cero-secondary-amount',
           toneClasses.text
         )}
       >
