@@ -1903,7 +1903,7 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-dashboard-overview [data-dashboard-entry]{margin-bottom:0;}
 .cero-budget-details summary::-webkit-details-marker,.cero-reflect-summary summary::-webkit-details-marker{display:none;}
 .cero-desktop-workspace nav.cero-workplace-tabs>button[aria-pressed]{min-height:44px;}
-.cero-desktop-workspace .cero-settings-page .settings-section-header{padding-block:12px;}
+
 }
 
 /* Consistent mobile page rhythm; keep desktop worksheet geometry intact. */
@@ -1921,7 +1921,7 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-dashboard-overview .cero-budget-details{margin-bottom:8px;}
 .cero-desktop-workspace .cero-tab-toolbar{gap:6px;}
 .cero-desktop-workspace nav.cero-workplace-tabs>button[aria-pressed]{padding-block:10px;}
-.cero-desktop-workspace .cero-settings-page .settings-row{gap:12px;}
+
 .cero-desktop-workspace .cero-account-register td,.cero-desktop-workspace .cero-recurring-register td{padding-inline:0;}
 .cero-desktop-workspace .cero-account-register td:nth-child(2){padding-left:26px;}
 }
@@ -1974,7 +1974,7 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 @media(max-width:1023px){
 .cero-unified-plan .cero-plan-toolbar{padding-bottom:4px;}
 .cero-desktop-workspace .cero-plan-table thead th,.cero-desktop-workspace .cero-plan-table tbody tr:not(.cero-inline-detail-row)>td{padding-inline:2px!important;text-align:right!important;}
-.cero-desktop-workspace .cero-plan-table .cero-plan-cell{height:30px!important;font-size:14px;}
+
 .cero-plan-cell:focus-visible{outline:none!important;box-shadow:none!important;border-color:hsl(var(--primary))!important;}
 .cero-inline-detail-row .cero-allocation-action{min-height:40px;}
 .cero-inline-detail-row .cero-allocation-action>span:first-child{color:hsl(var(--foreground));}
@@ -2586,4 +2586,26 @@ html.dark { --muted-foreground: 215 17% 75%; }
  .cero-desktop-workspace .cero-reflect-toolbar nav{margin-bottom:0;border-bottom:0;}
  .cero-desktop-workspace .cero-reflect-report-content>div{min-width:0;align-self:start;}
  .cero-desktop-workspace .cero-top-expenses a{min-height:40px;align-items:center;}
+}
+
+/* Final register and editor rhythm. Desktop-only geometry; mobile retains touch sizing. */
+@media(min-width:1024px){
+ .cero-desktop-workspace .cero-plan-table .cero-plan-cell{height:32px!important;font-size:var(--cero-type-body);text-align:right;font-variant-numeric:tabular-nums;}
+ .cero-desktop-workspace .cero-plan-table tbody tr:not(.cero-inline-detail-row)>td{font-size:var(--cero-money-size);}
+ .cero-desktop-workspace .cero-transaction-register thead th{font-size:12px;font-weight:600;letter-spacing:.045em;text-transform:uppercase;padding-block:9px;}
+ .cero-desktop-workspace .cero-transaction-register thead th button{text-transform:inherit;letter-spacing:inherit;}
+ .cero-desktop-workspace .cero-transaction-register tbody td{height:44px;padding-block:7px;vertical-align:middle;font-size:var(--cero-type-body);}
+ .cero-desktop-workspace .cero-transaction-register tbody td:first-child{font-size:var(--cero-type-meta);}
+ .cero-desktop-workspace .cero-transaction-register tbody td:last-child{font-variant-numeric:tabular-nums;text-align:right;}
+ .cero-desktop-workspace .cero-history-count{padding-block:8px 4px;}
+ .cero-desktop-workspace .cero-history-search input{height:40px;}
+ .cero-desktop-workspace :is(.cero-recurring-register,.cero-goal-register) thead th{font-size:12px;letter-spacing:.045em;text-transform:uppercase;font-weight:600;}
+ .cero-desktop-workspace :is(.cero-recurring-register,.cero-goal-register) tbody td{height:44px;padding-block:7px;vertical-align:middle;font-size:var(--cero-type-body);}
+ .cero-desktop-workspace .cero-goal-register :is(th,td):not(:first-child),.cero-desktop-workspace .cero-recurring-register :is(th,td):last-child{text-align:right;font-variant-numeric:tabular-nums;}
+ .cero-desktop-workspace .cero-schedule-list{line-height:1.45;}
+ .cero-desktop-workspace .cero-schedule-list button[aria-expanded]{min-height:44px;}
+ .cero-desktop-workspace .cero-settings-page .settings-section-header{border-bottom:0;padding-block:10px!important;}
+ .cero-desktop-workspace .cero-settings-page .settings-row{min-height:52px;padding-block:10px;gap:12px;}
+ .cero-desktop-workspace .cero-settings-page .settings-row [role="combobox"]{min-height:36px;}
+ [role="dialog"] [role="tab"],[role="dialog"] button[aria-pressed]{font-size:14px;}
 }

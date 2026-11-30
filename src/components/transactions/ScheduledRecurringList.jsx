@@ -173,7 +173,7 @@ export default function ScheduledRecurringList({
   formatCurrencyElement,
 }) {
   return (
-    <section className="space-y-3">
+    <section className="cero-schedule-list space-y-3">
       <div className={desktopSection?"hidden":"px-0"}>
         <SectionHeading title="Recurring bills & income" icon={Clock3}/>
         <p className="mt-1 text-xs text-muted-foreground">

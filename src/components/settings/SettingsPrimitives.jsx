@@ -65,7 +65,7 @@ export function SettingRow({
             {label}
           </div>
           {description && (
-            <div className="mt-0.5 break-words text-xs leading-4 text-muted-foreground lg:text-[14px] lg:leading-5">
+            <div className="mt-0.5 break-words text-xs leading-relaxed text-muted-foreground">
               {description}
             </div>
           )}
