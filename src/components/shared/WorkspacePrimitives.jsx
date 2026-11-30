@@ -32,3 +32,7 @@ export function WorkspaceAddButton({ className, children, ...props }) {
 export function WorkspaceIconButton({ className, children, ...props }) {
   return <Button variant="ghost" size="icon" {...props} className={cn('[&_svg]:size-4', className)}>{children}</Button>;
 }
+
+export function ManagementStatus({items,value,onChange,className}) {
+ return <div role="group" aria-label="Status" className={cn('flex flex-wrap items-center gap-2',className)}>{items.map(([key,label])=><button key={key} type="button" aria-pressed={value===key} onClick={()=>onChange(key)} className={cn('rounded-full px-3 py-1.5 text-xs font-medium focus-visible:ring-2 focus-visible:ring-ring',value===key?'bg-primary/10 text-primary':'text-muted-foreground hover:bg-muted')}>{label}</button>)}</div>;
+}
