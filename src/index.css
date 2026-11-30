@@ -2374,3 +2374,22 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-history-tab-baseline{display:block;width:100%;min-width:0;box-shadow:inset 0 -1px 0 hsl(var(--border));}
 .cero-history-type-toolbar nav.cero-workplace-tabs{width:100%!important;max-width:none!important;justify-content:flex-start!important;border:0!important;box-shadow:none!important;}
 .cero-history-type-toolbar .cero-history-count{border:0!important;box-shadow:none!important;}
+
+/* Compact account editor and account-only register overrides. */
+.cero-account-input-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid hsl(var(--border)/.6);}
+.cero-account-input-row:focus-within{border-bottom-color:hsl(var(--primary));}
+.cero-account-register .cero-account-data-row.bg-primary\\/10{background:transparent!important;box-shadow:inset 2px 0 hsl(var(--primary));}
+.cero-account-register .cero-inline-detail-row .cero-detail-panel{background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:6px 10px!important;}
+.cero-account-register .cero-inline-detail-row .cero-detail-section{gap:4px;}
+.cero-account-mobile-meta{display:none;}
+@media(max-width:1023px){
+ .cero-desktop-workspace .cero-account-register tbody tr.cero-account-group-row{display:block!important;min-height:0!important;padding:8px 0 4px!important;border:0!important;}
+ .cero-desktop-workspace .cero-account-register tbody tr.cero-account-group-row>td{display:block!important;padding:0!important;}
+ .cero-desktop-workspace .cero-account-register tbody tr.cero-account-data-row{grid-template-rows:auto!important;min-height:52px!important;}
+ .cero-desktop-workspace .cero-account-register tbody tr.cero-account-data-row>td:first-child{grid-row:1!important;align-self:center!important;}
+ .cero-desktop-workspace .cero-account-register tbody tr.cero-account-data-row>td.cero-account-type-cell{display:none!important;}
+ .cero-desktop-workspace .cero-account-register tbody tr.cero-account-data-row>td:nth-child(5),.cero-desktop-workspace .cero-account-archived tbody tr.cero-account-data-row>td:nth-child(3){grid-row:1!important;}
+ .cero-account-mobile-meta{display:block;}
+ .cero-account-desktop-institution{display:none;}
+ .cero-desktop-workspace nav[aria-label="Account groups"]{position:relative!important;top:auto!important;}
+}

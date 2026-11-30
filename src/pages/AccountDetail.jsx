@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getAccountType } from '@/lib/accountTypes';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   PencilLine,
@@ -126,15 +126,15 @@ function AccountBalanceHero({ account, startingBalance, balance, isLiability, fo
   const categoryLabel = account.category || 'asset';
 
   return (
-    <section className="animate-child mb-6 overflow-hidden rounded-3xl app-card-surface shadow-md">
-      <div className="p-5 sm:p-6">
+    <section className="animate-child mb-4 overflow-hidden">
+      <div className="py-3">
         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Current Balance
         </div>
 
         <div
           className={cn(
-            'mt-2 flex items-center gap-1 text-4xl font-bold tracking-tight tabular-nums sm:text-5xl',
+            'mt-2 flex items-center gap-1 text-3xl font-semibold tracking-tight tabular-nums',
             isLiability ? 'text-red-600 dark:text-red-400' : 'text-foreground'
           )}
         >
@@ -165,6 +165,7 @@ function AccountBalanceHero({ account, startingBalance, balance, isLiability, fo
 export default function AccountDetail() {
   const scope = usePageEntrance();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const currency = useCurrency();
@@ -319,7 +320,7 @@ export default function AccountDetail() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate(`/accounts/${accountId}/edit`)}
+              onClick={() => navigate(`/accounts/${accountId}/edit`,{state:{backgroundLocation:location}})}
               aria-label="Edit account"
             >
               <PencilLine className="h-4 w-4" />

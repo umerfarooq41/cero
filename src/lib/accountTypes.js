@@ -1,6 +1,6 @@
 // Account classification and presentation shared across the app.
 export const accountTypes = Object.freeze([
-  ['checking','Current / Checking','asset','Bank accounts'],
+  ['checking','Checking','asset','Bank accounts'],
   ['savings','Savings','asset','Bank accounts'],
   ['digital_wallet','Digital wallet','asset','Digital wallets'],
   ['investment','Investment','asset','Investments'],
