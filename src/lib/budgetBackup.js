@@ -16,6 +16,7 @@ export async function exportCeroBackup() {
     goalContributions,
     autoSweepDecisions,
     settings,
+    institutions,
   ] = await Promise.all([
     listRows("accounts", { orderBy: "created_at", ascending: true }),
     listRows("categories", { orderBy: "created_at", ascending: true }),
@@ -26,6 +27,7 @@ export async function exportCeroBackup() {
     listRows("goal_contributions", { orderBy: "created_at", ascending: true }),
     listRows("auto_sweep_decisions", { orderBy: "created_at", ascending: true }),
     getUserSettings(),
+    listRows('user_institutions', {orderBy:'name',ascending:true}),
   ]);
 
   const exportedAt = new Date();
@@ -35,6 +37,7 @@ export async function exportCeroBackup() {
     exported_at: exportedAt.toISOString(),
     data: {
       accounts,
+      institutions: institutions.map(({name})=>({name})),
       categories,
       transactions,
       budget_plans: budgetPlans,
@@ -67,7 +70,7 @@ export { validateCeroBackup } from "./backupValidation.js";
 export async function restoreCeroBackup(backup) {
   validateCeroBackup(backup);
 
-  const { data, error } = await supabase.rpc("cero_restore_backup", {
+  const { data, error } = await supabase.rpc("cero_restore_backup_with_institutions", {
     p_backup: backup,
   });
   logAndThrow("Supabase backup restore error:", error);
@@ -78,7 +81,7 @@ export async function restoreCeroBackup(backup) {
 export async function resetUserData() {
   // Reset all Cero data atomically in the database. If any delete fails,
   // PostgreSQL rolls the entire reset back instead of leaving partial data.
-  const { error } = await supabase.rpc("cero_reset_user_data");
+  const { error } = await supabase.rpc("cero_reset_user_data_with_institutions");
   logAndThrow("Supabase reset error:", error);
 
   return true;

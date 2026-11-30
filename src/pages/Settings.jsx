@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Brush, Calculator, CircleDollarSign, Download, Upload, Fingerprint, Globe, LogOut, Palette, ShieldCheck, Trash2, User } from 'lucide-react';
+import { AlertTriangle, Brush, Calculator, CircleDollarSign, Download, Upload, Fingerprint, Globe, LogOut, Palette, ShieldCheck, Trash2, User, Landmark, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -500,8 +500,9 @@ export default function Settings() {
 
         <SettingsSection title="Management" description="Manage reusable account and transaction information." tone="blue">
           <SettingRow icon={User} tone="blue" label="Payees" description="Rename, merge or organize payees">
-            <Button variant="outline" size="sm" onClick={()=>navigate('/settings/payees')}>Manage</Button>
+            <Button variant="ghost" size="icon" aria-label="Manage payees" onClick={()=>navigate('/settings/payees')}><ChevronRight size={18}/></Button>
           </SettingRow>
+          <SettingRow icon={Landmark} label="Institutions" description="Manage financial institutions"><Button variant="ghost" size="icon" aria-label="Manage institutions" onClick={()=>navigate('/settings/institutions')}><ChevronRight size={18}/></Button></SettingRow>
         </SettingsSection>
         <SettingsSection
           title="Budget Behavior"
