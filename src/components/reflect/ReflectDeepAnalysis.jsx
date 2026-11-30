@@ -6,11 +6,12 @@ import { Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   getGoalProgress,
-  getGoalPlannedAmountForMonth,
+  getGoalFundedAmount,
   sortGoalsByPriority,
   todayIsoDate,
 } from '@/lib/goals';
 import ReflectCard from './ReflectCard.jsx';
+import { getGoalMonthlyPlanAmount, sumGoalTransactionsByGoal } from '@/components/transactions/scheduledUtils';
 import {
   CurrencyAmount,
   formatCurrencyText,
@@ -23,7 +24,7 @@ const safeNumber = (value) => Number(value || 0);
 
 function isGoalComplete(goal) {
   const target = safeNumber(goal?.target_amount);
-  const current = safeNumber(goal?.current_amount);
+  const current = getGoalFundedAmount(goal);
 
   return target > 0 && current >= target;
 }
@@ -213,7 +214,7 @@ function getGoalTrackState(goal) {
   return { label: 'Behind pace', tone: 'warning' };
 }
 
-function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = false, selectedYear, selectedMonth }) {
+function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = false, selectedYear, selectedMonth, allocations = [] }) {
   const reflectGoals = useMemo(
     () =>
       Array.isArray(goals)
@@ -227,32 +228,20 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
     [reflectGoals]
   );
 
-  const safeGoalTransactions = useMemo(() => {
-    if (!Array.isArray(goalTransactions)) return [];
-    if (reflectGoalIds.size === 0) return [];
-
-    return goalTransactions.filter((transaction) => {
-      if (!isGoalTransferTransaction(transaction)) return false;
-
-      const goalId = getTransactionGoalId(transaction);
-      return goalId ? reflectGoalIds.has(goalId) : false;
-    });
-  }, [goalTransactions, reflectGoalIds]);
+  const contributionsByGoal = useMemo(() => sumGoalTransactionsByGoal(goalTransactions), [goalTransactions]);
 
   const stats = useMemo(() => {
     const totalSaved = reflectGoals.reduce(
-      (sum, goal) => sum + safeNumber(goal.current_amount),
+      (sum, goal) => sum + getGoalFundedAmount(goal),
       0
     );
     const totalTarget = reflectGoals.reduce(
       (sum, goal) => sum + safeNumber(goal.target_amount),
       0
     );
-    const periodContribution = safeGoalTransactions
-      .filter(isGoalTransferTransaction)
-      .reduce((sum, transaction) => sum + Math.max(0, safeNumber(transaction.amount)), 0);
+    const periodContribution = [...reflectGoalIds].reduce((sum, id) => sum + Number(contributionsByGoal[id] || 0), 0);
     const monthlyRequired = reflectGoals.reduce((sum, goal) => {
-      const required = getGoalPlannedAmountForMonth(goal, `${selectedYear}-${selectedMonth}`);
+      const required = getGoalMonthlyPlanAmount(goal, allocations, `${selectedYear}-${selectedMonth}`);
       return sum + (required === null ? 0 : safeNumber(required));
     }, 0);
     const completed = reflectGoals.filter(isGoalComplete).length;
@@ -265,7 +254,7 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
       completed,
       overallProgress: totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0,
     };
-  }, [reflectGoals, safeGoalTransactions, selectedYear, selectedMonth]);
+  }, [reflectGoals, reflectGoalIds, contributionsByGoal, allocations, selectedYear, selectedMonth]);
 
   const priorityGoals = useMemo(
     () => sortGoalsByPriority(reflectGoals),
@@ -370,10 +359,10 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
             {priorityGoals.map(goal => {
               const progress = getGoalProgress(goal);
               const track = getGoalTrackState(goal);
-              const monthly = getGoalPlannedAmountForMonth(goal, `${selectedYear}-${selectedMonth}`);
+              const monthly = getGoalMonthlyPlanAmount(goal, allocations, `${selectedYear}-${selectedMonth}`);
               return <div key={goal.id} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-4 py-4 text-sm">
                 <span className="font-medium break-words">{goal.name}</span>
-                <span><Money value={goal.current_amount} currency={currency}/> / <Money value={goal.target_amount} currency={currency}/></span>
+                <span><Money value={getGoalFundedAmount(goal)} currency={currency}/> / <Money value={goal.target_amount} currency={currency}/></span>
                 <div className="space-y-1"><span>{Math.round(progress)}%</span><div className="h-1.5 rounded-full bg-muted overflow-hidden"><motion.div className="h-full bg-primary rounded-full" initial={{width:0}} animate={{width:clampPercent(progress)+'%'}}/></div></div>
                 <span>{monthly === null ? 'No deadline' : <Money value={monthly} currency={currency}/>}</span>
                 <span className={cn('text-right',track.tone==='good'?'text-[hsl(var(--success))]':track.tone==='warning'?'text-yellow-600 dark:text-yellow-400':'text-muted-foreground')}>{track.label}</span>
@@ -384,7 +373,7 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
             {priorityGoals.map((goal, index) => {
               const progress = getGoalProgress(goal);
               const track = getGoalTrackState(goal);
-              const monthlyRequired = getGoalPlannedAmountForMonth(goal, `${selectedYear}-${selectedMonth}`);
+              const monthlyRequired = getGoalMonthlyPlanAmount(goal, allocations, `${selectedYear}-${selectedMonth}`);
 
               return (
                 <motion.div
@@ -410,7 +399,7 @@ function GoalProgressAnalysis({ goals, goalTransactions, currency, isYear = fals
                         {goal.name}
                       </p>
                       <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                        <Money value={goal.current_amount} currency={currency} /> of{' '}
+                        <Money value={getGoalFundedAmount(goal)} currency={currency} /> of{' '}
                         <Money value={goal.target_amount} currency={currency} /> ·{' '}
                         {Math.round(progress)}%
                       </p>
@@ -466,6 +455,7 @@ export default function ReflectDeepAnalysis({
   selectedMonth,
   goals = [],
   goalTransactions = [],
+  allocations = [],
   currency,
 }) {
   return (
@@ -476,6 +466,7 @@ export default function ReflectDeepAnalysis({
         selectedMonth={selectedMonth}
         goals={goals}
         goalTransactions={goalTransactions}
+        allocations={allocations}
         currency={currency}
       />
     </section>
