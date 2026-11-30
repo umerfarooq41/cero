@@ -2393,3 +2393,5 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
  .cero-account-desktop-institution{display:none;}
  .cero-desktop-workspace nav[aria-label="Account groups"]{position:relative!important;top:auto!important;}
 }
+
+@media(max-width:1023px){.cero-account-data-row{touch-action:pan-y;}.cero-desktop-workspace .cero-account-register tbody tr.cero-account-swipe-row{display:block!important;min-height:0!important;padding:0!important;border:0!important;}.cero-desktop-workspace .cero-account-register tbody tr.cero-account-swipe-row>td{display:block!important;padding:0!important;}}

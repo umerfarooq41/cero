@@ -34,7 +34,7 @@ import AutoSweepPrompt from '@/components/AutoSweepPrompt';
 // Lazy-load secondary pages that are opened less often.
 const PayeesPage = lazy(() => import('@/components/transactions/PayeeManager').then(m=>({default:m.PayeeManager})));
 const AddTransaction = lazy(() => import('@/pages/AddTransaction'));
-const AccountDetail = lazy(() => import('@/pages/AccountDetail'));
+
 const AddAccount = lazy(() => import('@/pages/AddAccount'));
 
 const LoadingScreen = () => (
@@ -236,7 +236,7 @@ const AuthenticatedApp = () => {
 
         <Route path="/add-transaction" element={<LazyPage><AddTransaction /></LazyPage>} />
         <Route path="/transactions/:id/edit" element={<LazyPage><AddTransaction /></LazyPage>} />
-        <Route path="/accounts/:id" element={<LazyPage><AccountDetail /></LazyPage>} />
+        <Route path="/accounts/:id" element={<Navigate to="/accounts" replace />} />
         <Route path="/add-account" element={<LazyPage><AddAccount /></LazyPage>} />
         <Route path="/accounts/:id/edit" element={<LazyPage><AddAccount /></LazyPage>} />
         <Route
