@@ -1,4 +1,4 @@
-// Proposed extended account types; do not wire into persisted accounts until the SQL migration is applied.
+// Account classification and presentation shared across the app.
 export const accountTypes = Object.freeze([
   ['checking','Current / Checking','asset','Bank accounts'],
   ['savings','Savings','asset','Bank accounts'],
@@ -14,4 +14,17 @@ export const accountTypes = Object.freeze([
 export function getAccountType(type, legacyCategory) {
   if (type === 'other') return accountTypes.find(t => t.value === (legacyCategory === 'asset' ? 'other_asset' : legacyCategory === 'liability' ? 'other_liability' : '')) ?? null;
   return accountTypes.find(t => t.value === type) ?? null;
+}
+
+export function groupAccounts(accounts) {
+  const order = [...new Set(accountTypes.map(t => t.group)), 'Other accounts'];
+  const groups = new Map();
+  for (const account of accounts) {
+    const group = getAccountType(account.type, account.category)?.group || 'Other accounts';
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(account);
+  }
+  return order.filter(group => groups.has(group)).map(group => ({
+    group, accounts: groups.get(group).sort((a,b) => Number(Boolean(b.is_primary&&!b.is_archived))-Number(Boolean(a.is_primary&&!a.is_archived)) || String(a.name).localeCompare(String(b.name)))
+  })).sort((a,b)=>Number(b.accounts.some(a=>a.is_primary&&!a.is_archived))-Number(a.accounts.some(a=>a.is_primary&&!a.is_archived)));
 }

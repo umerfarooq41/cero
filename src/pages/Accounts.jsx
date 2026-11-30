@@ -22,6 +22,7 @@ import { format, addMonths } from 'date-fns';
 import { getTransactionDeltas } from '@/lib/transactionEffects';
 import { useCurrencyFormatter } from '@/hooks/useCurrency';
 import { cn } from '@/lib/utils';
+import { getAccountType, groupAccounts } from '@/lib/accountTypes';
 import { usePageEntrance } from '@/hooks/usePageTransition';
 
 const typeIcons = {
@@ -32,6 +33,10 @@ const typeIcons = {
   investment: TrendingUp,
   loan: Building,
   other: Wallet,
+  digital_wallet: Wallet,
+  installment: CreditCard,
+  other_asset: Wallet,
+  other_liability: CreditCard,
 };
 
 function InlineMoney({ children }) {
@@ -169,7 +174,7 @@ export default function Accounts() {
   const cashAvailable = assets.reduce((sum, account) => {
     const type = normalizeType(account.type);
 
-    if (type === 'checking' || type === 'cash') {
+    if (type === 'checking' || type === 'cash' || type === 'digital_wallet') {
       return sum + (Number(account.balance) || 0);
     }
 
@@ -185,6 +190,7 @@ export default function Accounts() {
   const netWorth = totalAssets - totalLiabilities;
 
   const rows=tab==='archived'?allAccounts.filter(a=>a.is_archived):tab==='asset'?assets:liabilities;
+  const groupedRows = groupAccounts(rows);
   const selected=rows.find(a=>a.id===selectedId);
   const activity=new Map();
   for(const tx of monthly){
@@ -223,7 +229,7 @@ export default function Accounts() {
             </nav><div className="cero-desktop-activity-month hidden workspace:flex justify-end py-1 text-sm">{renderActivityMonth()}</div>
           <div className="grid grid-cols-1 workspace:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] pt-3">
             <div className="overflow-x-auto"><table className={`cero-adaptive-register cero-account-register cero-account-${tab} w-full text-sm`}><RegisterHeader className="bg-muted/30"><tr>{(tab==='asset'?['Account','Type','Inflow','Outflow','Balance','Share']:tab==='liability'?['Account','Type','Borrowed','Repaid','Outstanding']:['Account','Type','Balance']).map((label,i)=><th key={label} className={cn('px-2 py-2 font-medium',i<2?'text-left':'text-right')}>{label}</th>)}</tr></RegisterHeader><tbody>
-            {rows.map(account=>{const Icon=typeIcons[account.type]||Wallet;const v=activity.get(account.id)||{inflow:0,outflow:0};const balance=Number(account.balance)||0;const share=totalAssets>0?balance/totalAssets*100:0;return <Fragment key={account.id}><RegisterRow onClick={()=>setSelectedId(previous=>previous===account.id?null:account.id)} selected={selectedId===account.id} className="cursor-pointer"><td className="px-2 py-3"><button aria-expanded={selectedId===account.id} onClick={event=>{event.stopPropagation();setSelectedId(previous=>previous===account.id?null:account.id);}} className="flex items-center gap-2 text-left"><Icon size={16} style={{color:account.color||undefined}}/><span className="min-w-0"><span className="block">{account.name}</span>{account.institution_name && <span className="block text-xs text-muted-foreground">{account.institution_name}</span>}</span></button></td><td className="px-2 py-3 capitalize text-muted-foreground">{account.type?.replaceAll('_',' ')}</td>{tab!=='archived'&&<><td className="px-2 py-3 text-right whitespace-nowrap text-emerald-500">{monthlyPending||monthlyError?'—':money(v.inflow)}</td><td className="px-2 py-3 text-right whitespace-nowrap text-destructive">{monthlyPending||monthlyError?'—':money(v.outflow)}</td></>}<td className="px-2 py-3 text-right whitespace-nowrap font-medium"><span className="cero-amount-nowrap">{money(tab==='liability'?Math.abs(balance):balance)}</span><ChevronDown aria-hidden="true" className={cn('cero-account-chevron size-4 text-muted-foreground workspace:hidden',selectedId===account.id&&'rotate-180')}/></td>{tab==='asset'&&<td className="px-2 py-3 text-right"><span>{share.toFixed(1)}%</span><div className="ml-auto mt-1 h-1 w-10 rounded bg-muted"><div className="h-full rounded bg-primary" style={{width:Math.max(0,Math.min(100,share))+'%'}}/></div></td>}</RegisterRow>{selectedId===account.id&&<tr className="cero-inline-detail-row workspace:hidden"><td colSpan={tab==='asset'?6:tab==='liability'?5:3}><div className="cero-detail-panel">{renderDetails()}</div></td></tr>}</Fragment>})}
+            {groupedRows.flatMap(({group,accounts: groupRows})=>groupRows.map((account,index)=>{const Icon=typeIcons[account.type]||Wallet;const v=activity.get(account.id)||{inflow:0,outflow:0};const balance=Number(account.balance)||0;const share=totalAssets>0?balance/totalAssets*100:0;return <Fragment key={account.id}>{index===0&&<tr><td colSpan={tab==='asset'?6:tab==='liability'?5:3} className="px-2 pt-4 pb-1 text-xs font-medium text-muted-foreground">{group}</td></tr>}<RegisterRow onClick={()=>setSelectedId(previous=>previous===account.id?null:account.id)} selected={selectedId===account.id} className="cursor-pointer"><td className="px-2 py-3"><button aria-expanded={selectedId===account.id} onClick={event=>{event.stopPropagation();setSelectedId(previous=>previous===account.id?null:account.id);}} className="flex items-center gap-2 text-left"><Icon size={16} style={{color:account.color||undefined}}/><span className="min-w-0"><span className="block">{account.name}{account.is_primary&&!account.is_archived&&<span className="ml-1 text-xs text-muted-foreground">· Primary</span>}</span>{account.institution_name && <span className="block text-xs text-muted-foreground">{account.institution_name}</span>}</span></button></td><td className="px-2 py-3 capitalize text-muted-foreground">{getAccountType(account.type,account.category)?.label || account.type}</td>{tab!=='archived'&&<><td className="px-2 py-3 text-right whitespace-nowrap text-emerald-500">{monthlyPending||monthlyError?'—':money(v.inflow)}</td><td className="px-2 py-3 text-right whitespace-nowrap text-destructive">{monthlyPending||monthlyError?'—':money(v.outflow)}</td></>}<td className="px-2 py-3 text-right whitespace-nowrap font-medium"><span className="cero-amount-nowrap">{money(tab==='liability'?Math.abs(balance):balance)}</span><ChevronDown aria-hidden="true" className={cn('cero-account-chevron size-4 text-muted-foreground workspace:hidden',selectedId===account.id&&'rotate-180')}/></td>{tab==='asset'&&<td className="px-2 py-3 text-right"><span>{share.toFixed(1)}%</span><div className="ml-auto mt-1 h-1 w-10 rounded bg-muted"><div className="h-full rounded bg-primary" style={{width:Math.max(0,Math.min(100,share))+'%'}}/></div></td>}</RegisterRow>{selectedId===account.id&&<tr className="cero-inline-detail-row workspace:hidden"><td colSpan={tab==='asset'?6:tab==='liability'?5:3}><div className="cero-detail-panel">{renderDetails()}</div></td></tr>}</Fragment>}))}
             </tbody></table>{!rows.length&&<RegisterEmpty className="p-6">No accounts in this section.</RegisterEmpty>}{monthlyError&&<p className="p-2 text-sm text-destructive">Monthly activity could not be loaded.</p>}</div>
             <RegisterInspector className="hidden workspace:block cero-detail-panel">{renderDetails()}</RegisterInspector>
           </div>

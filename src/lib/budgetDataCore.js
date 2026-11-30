@@ -127,14 +127,15 @@ export async function deleteRow(table, id) {
 
 export const accountsApi = {
   list: () => listRows("accounts", { orderBy: "name", ascending: true }),
-  create: async ({ name, type, category, balance = 0, color = null, institution_name = null }) => {
-    const { data, error } = await supabase.rpc("cero_create_account_with_institution", {
+  create: async ({ name, type, category, balance = 0, color = null, institution_name = null, is_primary = false }) => {
+    const { data, error } = await supabase.rpc("cero_create_account_profile", {
       p_name: name,
       p_type: type,
       p_category: category,
       p_balance: balance,
       p_color: color,
       p_institution_name: institution_name,
+      p_is_primary: is_primary,
     });
     logAndThrow("Supabase account creation error:", error);
     return data;
@@ -155,13 +156,13 @@ export const accountsApi = {
     logAndThrow("Supabase account balance adjustment error:", error);
     return data;
   },
-  updateDetails: async (id, { name, type, color, institution_name }) => {
-    const { data, error } = await supabase.rpc(institution_name === undefined ? "cero_update_account_details" : "cero_update_account_with_institution", {
+  updateDetails: async (id, { name, type, color, institution_name, is_primary }) => {
+    const { data, error } = await supabase.rpc(is_primary !== undefined ? "cero_update_account_profile" : institution_name === undefined ? "cero_update_account_details" : "cero_update_account_with_institution", {
       p_account_id: id,
       p_name: name,
       p_type: type,
       p_color: color,
-      ...(institution_name === undefined ? {} : {p_institution_name: institution_name}),
+      ...(is_primary !== undefined ? {p_institution_name: institution_name ?? null,p_is_primary: is_primary} : institution_name === undefined ? {} : {p_institution_name: institution_name}),
     });
     logAndThrow("Supabase account details update error:", error);
     return data;
