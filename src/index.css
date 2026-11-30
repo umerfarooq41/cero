@@ -2468,3 +2468,35 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-note-row>svg{margin-top:2px;}
 .cero-account-input-row textarea.cero-account-value-input{display:block;resize:none;min-height:48px;height:auto;line-height:1.5;overflow-wrap:anywhere;}
 .cero-account-input-row input[type=date].cero-account-value-input{min-width:0;max-width:100%;}
+
+
+/* Desktop dashboard readability and alignment; mobile remains unchanged. */
+@media (min-width: 1024px) {
+  .cero-desktop-workspace .cero-dashboard-page {
+    --cero-type-page: 22px;
+    --cero-type-section: 16px;
+    --cero-money-hero: 30px;
+    --cero-money-metric: 20px;
+    --cero-type-body: 14px;
+    --cero-type-detail: 13px;
+  }
+  .cero-desktop-workspace .cero-dashboard-page :is(.cero-section-title,.cero-dashboard-section-title) {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .cero-desktop-workspace .cero-dashboard-page .text-xs { font-size: 12px; line-height: 1.5; }
+  .cero-desktop-workspace .cero-dashboard-page .text-sm { font-size: 14px; line-height: 1.45; }
+  .cero-desktop-workspace .cero-dashboard-page .cero-financial-detail-row { font-size: 14px; min-height: 30px; }
+  .cero-desktop-workspace .cero-dashboard-overview { align-items: start; column-gap: 32px; row-gap: 20px; }
+  .cero-desktop-workspace .cero-dashboard-overview .cero-dashboard-activity { gap: 24px; }
+  .cero-desktop-workspace .cero-dashboard-overview .cero-upcoming-section > div:first-child { min-height: 0; margin-bottom: 8px; }
+  .cero-desktop-workspace .cero-dashboard-overview .cero-upcoming-section h2 { font-size: 16px; }
+  .cero-desktop-workspace .cero-dashboard-page .recharts-cartesian-axis-tick-value { font-size: 11px; }
+  .cero-desktop-workspace .cero-dashboard-page .cero-reflect-toolbar { gap: 16px; flex-wrap: wrap; }
+  .cero-desktop-workspace .cero-dashboard-page .cero-reflect-period-wrap { min-width: 0; }
+  .cero-desktop-workspace .cero-dashboard-page .cero-reflect-desktop-summary { gap: 32px; }
+  .cero-desktop-workspace .cero-dashboard-page .cero-reflect-desktop-summary > div { padding-inline: 0; min-width: 0; }
+  .cero-desktop-workspace .cero-reflect-report-content[data-report="summary"] { gap: 24px 32px; }
+  .cero-desktop-workspace .cero-reflect-report-content[data-report="spending"] { gap: 16px 32px; }
+  .cero-desktop-workspace .cero-dashboard-page nav.cero-workplace-tabs > button[aria-pressed] { font-size: 14px; }
+}
