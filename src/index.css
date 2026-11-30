@@ -2378,7 +2378,7 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 /* Compact account editor and account-only register overrides. */
 .cero-account-input-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid hsl(var(--border)/.6);}
 .cero-account-input-row:focus-within{border-bottom-color:hsl(var(--primary));}
-.cero-account-register .cero-account-data-row.bg-primary\\/10{background:transparent!important;box-shadow:inset 2px 0 hsl(var(--primary));}
+.cero-account-register .cero-account-data-row[class~="bg-primary/10"]{background:transparent!important;box-shadow:inset 2px 0 hsl(var(--primary));}
 .cero-account-register .cero-inline-detail-row .cero-detail-panel{background:transparent!important;border-radius:0!important;box-shadow:none!important;padding:6px 10px!important;}
 .cero-account-register .cero-inline-detail-row .cero-detail-section{gap:4px;}
 .cero-account-mobile-meta{display:none;}
