@@ -60,7 +60,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
 
   const handleSubmit = () => {
     const targetAmount = Number(form.target_amount || 0);
-    const currentAmount = Number(form.current_amount || 0);
+    const currentAmount = Number(editingGoal?.starting_amount ?? 0);
 
     if (!form.name.trim()) {
       toast.error('Enter a goal name');
@@ -107,7 +107,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
     onSave({
       name: form.name.trim(),
       target_amount: preserveFixedSchedule ? Number(editingGoal.target_amount || 0) : targetAmount,
-      starting_amount: preserveFixedSchedule ? Number(editingGoal.starting_amount ?? editingGoal.current_amount ?? 0) : currentAmount,
+      starting_amount: preserveFixedSchedule ? Number(editingGoal.starting_amount ?? 0) : currentAmount,
       current_amount: preserveFixedSchedule ? Number(editingGoal.current_amount || 0) : currentAmount,
       target_date: preserveFixedSchedule
         ? editingGoal.target_date
@@ -161,11 +161,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
               <EditorAmount label="Target amount" value={form.target_amount} onChange={value=>updateForm('target_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
 
-            <div className="space-y-1.5">
-              <EditorAmount label="Already saved" value={form.current_amount} onChange={value=>updateForm('current_amount',value)} disabled={fixedScheduleLocked}/>
-            </div>
 
-            {!fixedScheduleLocked && <p className="px-3 text-xs text-muted-foreground">Money already in your savings account. This does not create a transfer.</p>}
 
             {form.contribution_mode !== 'fixed' && (
               <div className="space-y-1.5">
