@@ -499,12 +499,11 @@ export default function Settings() {
         </SettingsSection>
 
         <SettingsSection title="Management" description="Manage reusable account and transaction information." tone="blue">
-          <SettingRow icon={User} tone="blue" label="Payees" description="Rename, merge or organize payees">
-            <Button variant="ghost" size="icon" aria-label="Manage payees" onClick={()=>navigate('/settings/payees')}><ChevronRight size={18}/></Button>
+          <SettingRow icon={User} tone="blue" label="Payees" description="Rename, merge or organize payees" onClick={()=>navigate('/settings/payees')}><ChevronRight size={18} className="text-muted-foreground" aria-hidden="true"/>
           </SettingRow>
-          <SettingRow icon={Landmark} label="Institutions" description="Manage financial institutions"><Button variant="ghost" size="icon" aria-label="Manage institutions" onClick={()=>navigate('/settings/institutions')}><ChevronRight size={18}/></Button></SettingRow>
-          <SettingRow icon={Repeat} label="Recurring rules" description="Manage recurring income, expenses and debt"><Button variant="ghost" size="icon" aria-label="Manage recurring rules" onClick={()=>navigate('/settings/recurring')}><ChevronRight size={18}/></Button></SettingRow>
-          <SettingRow icon={Target} label="Savings goals" description="Manage savings goals"><Button variant="ghost" size="icon" aria-label="Manage savings goals" onClick={()=>navigate('/settings/goals')}><ChevronRight size={18}/></Button></SettingRow>
+          <SettingRow icon={Landmark} label="Institutions" description="Manage financial institutions" onClick={()=>navigate('/settings/institutions')}><ChevronRight size={18} className="text-muted-foreground" aria-hidden="true"/></SettingRow>
+          <SettingRow icon={Repeat} label="Recurring rules" description="Manage recurring income, expenses and debt" onClick={()=>navigate('/settings/recurring')}><ChevronRight size={18} className="text-muted-foreground" aria-hidden="true"/></SettingRow>
+          <SettingRow icon={Target} label="Savings goals" description="Manage savings goals" onClick={()=>navigate('/settings/goals')}><ChevronRight size={18} className="text-muted-foreground" aria-hidden="true"/></SettingRow>
         </SettingsSection>
         <SettingsSection
           title="Budget Behavior"
