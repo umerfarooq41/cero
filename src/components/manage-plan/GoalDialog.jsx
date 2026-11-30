@@ -229,7 +229,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
         <DialogFooter className="app-dialog-actions shrink-0 border-t border-border/40 bg-background/95 pt-3">
           
           <Button className="h-11 w-full rounded-xl text-sm font-semibold" onClick={handleSubmit} disabled={saving || !form.name.trim()}>
-            {saving ? 'Saving…' : isEditing ? 'Save Changes' : 'Create goal'}
+            {saving ? 'Saving…' : isEditing ? 'Save Changes' : form.contribution_mode === 'fixed' && form.start_date === todayIsoDate() ? 'Create & post first contribution' : 'Create goal'}
           </Button>
         </DialogFooter>
       </DialogContent>

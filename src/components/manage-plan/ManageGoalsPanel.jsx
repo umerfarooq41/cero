@@ -12,6 +12,8 @@ import CategoryIcon from '@/components/shared/CategoryIcon';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Select } from '@/components/ui/select';
+import { postGoalContribution, invalidateGoalContributionQueries } from '@/lib/goalContributionEffects';
+import { todayIsoDate } from '@/lib/goals';
 import { savingsGoalsApi } from '@/lib/budgetData';
 import { getGoalRemaining, getGoalProgress, sortGoalsByPriority } from '@/lib/goals';
 import { useCurrencyFormatter } from '@/hooks/useCurrency';
@@ -124,8 +126,22 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
           current_amount: Number(payload.starting_amount || 0),
         };
 
-        await savingsGoalsApi.create(goalPayload);
-        toast.success('Savings goal created');
+        const created = await savingsGoalsApi.create(goalPayload);
+        const goal = Array.isArray(created) ? created[0] : created;
+        const today = todayIsoDate();
+        if (goalPayload.contribution_mode === 'fixed' && goalPayload.next_due_date === today) {
+          try {
+            if (!goal?.id || goal.next_due_date !== today) throw new Error('First contribution could not be confirmed');
+            await postGoalContribution({ goal, date: today });
+            toast.success('Savings goal created and first contribution posted');
+          } catch (postingError) {
+            console.error('First goal contribution not confirmed:', postingError);
+            toast.warning('Goal saved. Check Scheduled for the first contribution before posting again.');
+          }
+          invalidateGoalContributionQueries(queryClient);
+        } else {
+          toast.success('Savings goal created');
+        }
       }
 
       refresh();
