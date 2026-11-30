@@ -21,6 +21,7 @@ import { accountsApi } from '@/lib/budgetData';
 import { useAccounts } from '@/hooks/useBudgetData';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { institutionOptions, searchInstitutions } from '@/lib/institutions';
 
 const accountTypes = [
   { value: 'checking', label: 'Checking', category: 'asset' },
@@ -85,6 +86,8 @@ export default function AddAccount() {
 
   const nameInputRef = useRef(null);
   const [name, setName] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [institutionOpen, setInstitutionOpen] = useState(false);
   const [type, setType] = useState('');
   const [otherCategory, setOtherCategory] = useState('asset');
   const [balance, setBalance] = useState('');
@@ -95,6 +98,7 @@ export default function AddAccount() {
     if (!existingAccount) return;
 
     setName(existingAccount.name || '');
+    setInstitution(existingAccount.institution_name || '');
     setType(existingAccount.type || '');
     setOtherCategory(existingAccount.category || 'asset');
     setBalance(String(existingAccount.balance ?? ''));
@@ -139,6 +143,7 @@ export default function AddAccount() {
     try {
       const payload = {
         name: name.trim(),
+        institution_name: institution.trim() || null,
         type,
         category: nextCategory,
         balance: numericBalance,
@@ -196,6 +201,18 @@ export default function AddAccount() {
 
       <main className="app-route-sheet-body mx-auto w-full max-w-3xl px-4 py-3">
         <div className="animate-child space-y-4 rounded-2xl app-card-surface p-4 sm:p-5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:!rounded-none">
+          <div className="space-y-1.5 lg:col-span-2">
+            <label htmlFor="account-institution" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Financial institution (optional)</label>
+            <Input id="account-institution" value={institution} maxLength={120}
+              onFocus={() => setInstitutionOpen(true)}
+              onChange={e => { setInstitution(e.target.value); setInstitutionOpen(true); }}
+              placeholder="Search or enter institution name" autoComplete="off"/>
+            {institutionOpen && <div className="max-h-48 overflow-y-auto rounded-md border border-border bg-background">
+              {institutionOptions(accounts).filter(n => n.toLowerCase().includes(institution.trim().toLowerCase()) || searchInstitutions(institution).some(i => i.name === n)).slice(0, 12).map(n => <button key={n} type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-muted" onClick={() => {setInstitution(n);setInstitutionOpen(false);}}>{n}</button>)}
+              {institution.trim() && <button type="button" className="block w-full px-3 py-2 text-left text-sm text-primary" onClick={() => setInstitutionOpen(false)}>Use “{institution.trim()}”</button>}
+              <button type="button" className="block w-full px-3 py-2 text-left text-sm text-muted-foreground" onClick={() => {setInstitution('');setInstitutionOpen(false);}}>No institution</button>
+            </div>}
+          </div>
           <div className="space-y-1.5 lg:col-span-2">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Account Name

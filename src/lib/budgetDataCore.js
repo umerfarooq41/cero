@@ -127,13 +127,14 @@ export async function deleteRow(table, id) {
 
 export const accountsApi = {
   list: () => listRows("accounts", { orderBy: "name", ascending: true }),
-  create: async ({ name, type, category, balance = 0, color = null }) => {
-    const { data, error } = await supabase.rpc("cero_create_account", {
+  create: async ({ name, type, category, balance = 0, color = null, institution_name = null }) => {
+    const { data, error } = await supabase.rpc("cero_create_account_with_institution", {
       p_name: name,
       p_type: type,
       p_category: category,
       p_balance: balance,
       p_color: color,
+      p_institution_name: institution_name,
     });
     logAndThrow("Supabase account creation error:", error);
     return data;
@@ -154,12 +155,13 @@ export const accountsApi = {
     logAndThrow("Supabase account balance adjustment error:", error);
     return data;
   },
-  updateDetails: async (id, { name, type, color }) => {
-    const { data, error } = await supabase.rpc("cero_update_account_details", {
+  updateDetails: async (id, { name, type, color, institution_name }) => {
+    const { data, error } = await supabase.rpc(institution_name === undefined ? "cero_update_account_details" : "cero_update_account_with_institution", {
       p_account_id: id,
       p_name: name,
       p_type: type,
       p_color: color,
+      ...(institution_name === undefined ? {} : {p_institution_name: institution_name}),
     });
     logAndThrow("Supabase account details update error:", error);
     return data;

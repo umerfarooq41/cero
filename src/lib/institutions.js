@@ -1,4 +1,4 @@
-// Local institution catalogue. Logo paths remain null until artwork and usage rights are verified.
+// Local naming directory; institution artwork is deliberately not used.
 export const institutions = [
   {
     "id": "sa-alrajhi",
@@ -8,8 +8,7 @@ export const institutions = [
     "aliases": [
       "Alrajhi",
       "الراجحي"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "sa-snb",
@@ -19,32 +18,28 @@ export const institutions = [
     "aliases": [
       "SNB",
       "Al Ahli"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "sa-riyad",
     "country": "SA",
     "name": "Riyad Bank",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "sa-alinma",
     "country": "SA",
     "name": "Alinma Bank",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "sa-albilad",
     "country": "SA",
     "name": "Bank Albilad",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "sa-sab",
@@ -53,8 +48,7 @@ export const institutions = [
     "kind": "bank",
     "aliases": [
       "SAB"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "sa-bsf",
@@ -63,8 +57,7 @@ export const institutions = [
     "kind": "bank",
     "aliases": [
       "BSF"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "sa-anb",
@@ -73,8 +66,7 @@ export const institutions = [
     "kind": "bank",
     "aliases": [
       "ANB"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "sa-stc",
@@ -83,56 +75,49 @@ export const institutions = [
     "kind": "bank",
     "aliases": [
       "stc pay"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "sa-urpay",
     "country": "SA",
     "name": "urpay",
     "kind": "wallet",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "sa-d360",
     "country": "SA",
     "name": "D360 Bank",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "sa-awaed",
     "country": "SA",
     "name": "Awaed",
     "kind": "investment",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "sa-tabby",
     "country": "SA",
     "name": "Tabby",
     "kind": "installment",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "sa-tamara",
     "country": "SA",
     "name": "Tamara",
     "kind": "installment",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-meezan",
     "country": "PK",
     "name": "Meezan Bank",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-hbl",
@@ -141,8 +126,7 @@ export const institutions = [
     "kind": "bank",
     "aliases": [
       "Habib Bank"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "pk-ubl",
@@ -151,86 +135,83 @@ export const institutions = [
     "kind": "bank",
     "aliases": [
       "United Bank"
-    ],
-    "logo": null
+    ]
   },
   {
     "id": "pk-alfalah",
     "country": "PK",
     "name": "Bank Alfalah",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-allied",
     "country": "PK",
     "name": "Allied Bank",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-standard-chartered",
     "country": "PK",
     "name": "Standard Chartered",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-faysal",
     "country": "PK",
     "name": "Faysal Bank",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-alhabib",
     "country": "PK",
     "name": "Bank AL Habib",
     "kind": "bank",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-sadapay",
     "country": "PK",
     "name": "SadaPay",
     "kind": "wallet",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-nayapay",
     "country": "PK",
     "name": "NayaPay",
     "kind": "wallet",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-jazzcash",
     "country": "PK",
     "name": "JazzCash",
     "kind": "wallet",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   },
   {
     "id": "pk-easypaisa",
     "country": "PK",
     "name": "Easypaisa",
     "kind": "wallet",
-    "aliases": [],
-    "logo": null
+    "aliases": []
   }
 ];
 export function searchInstitutions(query = '', country = null) {
   const q = String(query).trim().toLowerCase();
   return institutions.filter(i => (!country || i.country === country) && [i.name, ...i.aliases].some(n => n.toLowerCase().includes(q)));
 }
-export function institutionInitials(name = '') {
-  return String(name).trim().split(/\s+/).filter(Boolean).slice(0,2).map(w => Array.from(w)[0]).join('').toUpperCase() || '?';
+
+// Merge user-defined institution names already used by accounts.
+export function institutionOptions(accounts = []) {
+  const names = new Map(institutions.map(i => [i.name.toLowerCase(), i.name]));
+  for (const account of accounts) {
+    const name = account.institution_name?.trim();
+    if (name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+  }
+  return [...names.values()].sort((a,b) => a.localeCompare(b));
 }
