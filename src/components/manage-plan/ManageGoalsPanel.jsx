@@ -75,6 +75,8 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
   const [goalSaveError, setGoalSaveError] = useState('');
   const [actionTarget, setActionTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const deleteLock = useRef(false);
 
   const groupedGoals = useMemo(() => {
     const sortedGoals = sortGoalsByPriority(normalizedGoals);
@@ -172,14 +174,21 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
   };
 
   const handleDelete = async (goal) => {
+    if (!goal?.id || deleteLock.current) return;
+    deleteLock.current = true;
+    setDeleting(true);
     try {
       await savingsGoalsApi.delete(goal.id);
-      refresh();
-      setDeleteTarget(null);
-      toast.success('Savings goal deleted');
+      toast.success('Savings goal deleted and linked transactions reversed');
     } catch (error) {
       console.error('Savings goal delete failed:', error);
-      toast.error(error.message || 'Could not delete savings goal');
+      toast.error('Deletion not completed. Some transactions may already be reversed. Review the remaining history before retrying.');
+    } finally {
+      invalidateGoalContributionQueries(queryClient);
+      refresh();
+      setDeleteTarget(null);
+      setDeleting(false);
+      deleteLock.current = false;
     }
   };
 
@@ -236,21 +245,20 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
         onDelete={setDeleteTarget}
       />
 
-      <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && !deleteLock.current && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete savings goal?</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteTarget && (Number(deleteTarget.current_amount || 0) > Number(deleteTarget.starting_amount || 0) + 0.005 || allTransactions.some((tx) => tx.savings_goal_id === deleteTarget.id))
-                ? 'This goal has contributions and cannot be deleted. Archive it to preserve its history.'
-                : 'Delete this empty savings goal? This cannot be undone.'}
+              Delete {deleteTarget?.name} and all its linked transactions, including withdrawals.
+              Account effects will be reversed and future contributions removed.
+              Existing savings that were never transferred will not be moved.
+              This cannot be undone. If a reversal fails, the goal remains and completed reversals are retained.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            {deleteTarget && (Number(deleteTarget.current_amount || 0) > Number(deleteTarget.starting_amount || 0) + 0.005 || allTransactions.some((tx) => tx.savings_goal_id === deleteTarget.id))
-              ? <AlertDialogAction onClick={() => { handleArchive(deleteTarget); setDeleteTarget(null); }}>Archive Goal</AlertDialogAction>
-              : <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => handleDelete(deleteTarget)}>Delete Goal</AlertDialogAction>}
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(event) => { event.preventDefault(); handleDelete(deleteTarget); }}>{deleting ? 'Deleting…' : 'Delete & reverse'}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
