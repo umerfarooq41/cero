@@ -627,11 +627,11 @@ export default function TransactionHistory({ currentMonth, onMonthChange }) {
         <Button size="icon" variant="ghost" aria-label="Delete selected transactions" disabled={bulkBusy || !deletableRows.length} onClick={()=>setDeleteRequest({rows:deletableRows, skipped:selectedRows.length-deletableRows.length})}><Trash2 className="size-5 text-destructive"/></Button>
         {selectedRows.length !== deletableRows.length && <span className="text-xs text-muted-foreground">{selectedRows.length-deletableRows.length} protected — skipped</span>}
       </div>}
-      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-x-2 border-b border-border"><nav aria-label="Transaction types" className="cero-workplace-tabs flex min-w-0 gap-2 md:gap-5">
+      <div className="mb-3 min-w-0"><nav aria-label="Transaction types" className="cero-workplace-tabs flex w-full min-w-0 gap-2 border-b border-border md:gap-5">
         {[['all','All'],['income','Income'],['expense','Expense'],['transfer','Transfer']].map(([value,label]) => (
           <WorkspaceTab key={value} active={filterType === value} onClick={() => setFilterType(value)}>{label}</WorkspaceTab>
         ))}
-      </nav><span className="py-1 text-xs text-muted-foreground">{filtered.length} transactions</span></div>
+      </nav><p className="pt-1.5 text-xs text-muted-foreground">{filtered.length} transactions</p></div>
 
       {activeFilterChips.length > 0 && (
         <div className="mb-5 flex flex-wrap items-center gap-2 animate-child">
