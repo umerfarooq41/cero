@@ -13,10 +13,11 @@ import { Input } from '@/components/ui/input';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { accountsApi } from '@/lib/budgetData';
+import { useInstitutions } from '@/hooks/useInstitutions';
 import { useAccounts } from '@/hooks/useBudgetData';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { institutionOptions, searchInstitutions } from '@/lib/institutions';
+import { institutionOptions } from '@/lib/institutions';
 
 import { accountTypes, getAccountType } from '@/lib/accountTypes';
 
@@ -69,6 +70,7 @@ export default function AddAccount() {
 
   const queryClient = useQueryClient();
   const { data: accounts = [] } = useAccounts();
+  const {data: savedInstitutions=[]}=useInstitutions();
 
   const existingAccount = accounts.find((a) => a.id === id);
 
@@ -158,6 +160,7 @@ export default function AddAccount() {
       // immediately without a browser reload.
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['accounts'] }),
+        queryClient.invalidateQueries({queryKey:['institutions']}),
         queryClient.invalidateQueries({ queryKey: ['transactions'] }),
         queryClient.invalidateQueries({ queryKey: ['all-transactions'] }),
         queryClient.invalidateQueries({ queryKey: ['transactions-for-months'] }),
@@ -195,10 +198,10 @@ export default function AddAccount() {
           </AccountField>
           {type!=='cash'&&<AccountField label="Institution" value={institution||'Select institution'} icon={Landmark} open={expanded==='institution'} onToggle={()=>{setExpanded(v=>v==='institution'?'':'institution');setSearch('');setAdding(false);setShowAll(false);}}>
             <Input aria-label="Search institutions" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search institutions…" className="h-9"/>
-            <div className="flex flex-wrap gap-1.5">{institutionOptions(accounts).sort((a,b)=>Number(accounts.some(x=>x.institution_name===b))-Number(accounts.some(x=>x.institution_name===a))||a.localeCompare(b)).filter(n=>n.toLowerCase().includes(search.trim().toLowerCase())||searchInstitutions(search).some(i=>i.name===n)).slice(0,showAll||search?Infinity:8).map(n=><CompactChoiceChip key={n} selected={institution===n} onClick={()=>{setInstitution(n);setExpanded('');}}>{n}</CompactChoiceChip>)}
+            <div className="flex flex-wrap gap-1.5">{institutionOptions(accounts,savedInstitutions).sort((a,b)=>Number(accounts.some(x=>x.institution_name===b))-Number(accounts.some(x=>x.institution_name===a))||a.localeCompare(b)).filter(n=>n.toLowerCase().includes(search.trim().toLowerCase())).slice(0,showAll||search?Infinity:8).map(n=><CompactChoiceChip key={n} selected={institution===n} onClick={()=>{setInstitution(n);setExpanded('');}}>{n}</CompactChoiceChip>)}
             <CompactChoiceChip action onClick={()=>{setAdding(true);setCustom(search.trim());}}>Add institution</CompactChoiceChip><CompactChoiceChip selected={!institution} onClick={()=>{setInstitution('');setExpanded('');}}>None</CompactChoiceChip></div>
             {!search&&<button type="button" className="text-xs text-primary" onClick={()=>setShowAll(v=>!v)}>{showAll?'Show less':'View all institutions'}</button>}
-            {adding&&<div className="space-y-2 border-t border-border pt-2"><Input aria-label="New institution name" maxLength={120} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Institution name"/><div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={()=>setAdding(false)}>Cancel</Button><Button size="sm" disabled={!custom.trim()} onClick={()=>{const n=custom.trim();const existing=institutionOptions(accounts).find(x=>x.toLowerCase()===n.toLowerCase())||searchInstitutions(n).find(x=>x.aliases.some(a=>a.toLowerCase()===n.toLowerCase()))?.name;setInstitution(existing||n);setAdding(false);setExpanded('');}}>Add institution</Button></div></div>}
+            {adding&&<div className="space-y-2 border-t border-border pt-2"><Input aria-label="New institution name" maxLength={120} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Institution name"/><div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={()=>setAdding(false)}>Cancel</Button><Button size="sm" disabled={!custom.trim()} onClick={()=>{const n=custom.trim();const existing=institutionOptions(accounts,savedInstitutions).find(x=>x.toLowerCase()===n.toLowerCase());setInstitution(existing||n);setAdding(false);setExpanded('');}}>Add institution</Button></div></div>}
           </AccountField>}
           <label className="cero-account-input-row"><Tag className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">Account name</span><input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Main" className="cero-account-value-input mt-1 w-full bg-transparent text-sm text-muted-foreground outline-none focus:text-foreground"/></span></label>
           <label className="cero-account-input-row"><Banknote className="size-5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{isEditing?'Current balance':'Starting balance'}</span><input type="number" step="0.01" inputMode="decimal" value={balance} onChange={e=>setBalance(e.target.value)} placeholder="0.00" className="cero-account-value-input mt-1 w-full bg-transparent text-sm text-muted-foreground outline-none focus:text-foreground"/></span></label>

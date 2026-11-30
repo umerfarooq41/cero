@@ -32,6 +32,7 @@ import { useUserSettings } from '@/hooks/useBudgetData';
 import AutoSweepPrompt from '@/components/AutoSweepPrompt';
 
 // Lazy-load secondary pages that are opened less often.
+const InstitutionManager = lazy(() => import('@/pages/InstitutionManager'));
 const PayeesPage = lazy(() => import('@/components/transactions/PayeeManager').then(m=>({default:m.PayeeManager})));
 const AddTransaction = lazy(() => import('@/pages/AddTransaction'));
 
@@ -244,6 +245,7 @@ const AuthenticatedApp = () => {
           element={<Navigate to="/manage-plan?tab=categories" replace />}
         />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/institutions" element={<LazyPage><InstitutionManager /></LazyPage>} />
         <Route path="/settings/payees" element={<LazyPage><PayeesPage /></LazyPage>} />
         <Route path="/settings/payees/:payeeId" element={<LazyPage><PayeesPage /></LazyPage>} />
         <Route
