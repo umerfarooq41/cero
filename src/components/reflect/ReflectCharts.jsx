@@ -221,7 +221,7 @@ export default function ReflectCharts({
     ? Number(plannedExpenses)
     : 0;
 
-  const activeDay = safeSpendingTrend.find(item => item.label === selectedDay) || safeSpendingTrend[safeSpendingTrend.length - 1];
+  const activeDay = safeSpendingTrend.find(item => item.label === selectedDay);
   const totalTrackedIncome = useMemo(
     () =>
       safeCashFlow.reduce(
@@ -479,16 +479,17 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
 
               {safeSpendingTrend.length > 0 ? (
                 <>
-                {activeDay ? <div className="mb-3 flex items-center gap-2">
+                {<div className="mb-3 flex min-h-9 items-center gap-2" style={{visibility: activeDay ? "visible" : "hidden"}}>
                   <span className="h-9 w-1 shrink-0 rounded-full bg-primary" />
                   <div className="min-w-0">
-                    <p className="text-[11px] text-muted-foreground">{isYear ? activeDay.label : `Day ${Number(activeDay.label)}`} · Spent</p>
-                    <p className="text-lg font-semibold tabular-nums"><CurrencyAmount amount={activeDay.amount} currency={currency} compact /></p>
+                    <p className="text-[11px] text-muted-foreground">{isYear ? activeDay?.label : `Day ${Number(activeDay?.label || 0)}`} · Spent</p>
+                    <p className="text-lg font-semibold tabular-nums"><CurrencyAmount amount={activeDay?.amount || 0} currency={currency} compact /></p>
                   </div>
-                </div> : null}
+                </div>}
                 <div ref={dailyChartRef} className={`relative ${CHART_WRAP_CLASS} h-56 min-h-[224px] sm:h-60 sm:min-h-[240px] md:h-[280px] lg:h-[340px]`}
                   onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); selectDailyAt(event.clientX); }}
                   onPointerMove={event => { if (desktop || event.buttons || event.pressure > 0) selectDailyAt(event.clientX); }}
+                  onPointerLeave={() => setSelectedDay(null)} onPointerUp={() => setSelectedDay(null)} onPointerCancel={() => setSelectedDay(null)} onLostPointerCapture={() => setSelectedDay(null)}
                 >
                   {isVisible ? (
                     <ResponsiveContainer width="100%" height="100%">
@@ -507,6 +508,7 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
 
                         <XAxis
                           dataKey="label"
+                          minTickGap={desktop ? 18 : 12}
                           axisLine={false}
                           tickLine={false}
                           tick={{
@@ -551,7 +553,7 @@ const ringScore = isYear ? yearSpendingRatio : roundedBudgetUsage;
                           fill="hsl(var(--primary))"
                           fillOpacity={0.14}
                           strokeWidth={2.5}
-                          activeDot={{ r: 5, strokeWidth: 2, stroke: "hsl(var(--card))" }}
+                          activeDot={false}
                           dot={false}
                           style={{
                             outline: 'none',
