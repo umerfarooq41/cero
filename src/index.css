@@ -2402,3 +2402,11 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
 .cero-account-fields .cero-account-input-row{min-height:50px;padding-block:6px;}
 .cero-account-fields section>button[aria-expanded]{min-height:50px;padding-block:6px;}
 @media(max-width:1023px){.cero-account-register .cero-account-mobile-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}.cero-account-register .cero-account-data-row>td:first-child{min-width:0;}.cero-account-register .cero-account-data-row>td:first-child button{min-width:0;width:100%;}.cero-account-register .cero-account-data-row>td:first-child button>span{min-width:0;}}
+
+/* Comfortable editor rhythm; keep the palette fully visible. */
+.cero-account-fields .cero-account-input-row,.cero-account-fields section>button[aria-expanded]{min-height:60px;padding-block:10px;}
+.cero-account-fields .cero-account-value-input{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;min-height:24px;line-height:1.5;}
+.cero-account-register .cero-account-data-row[class~="bg-primary/10"]{box-shadow:none!important;}
+.cero-account-register .cero-inline-detail-row .cero-detail-panel{padding:8px 10px 12px!important;}
+.cero-account-register .cero-inline-detail-row .cero-detail-section>div:first-child{align-items:center;}
+.cero-account-register .cero-inline-detail-row .cero-detail-section{line-height:1.5;}
