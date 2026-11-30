@@ -117,7 +117,6 @@ export default function Accounts() {
   const location = useLocation();
   
   const header = <PageHeader title={<><span className="md:hidden">Accounts</span><span className="hidden md:inline">Accounts</span></>} action={<div className="flex items-center gap-1">
-    <button type="button" aria-label="Add account" onClick={() => navigate("/add-account", { state: { backgroundLocation: location } })} className="cero-header-icon md:hidden"><Plus size={22} /></button>
     {!navigator.onLine && <WifiOff className="size-[18px] text-muted-foreground" aria-label="Offline"/>}
     <button type="button" aria-label="Settings" onClick={() => navigate("/settings")} className="grid md:hidden size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted/60"><Settings className="size-[19px]" /></button>
   </div>} />;

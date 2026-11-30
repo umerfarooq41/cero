@@ -1,4 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   CalendarCheck,
@@ -76,15 +77,20 @@ function BottomNavStyles() {
 
 export default function BottomNav() {
   const location = useLocation();
+  const navigate=useNavigate();
+  const [menu,setMenu]=useState(false);
+  const transaction=()=>navigate('/add-transaction',{state:{backgroundLocation:location,returnToOrigin:true}});
+  const add=()=>{const p=location.pathname;if(p==='/settings'){setMenu(x=>!x);return;}if(p==='/accounts'){navigate('/add-account',{state:{backgroundLocation:location}});return;}if(p==='/'||p==='/transactions'){transaction();return;}window.dispatchEvent(new CustomEvent('cero:context-add'));};
 
   return (
     <>
       <BottomNavStyles />
+      {menu&&location.pathname==='/settings'&&<div className="fixed inset-0 z-[60] md:hidden"><button type="button" aria-label="Close create menu" className="absolute inset-0 bg-black/30" onClick={()=>setMenu(false)}/><div className="absolute inset-x-3 bottom-[var(--app-bottom-nav-height)] rounded-xl border border-border bg-popover p-3 shadow-lg"><h2 className="px-2 py-2 font-semibold">Create new</h2>{[['Add transaction','/add-transaction'],['Add account','/add-account'],['Add category or group','/plan'],['Add payee','/settings/payees'],['Add institution','/settings/institutions'],['Add recurring rule','/settings/recurring'],['Add goal','/settings/goals']].map(([label,path])=><button key={path} type="button" className="block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-muted" onClick={()=>{setMenu(false);if(path==='/add-transaction')transaction();else if(path==='/add-account')navigate(path,{state:{backgroundLocation:location}});else navigate(path,{state:{contextCreate:true}});}}>{label}</button>)}</div></div>}
 
       <nav className="app-bottom-nav fixed inset-x-0 bottom-0 z-50 md:hidden">
         <div className="mx-auto grid h-full w-full max-w-3xl grid-cols-5">
           {[...navItems.slice(0,2),{path:'/add-transaction',label:'Add',icon:Plus,action:true},...navItems.slice(2)].map((item) => {
-            if(item.action)return <Link key={item.path} to={item.path} state={{backgroundLocation:location,returnToOrigin:true}} aria-label="Add transaction" className="flex flex-col items-center justify-center gap-1"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Plus className="size-6"/></span><span className="text-[10px] font-medium text-primary">Add</span></Link>;
+            if(item.action)return <button type="button" key={item.path} onClick={add} aria-label="Add" className="flex flex-col items-center justify-center gap-1"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Plus className="size-6"/></span><span className="text-[10px] font-medium text-primary">Add</span></button>;
             const isActive = isNavItemActive(location.pathname, item);
             const Icon = item.icon;
 

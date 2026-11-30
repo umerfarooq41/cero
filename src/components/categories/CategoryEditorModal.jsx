@@ -163,7 +163,7 @@ export default function CategoryEditorModal({
 
           <div className="min-w-0">
             <div className="text-sm font-semibold truncate">
-              {name.trim() || 'Category Name'}
+              {name.trim() || (isGroup?'Group Name':'Category Name')}
             </div>
             <div className="text-xs text-muted-foreground capitalize">
               {type}
@@ -181,7 +181,7 @@ export default function CategoryEditorModal({
               
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Groceries"
+              placeholder={'e.g. '+((isGroup?{income:'Employment Income',expense:'Living Expenses',savings:'Savings & Investments',debt:'Loans & Installments'}:{income:'Salary',expense:'Groceries',savings:'Emergency Fund',debt:'Car Loan'})[type]|| (isGroup?'New group':'New category'))}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleSave();
               }}
