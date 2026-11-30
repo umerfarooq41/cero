@@ -21,20 +21,9 @@ import { accountsApi } from '@/lib/budgetData';
 import { useAccounts } from '@/hooks/useBudgetData';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { institutionOptions, searchInstitutions } from '@/lib/institutions';
 
-const accountTypes = [
-  { value: 'checking', label: 'Checking', category: 'asset' },
-  { value: 'savings', label: 'Savings', category: 'asset' },
-  { value: 'cash', label: 'Cash', category: 'asset' },
-  { value: 'investment', label: 'Investment', category: 'asset' },
-  { value: 'credit_card', label: 'Credit Card', category: 'liability' },
-  { value: 'loan', label: 'Loan', category: 'liability' },
-  { value: 'other', label: 'Other', category: null },
-];
-
-function getAccountCategory(type, otherCategory = 'asset') {
-  return accountTypes.find((item) => item.value === type)?.category || otherCategory;
-}
+import { accountTypes, getAccountType } from '@/lib/accountTypes';
 
 const colors = [
   '#276FE4',
@@ -85,8 +74,10 @@ export default function AddAccount() {
 
   const nameInputRef = useRef(null);
   const [name, setName] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [institutionOpen, setInstitutionOpen] = useState(false);
   const [type, setType] = useState('');
-  const [otherCategory, setOtherCategory] = useState('asset');
+  const [primary, setPrimary] = useState(false);
   const [balance, setBalance] = useState('');
   const [color, setColor] = useState(colors[0]);
   const [saving, setSaving] = useState(false);
@@ -95,8 +86,9 @@ export default function AddAccount() {
     if (!existingAccount) return;
 
     setName(existingAccount.name || '');
-    setType(existingAccount.type || '');
-    setOtherCategory(existingAccount.category || 'asset');
+    setInstitution(existingAccount.institution_name || '');
+    setType(getAccountType(existingAccount.type, existingAccount.category)?.value || '');
+    setPrimary(Boolean(existingAccount.is_primary));
     setBalance(String(existingAccount.balance ?? ''));
     setColor(existingAccount.color || colors[0]);
   }, [existingAccount]);
@@ -115,7 +107,8 @@ export default function AddAccount() {
       return;
     }
 
-    const nextCategory = getAccountCategory(type, otherCategory);
+    const nextCategory = getAccountType(type)?.category;
+    if (!nextCategory) { toast.error('Select a valid account type'); return; }
     const existingCategory = existingAccount?.category || null;
 
     if (isEditing && existingCategory && nextCategory !== existingCategory) {
@@ -139,6 +132,8 @@ export default function AddAccount() {
     try {
       const payload = {
         name: name.trim(),
+        institution_name: institution.trim() || null,
+        is_primary: nextCategory === 'asset' && primary,
         type,
         category: nextCategory,
         balance: numericBalance,
@@ -197,6 +192,18 @@ export default function AddAccount() {
       <main className="app-route-sheet-body mx-auto w-full max-w-3xl px-4 py-3">
         <div className="animate-child space-y-4 rounded-2xl app-card-surface p-4 sm:p-5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:!rounded-none">
           <div className="space-y-1.5 lg:col-span-2">
+            <label htmlFor="account-institution" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Financial institution (optional)</label>
+            <Input id="account-institution" value={institution} maxLength={120}
+              onFocus={() => setInstitutionOpen(true)}
+              onChange={e => { setInstitution(e.target.value); setInstitutionOpen(true); }}
+              placeholder="Search or enter institution name" autoComplete="off"/>
+            {institutionOpen && <div className="max-h-48 overflow-y-auto rounded-md border border-border bg-background">
+              {institutionOptions(accounts).filter(n => n.toLowerCase().includes(institution.trim().toLowerCase()) || searchInstitutions(institution).some(i => i.name === n)).slice(0, 12).map(n => <button key={n} type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-muted" onClick={() => {setInstitution(n);setInstitutionOpen(false);}}>{n}</button>)}
+              {institution.trim() && <button type="button" className="block w-full px-3 py-2 text-left text-sm text-primary" onClick={() => setInstitutionOpen(false)}>Use “{institution.trim()}”</button>}
+              <button type="button" className="block w-full px-3 py-2 text-left text-sm text-muted-foreground" onClick={() => {setInstitution('');setInstitutionOpen(false);}}>No institution</button>
+            </div>}
+          </div>
+          <div className="space-y-1.5 lg:col-span-2">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Account Name
             </label>
@@ -214,13 +221,13 @@ export default function AddAccount() {
               Type
             </label>
 
-            <Select value={type} onValueChange={setType}>
+            <Select value={type} onValueChange={value => {setType(value); if (getAccountType(value)?.category !== 'asset') setPrimary(false);}}>
               <SelectTrigger>
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
 
               <SelectContent>
-                {accountTypes.map((item) => (
+                {accountTypes.filter(item => !isEditing || !existingAccount || item.category === existingAccount.category).map((item) => (
                   <SelectItem key={item.value} value={item.value}>
                     {item.label}
                   </SelectItem>
@@ -230,24 +237,14 @@ export default function AddAccount() {
           </div>
 
 
-          {type === 'other' && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Category
-              </label>
-
-              <Select value={otherCategory} onValueChange={setOtherCategory}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="asset">Asset</SelectItem>
-                  <SelectItem value="liability">Liability</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+          {type && <div className="space-y-1.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Classification</span>
+            <p className="text-sm capitalize">{getAccountType(type)?.category}</p>
+          </div>}
+          {getAccountType(type)?.category === 'asset' && <label className="flex items-center gap-2 text-sm lg:col-span-2">
+            <input type="checkbox" checked={primary} onChange={e => setPrimary(e.target.checked)} className="accent-primary"/>
+            Set as primary account
+          </label>}
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

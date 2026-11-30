@@ -1,4 +1,6 @@
 import CategoryIcon from '@/components/shared/CategoryIcon';
+import { getPrimaryAccount, accountDisplayName } from '@/lib/accountTypes';
+import AccountChoices from '@/components/shared/AccountChoices';
 import { groupCategoryChoices } from '@/lib/categoryGroups';
 import QuickDates from '@/components/shared/QuickDates';
 import { usePayees } from '@/components/transactions/PayeeManager';
@@ -180,6 +182,13 @@ export default function AddTransaction() {
   const [categoryId, setCategoryId] = useState('');
   const [accountId, setAccountId] = useState('');
   const [toAccountId, setToAccountId] = useState('');
+  const defaultAccountApplied = useRef(false);
+  useEffect(() => {
+    if (isEditing || accountsPending || defaultAccountApplied.current) return;
+    defaultAccountApplied.current = true;
+    const primary = getPrimaryAccount(accounts);
+    if (primary) setAccountId(current => current || primary.id);
+  }, [accounts, accountsPending, isEditing]);
   const [transferPurpose, setTransferPurpose] = useState(TRANSFER_PURPOSES.normal);
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [note, setNote] = useState('');
@@ -559,9 +568,9 @@ export default function AddTransaction() {
         <div className="space-y-1">
           {type!=='transfer'&&payeeReady&&<ExpandField label="Payee (optional)" icon={Wallet} value={payee||'Choose payee'} open={expanded==='payee'} onToggle={()=>{toggleField('payee');setPayeeQuery('');setAddingPayee(false);}}><Input aria-label="Search payees" placeholder={addingPayee?'New payee name':'Search payees'} maxLength={120} value={payeeQuery} onChange={e=>setPayeeQuery(e.target.value)}/><div className="flex flex-wrap gap-1.5">{recentPayees.filter(n=>n.toLowerCase().includes(payeeQuery.toLowerCase())).slice(0,payeeQuery?30:8).map(n=><CompactChoiceChip key={n} selected={payee===n} onClick={()=>pickPayee(n)}>{n}</CompactChoiceChip>)}<CompactChoiceChip action onClick={()=>setAddingPayee(true)}>New payee</CompactChoiceChip>{payee&&<button type="button" className="min-h-8 px-2 text-xs text-muted-foreground" onClick={()=>choose(setPayee,'')}>Clear</button>}</div>{(addingPayee||payeeQuery.trim())&&<Button type="button" size="sm" disabled={!payeeQuery.trim()} onClick={()=>{const n=payeeQuery.trim();pickPayee(recentPayees.find(p=>p.toLowerCase()===n.toLowerCase())||n);}}>Use payee</Button>}</ExpandField>}
           {type!=='transfer'&&<ExpandField label="Category" icon={LayoutGrid} value={categories.find(c=>c.id===categoryId)?.name} open={expanded==='category'} onToggle={()=>toggleField('category')}><ChipOptions categoryGroups={categories} items={filteredCategories.filter(c=>!c.is_archived||c.id===categoryId)} value={categoryId} onChoose={v=>choose(setCategoryId,v)} onAdd={()=>setNewCategory(true)}/></ExpandField>}
-          <ExpandField label={type==='transfer'?'From account':type==='income'?'Deposit account':'Account'} icon={Wallet} value={accounts.find(a=>a.id===accountId)?.name} open={expanded==='account'} onToggle={()=>toggleField('account')}><ChipOptions items={accounts.filter(a=>(!a.is_archived||a.id===accountId)&&(type!=='transfer'||a.id!==toAccountId))} value={accountId} onChoose={v=>choose(setAccountId,v)}/></ExpandField>
+          <ExpandField label={type==='transfer'?'From account':type==='income'?'Deposit account':'Account'} icon={Wallet} value={accountDisplayName(accounts.find(a=>a.id===accountId))} open={expanded==='account'} onToggle={()=>toggleField('account')}><AccountChoices items={accounts.filter(a=>(!a.is_archived||a.id===accountId)&&(type!=='transfer'||a.id!==toAccountId))} value={accountId} onChoose={v=>choose(setAccountId,v)}/></ExpandField>
           {type==='transfer'&&<>
-            <ExpandField label="To account" icon={ArrowLeftRight} value={destinationAccount?.name} open={expanded==='destination'} onToggle={()=>toggleField('destination')}><ChipOptions items={accounts.filter(a=>a.id!==accountId&&(!a.is_archived||a.id===toAccountId))} value={toAccountId} onChoose={v=>{choose(setToAccountId,v);setTransferPurpose(TRANSFER_PURPOSES.normal);setCategoryId('');}}/></ExpandField>
+            <ExpandField label="To account" icon={ArrowLeftRight} value={accountDisplayName(destinationAccount)} open={expanded==='destination'} onToggle={()=>toggleField('destination')}><AccountChoices items={accounts.filter(a=>a.id!==accountId&&(!a.is_archived||a.id===toAccountId))} value={toAccountId} onChoose={v=>{choose(setToAccountId,v);setTransferPurpose(TRANSFER_PURPOSES.normal);setCategoryId('');}}/></ExpandField>
             {toAccountId&&transferPurposeOptions.length>1&&<ExpandField label="Transfer purpose" icon={ArrowLeftRight} value={transferPurposeOptions.find(o=>o.value===transferPurpose)?.label} open={expanded==='purpose'} onToggle={()=>toggleField('purpose')}><div className="flex flex-wrap gap-1.5">{transferPurposeOptions.map(o=><CompactChoiceChip key={o.value} selected={transferPurpose===o.value} onClick={()=>{choose(setTransferPurpose,o.value);setCategoryId('');}}>{o.label}</CompactChoiceChip>)}</div></ExpandField>}
             {toAccountId&&<p className="py-2 text-xs text-muted-foreground">{transferPurposeOptions.find(o=>o.value===transferPurpose)?.description}</p>}
             {requiresCategory&&<ExpandField label={transferPurpose===TRANSFER_PURPOSES.savingsAllocation?'Savings category':'Debt category'} icon={LayoutGrid} value={categories.find(c=>c.id===categoryId)?.name} open={expanded==='category'} onToggle={()=>toggleField('category')}><ChipOptions categoryGroups={categories} items={filteredCategories.filter(c=>!c.is_archived||c.id===categoryId)} value={categoryId} onChoose={v=>choose(setCategoryId,v)} onAdd={()=>setNewCategory(true)}/></ExpandField>}

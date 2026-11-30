@@ -1,3 +1,4 @@
+import { accountDisplayName, getAccountType } from '../../lib/accountTypes.js';
 import { todayIsoDate } from '@/lib/goals';
 
 export const COLORS = [
@@ -76,8 +77,8 @@ export function isSavingsAccount(account) {
 }
 
 export function getAccountLabel(account) {
-  const type = String(account?.type || 'account').replace(/_/g, ' ');
-  return `${account?.name || 'Account'} · ${type}`;
+  const type = getAccountType(account?.type,account?.category)?.label || String(account?.type || 'account').replace(/_/g, ' ');
+  return `${accountDisplayName(account) || 'Account'} · ${type}`;
 }
 
 function getGoalTransactionGoalId(transaction) {

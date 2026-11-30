@@ -15,7 +15,11 @@
         "cash",
         "investment",
         "loan",
-        "other"
+        "other",
+        "digital_wallet",
+        "installment",
+        "other_asset",
+        "other_liability"
       ],
       "description": "Account type"
     },
@@ -39,6 +43,13 @@
       "type": "string"
     },
     "is_archived": {
+      "type": "boolean",
+      "default": false
+    },
+    "institution_name": {
+      "type": "string"
+    },
+    "is_primary": {
       "type": "boolean",
       "default": false
     }

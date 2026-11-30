@@ -143,7 +143,7 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
     } finally {setLabelSaving(false);}
   };
   const [foldedGroups, setFoldedGroups] = useState(()=>{try{return JSON.parse(localStorage.getItem('cero.plan.foldedGroups')||'{}')||{};}catch{return {};}});
-  useEffect(()=>{try{localStorage.setItem('cero.plan.foldedGroups',JSON.stringify(foldedGroups));}catch{}},[foldedGroups]);
+  useEffect(()=>{try{localStorage.setItem('cero.plan.foldedGroups',JSON.stringify(foldedGroups));}catch{/* Storage may be unavailable in private browsing. */}},[foldedGroups]);
   const [keypad, setKeypad] = useState(null);
   const editingKey = keypad?.key;
   useEffect(() => {

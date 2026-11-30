@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getAccountType } from '@/lib/accountTypes';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -121,7 +122,7 @@ function getDerivedStartingBalance({ account, accountId, accountTransactions, ac
 }
 
 function AccountBalanceHero({ account, startingBalance, balance, isLiability, formatCurrency }) {
-  const typeLabel = account.type?.replace('_', ' ') || 'Account';
+  const typeLabel = getAccountType(account.type,account.category)?.label || 'Account';
   const categoryLabel = account.category || 'asset';
 
   return (
@@ -142,7 +143,9 @@ function AccountBalanceHero({ account, startingBalance, balance, isLiability, fo
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:text-sm">
-          <span className="capitalize">{typeLabel}</span>
+          {account.institution_name && <><span>{account.institution_name}</span><span>·</span></>}
+          <span>{typeLabel}</span>
+          {account.is_primary && !account.is_archived && <><span>·</span><span>Primary</span></>}
           <span>·</span>
           <span className="capitalize">{categoryLabel}</span>
           <span>·</span>
@@ -297,7 +300,7 @@ export default function AccountDetail() {
     <div ref={scope} className="min-h-screen bg-transparent">
       <PageHeader
         title={account.name}
-        subtitle={`${account.type?.replace('_', ' ') || 'Account'} details and activity`}
+        subtitle={getAccountType(account.type,account.category)?.label || 'Account details and activity'}
       />
 
       <main className="mx-auto w-full max-w-7xl px-4 py-4 pb-24 lg:py-8">

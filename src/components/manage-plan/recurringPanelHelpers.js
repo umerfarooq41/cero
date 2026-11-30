@@ -1,3 +1,4 @@
+import { accountDisplayName, getAccountType } from '../../lib/accountTypes.js';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
 import { todayIsoDate } from '@/lib/recurringTransactions';
 
@@ -111,8 +112,8 @@ export function isLiabilityAccount(account) {
 }
 
 export function getAccountLabel(account) {
-  const type = String(account?.type || 'account').replace(/_/g, ' ');
-  return `${account?.name || 'Account'} · ${type}`;
+  const type = getAccountType(account?.type,account?.category)?.label || String(account?.type || 'account').replace(/_/g, ' ');
+  return `${accountDisplayName(account) || 'Account'} · ${type}`;
 }
 
 function getStatusClass(status) {
