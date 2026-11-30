@@ -1,3 +1,6 @@
+import { Switch } from '@/components/ui/switch';
+import { EditorChoice, EditorAmount } from './EditorFields';
+import { ChevronDown } from 'lucide-react';
 import { groupCategoryChoices } from '@/lib/categoryGroups';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -217,7 +220,7 @@ export default function RecurringRuleModal({
         </DialogHeader>
 
         <div className="app-dialog-scroll space-y-3">
-        <div className="flex items-center gap-3 rounded-2xl app-card-surface-soft p-3">
+        <div className="flex items-center gap-3 py-2">
           <CategoryIcon icon={form.icon} color={form.color} size="lg" />
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold lg:text-base">
@@ -248,7 +251,7 @@ export default function RecurringRuleModal({
               ref={nameRef}
               value={form.name}
               onChange={(event) => updateForm('name', event.target.value)}
-              placeholder="e.g. Rent, Salary, Car Loan"
+              placeholder={form.type==='income'?'e.g. Salary':form.type==='transfer'?'e.g. Car Loan':'e.g. Rent'}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') handleSave();
               }}
@@ -358,16 +361,7 @@ export default function RecurringRuleModal({
                 <label className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   {form.type === 'transfer' ? 'Payment amount' : 'Amount'}
                 </label>
-                <Input
-                  value={form.amount}
-                  onChange={(event) => updateForm('amount', event.target.value)}
-                  disabled={isFixedDebtLocked}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  inputMode="decimal"
-                  placeholder="0.00"
-                />
+                <EditorAmount value={form.amount} onChange={value=>updateForm('amount',value)} disabled={isFixedDebtLocked}/>
               </div>
             )}
             <div className="space-y-1.5">
@@ -390,13 +384,7 @@ export default function RecurringRuleModal({
             {form.type === 'transfer' && form.payment_mode === 'fixed' && !hasPostedDebtHistory && (
             <div className="space-y-1.5">
               <label className="whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground">Category</label>
-              <Select value={form.category_id} onValueChange={(value) => updateForm('category_id', value)}>
-                <SelectTrigger><SelectValue placeholder="No category" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">No category</SelectItem>
-                  {groupCategoryChoices(filteredCategories,categories).map(g=><div key={g.id}>{categories.some(c=>c.is_group)&&<div className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground">{g.icon&&<CategoryIcon icon={g.icon} color={g.color} size="xs" bare/>}{g.name}</div>}{g.items.map(category=><SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}</div>)}
-                </SelectContent>
-              </Select>
+              <EditorChoice value={form.category_id} onChange={value=>updateForm('category_id',value)} items={[{id:'none',name:'No category'},...filteredCategories]} placeholder="No category"/>
             </div>
             )}
           </div>}
@@ -407,53 +395,14 @@ export default function RecurringRuleModal({
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Category
               </label>
-              <Select value={form.category_id} onValueChange={(value) => updateForm('category_id', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="No category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">No category</SelectItem>
-                  {filteredCategories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <EditorChoice value={form.category_id} onChange={value=>updateForm('category_id',value)} items={[{id:'none',name:'No category'},...filteredCategories]} placeholder="No category"/>
             </div>
 
             <div className={cn('space-y-1.5', form.type === 'transfer' && 'hidden')}>
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Account
               </label>
-              <Select value={form.account_id} onValueChange={(value) => updateForm('account_id', value)}>
-                <SelectTrigger>
-                  <SelectValue
-                    placeholder={
-                      form.type === 'transfer'
-                        ? 'Select from account'
-                        : 'Select checking account'
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">
-                    {form.type === 'transfer'
-                      ? 'Select from account'
-                      : 'Select checking account'}
-                  </SelectItem>
-                  {checkingAccounts.map((account) => (
-                    <SelectItem key={account.id} value={account.id}>
-                      {getAccountLabel(account)}
-                    </SelectItem>
-                  ))}
-                  {checkingAccounts.length === 0 && (
-                    <SelectItem value="no-checking-accounts" disabled>
-                      No checking accounts
-                    </SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
+              <EditorChoice accounts value={form.account_id} onChange={value=>updateForm('account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
             </div>
           </div>
           )}
@@ -462,40 +411,13 @@ export default function RecurringRuleModal({
             <div className="grid grid-cols-2 gap-3">
               <div className="min-w-0 space-y-1.5">
                 <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pay from</label>
-                <Select value={form.account_id} onValueChange={(value) => updateForm('account_id', value)}>
-                  <SelectTrigger className="min-w-0"><SelectValue placeholder="Select account" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Select account</SelectItem>
-                    {checkingAccounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id}>{getAccountLabel(account)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <EditorChoice accounts value={form.account_id} onChange={value=>updateForm('account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
               </div>
               <div className="min-w-0 space-y-1.5">
                 <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Debt account
                 </label>
-                <Select value={form.to_account_id} onValueChange={(value) => updateForm('to_account_id', value)}>
-                  <SelectTrigger className="min-w-0">
-                    <SelectValue placeholder="Select liability account" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Select liability account</SelectItem>
-                    {liabilityAccounts
-                      .filter((account) => account.id !== form.account_id)
-                      .map((account) => (
-                        <SelectItem key={account.id} value={account.id}>
-                          {getAccountLabel(account)}
-                        </SelectItem>
-                      ))}
-                    {liabilityAccounts.length === 0 && (
-                      <SelectItem value="no-liability-accounts" disabled>
-                        No liability accounts
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
+                <EditorChoice accounts value={form.to_account_id} onChange={value=>updateForm('to_account_id',value)} items={liabilityAccounts.filter(a=>a.id!==form.account_id)} placeholder="Select liability account"/>
               </div>
             </div>
           )}
@@ -535,27 +457,20 @@ export default function RecurringRuleModal({
                   : 'Paused rules stay saved but are not treated as active scheduled items.'}
               </span>
             </span>
-            <input
-              type="checkbox"
-              checked={form.is_active}
-              onChange={(event) => updateForm('is_active', event.target.checked)}
-              className="h-4 w-4 accent-primary"
-            />
+            <Switch checked={form.is_active} onCheckedChange={value=>updateForm('is_active',value)} aria-label="Active rule"/>
           </label>}
 
-          <section className="border-t border-border/50">
-            <div className="flex items-center justify-between py-3">
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between py-2">
               <div className="flex items-center gap-3">
                 <CategoryIcon icon={form.icon} color={form.color} size="sm" />
                 <div>
                   <p className="text-sm font-medium">Appearance</p>
                   <p className="text-xs text-muted-foreground">Color and icon</p>
                 </div>
-              </div>
-              
-            </div>
+              </div><ChevronDown className="size-4 text-muted-foreground group-open:rotate-180"/></summary>
 
-            <div className="space-y-4 pb-3 pt-2">
+            <div className="space-y-3 pb-3 pt-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Color</label>
                 <div className="app-appearance-colors">
@@ -595,7 +510,7 @@ export default function RecurringRuleModal({
                 </div>
               </div>
             </div>
-          </section>
+          </details>
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">

@@ -1,3 +1,5 @@
+import { EditorChoice, EditorAmount } from './EditorFields';
+import { ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import CategoryIcon, { iconNames } from '@/components/shared/CategoryIcon';
@@ -134,7 +136,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           <DialogTitle>{isEditing ? 'Edit Goal' : 'New Goal'}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex items-center gap-3 rounded-2xl app-card-surface-soft p-3">
+        <div className="flex items-center gap-3 py-2">
           <CategoryIcon icon={form.icon_key || 'target'} color={form.color_key || '#276FE4'} size="lg" />
 
           <div className="min-w-0">
@@ -146,7 +148,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           </div>
         </div>
 
-        <div className="app-dialog-scroll space-y-4">
+        <div className="app-dialog-scroll space-y-3">
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Name</label>
             <Input
@@ -160,33 +162,15 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Target amount</label>
-              <Input
-                disabled={fixedScheduleLocked}
-                value={form.target_amount}
-                onChange={(event) => updateForm('target_amount', event.target.value)}
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                placeholder="10000"
-              />
+              <EditorAmount value={form.target_amount} onChange={value=>updateForm('target_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Starting amount</label>
-              <Input
-                disabled={fixedScheduleLocked}
-                value={form.current_amount}
-                onChange={(event) => updateForm('current_amount', event.target.value)}
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                placeholder="0"
-              />
+              <EditorAmount value={form.current_amount} onChange={value=>updateForm('current_amount',value)} disabled={fixedScheduleLocked}/>
             </div>
 
             {form.contribution_mode !== 'fixed' && (
@@ -203,13 +187,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Contribution mode</label>
-            <Select disabled={fixedScheduleLocked} value={form.contribution_mode} onValueChange={(value) => updateForm('contribution_mode', value)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="fixed">Fixed contributions</SelectItem>
-                <SelectItem value="flexible">Flexible contributions</SelectItem>
-              </SelectContent>
-            </Select>
+            <EditorChoice disabled={fixedScheduleLocked} value={form.contribution_mode} onChange={value=>updateForm('contribution_mode',value)} items={[{id:'fixed',name:'Fixed contributions'},{id:'flexible',name:'Flexible contributions'}]}/>
             <p className="text-xs text-muted-foreground">{form.contribution_mode === 'fixed' ? 'Each planned contribution completes one scheduled occurrence.' : 'Contribute any amount, multiple times whenever you want.'}</p>
           </div>
 
@@ -248,62 +226,24 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">From account</label>
-              <Select value={form.from_account_id} onValueChange={(value) => updateForm('from_account_id', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select checking account" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Select checking account</SelectItem>
-                  {checkingAccounts.map((account) => (
-                    <SelectItem key={account.id} value={account.id}>
-                      {getAccountLabel(account)}
-                    </SelectItem>
-                  ))}
-                  {checkingAccounts.length === 0 && (
-                    <SelectItem value="no-checking-accounts" disabled>
-                      No checking accounts
-                    </SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
+              <EditorChoice accounts value={form.from_account_id} onChange={value=>updateForm('from_account_id',value)} items={checkingAccounts} placeholder="Select checking account"/>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">To account</label>
-              <Select value={form.to_account_id} onValueChange={(value) => updateForm('to_account_id', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select savings account" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Select savings account</SelectItem>
-                  {savingsAccounts
-                    .filter((account) => account.id !== form.from_account_id)
-                    .map((account) => (
-                      <SelectItem key={account.id} value={account.id}>
-                        {getAccountLabel(account)}
-                      </SelectItem>
-                    ))}
-                  {savingsAccounts.length === 0 && (
-                    <SelectItem value="no-savings-accounts" disabled>
-                      No savings accounts
-                    </SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
+              <EditorChoice accounts value={form.to_account_id} onChange={value=>updateForm('to_account_id',value)} items={savingsAccounts.filter(a=>a.id!==form.from_account_id)} placeholder="Select savings account"/>
             </div>
           </div>
 
-          <section className="border-t border-border/50">
-            <div className="flex items-center justify-between py-3">
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between py-2">
               <div className="flex items-center gap-3">
                 <CategoryIcon icon={form.icon_key || 'target'} color={form.color_key || '#276FE4'} size="sm" />
                 <div>
                   <p className="text-sm font-medium">Appearance</p>
                   <p className="text-xs text-muted-foreground">Color and icon</p>
                 </div>
-              </div>
-              
-            </div>
+              </div><ChevronDown className="size-4 text-muted-foreground group-open:rotate-180"/></summary>
             <div className="space-y-4 pb-3 pt-2">
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Color</label>
@@ -349,7 +289,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           </div>
 
             </div>
-          </section>
+          </details>
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Note</label>
@@ -368,9 +308,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           </p>
         )}
         <DialogFooter className="app-dialog-actions shrink-0 border-t border-border/40 bg-background/95 pt-3">
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            Cancel
-          </Button>
+          
           <Button onClick={handleSubmit} disabled={saving || !form.name.trim()}>
             {saving ? 'Saving…' : isEditing ? 'Save Changes' : 'Create goal'}
           </Button>
