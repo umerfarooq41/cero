@@ -56,7 +56,7 @@ REVOKE ALL ON FUNCTION public.cero_register_account_institution() FROM PUBLIC,an
 CREATE TRIGGER accounts_register_institution AFTER INSERT OR UPDATE OF institution_name ON public.accounts FOR EACH ROW EXECUTE FUNCTION public.cero_register_account_institution();
 -- Preserve existing restore/reset implementation using atomic wrappers.
 CREATE FUNCTION public.cero_restore_backup_with_institutions(p_backup jsonb)
-RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $
+RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $institution$
 DECLARE uid uuid:=auth.uid(); result jsonb; item jsonb;
 BEGIN
  IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
@@ -72,9 +72,9 @@ BEGIN
    END LOOP;
  END IF;
  RETURN result;
-END; $;
+END; $institution$;
 CREATE FUNCTION public.cero_reset_user_data_with_institutions()
-RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $institution$
 DECLARE uid uuid:=auth.uid(); item record;
 BEGIN
  IF uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
@@ -83,7 +83,7 @@ BEGIN
  FOR item IN SELECT name FROM public.user_institutions WHERE user_id=uid LOOP
    PERFORM public.cero_manage_institution('delete',item.name,NULL);
  END LOOP;
-END; $;
+END; $institution$;
 REVOKE ALL ON FUNCTION public.cero_restore_backup_with_institutions(jsonb), public.cero_reset_user_data_with_institutions() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.cero_restore_backup_with_institutions(jsonb), public.cero_reset_user_data_with_institutions() TO authenticated;
 COMMIT;
