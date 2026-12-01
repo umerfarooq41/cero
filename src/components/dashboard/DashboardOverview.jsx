@@ -84,14 +84,14 @@ function AllowancePopover({ children }) {
   function toggle() {
     if (open) { setPosition(null); return; }
     const rect = trigger.current.getBoundingClientRect();
-    const width = Math.min(340, window.innerWidth - 32);
+    const width = Math.min(360, window.innerWidth - 32);
     const below = window.innerHeight - rect.bottom - 22;
     const above = rect.top - 22;
     const useAbove = below < 330 && above > below;
-    setPosition({ width, left: Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16)), ...(useAbove ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }), maxHeight: Math.max(80, useAbove ? above : below) });
+    setPosition({ width, left: Math.max(16, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 16)), ...(useAbove ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }), maxHeight: Math.max(80, useAbove ? above : below) });
   }
   return <>
-    <button ref={trigger} type="button" aria-label="How today's allowance is calculated" aria-expanded={open} aria-controls={open ? 'cero-allowance-popover' : undefined} onClick={toggle} className="absolute right-0 top-1 flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-expanded:text-primary"><Info size={17}/></button>
+    <button ref={trigger} type="button" aria-label="How today's allowance is calculated" aria-expanded={open} aria-controls={open ? 'cero-allowance-popover' : undefined} onClick={toggle} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full lg:size-8 text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-expanded:text-primary"><Info size={16} aria-hidden="true"/></button>
     {open && createPortal(<motion.div ref={panel} id="cero-allowance-popover" role="region" aria-label="Allowance calculation" style={{position:'fixed', ...position, transformOrigin: position.bottom ? 'bottom right' : 'top right'}} initial={reduced ? false : {opacity:0, scale:.97}} animate={{opacity:1, scale:1}} transition={{duration:reduced ? 0 : .18}} className="z-[100] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-4 text-left text-popover-foreground shadow-xl">{children}</motion.div>, document.body)}
   </>;
 }
@@ -115,7 +115,20 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
   const chip = pace.status === 'overBudget' ? 'Over budget' : pace.status === 'track' ? 'On track' : pace.status === 'over' ? 'Over pace' : 'Under pace';
   return <Card className={cardStyle}><CardContent className="cero-hero relative space-y-2 px-0 py-3">
     <div className="relative">
-      <div className="flex items-center justify-between gap-2 pr-10 text-left"><SectionHeading title="Spending allowance" icon={Gauge}/><span className={'text-sm font-medium '+statusColor}>{chip}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-left"><div className="flex min-w-0 items-center gap-1"><SectionHeading title="Spending allowance" icon={Gauge}/><AllowancePopover>
+        <h3 className="mb-3 text-sm font-semibold">Allowance calculation</h3>
+        <dl className="space-y-2 text-xs">
+          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Monthly discretionary budget</dt><dd className="shrink-0 text-right"><Money value={pace.budget} formatCurrency={formatCurrency}/></dd></div>
+          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Spent before today</dt><dd className="shrink-0 text-right"><Money value={-(pace.spent-pace.spentToday)} formatCurrency={formatCurrency}/></dd></div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-2 font-medium"><dt>Budget left before today</dt><dd className="shrink-0 text-right"><Money value={Math.max(0,pace.budget-pace.spent+pace.spentToday)} formatCurrency={formatCurrency}/></dd></div>
+          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Remaining days</dt><dd className="shrink-0 text-right tabular-nums">{pace.daysRemaining ? '÷ '+pace.daysRemaining : '—'}</dd></div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-2 font-medium"><dt>Daily allowance</dt><dd className="shrink-0 text-right"><Money value={pace.allowance} formatCurrency={formatCurrency}/></dd></div>
+          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Spent today</dt><dd className="shrink-0 text-right"><Money value={-pace.spentToday} formatCurrency={formatCurrency}/></dd></div>
+          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-2 font-semibold"><dt className="text-sm">Available today</dt><dd className="shrink-0 text-right"><Money value={pace.leftToday} formatCurrency={formatCurrency} className="cero-secondary-amount text-primary"/></dd></div>
+        </dl>
+        {(pace.spent-pace.spentToday > pace.budget || pace.spentToday > pace.allowance) && <p className="mt-2 text-xs text-muted-foreground">Remaining allowance cannot fall below zero.</p>}
+        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Excludes separately planned bills, debt and savings. Remaining days include today when viewing the current month.</p>
+    </AllowancePopover></div><span className={'shrink-0 text-sm font-medium '+statusColor}>{chip}</span></div>
       <div className="py-4 text-center"><p className="text-sm text-muted-foreground">{paceSelected===null?"Available today":activePace.day===0?"Month start":activePace.day+" "+format(new Date(currentMonth+"-01T12:00:00"),"MMM yyyy")+" · Cumulative spent"}</p><Money value={paceSelected===null?pace.leftToday:activePace.actual} formatCurrency={formatCurrency} className="cero-primary-amount mt-2"/><p className="mt-1 text-xs text-muted-foreground">{paceSelected===null?<>Of <Money value={pace.allowance} formatCurrency={formatCurrency}/> daily allowance</>:<>Planned pace: <Money value={activePace.ideal} formatCurrency={formatCurrency}/></>}</p></div>
       <div className="cero-chart-scrub h-[150px] lg:h-[230px] w-full min-w-0 touch-pan-y" {...paceScrub} aria-label="Cumulative discretionary spending versus planned pace" aria-valuetext={String(activePace.day)}>
         <ResponsiveContainer width="100%" height="100%"><ComposedChart key={currentMonth} accessibilityLayer={false} data={pace.paceSeries} margin={{top:8,right:8,left:8,bottom:2}}>
@@ -131,20 +144,7 @@ function SafeCard({ allocations, categories, transactions, recurringTransactions
       </div>
       <p className="pt-2 text-center text-xs text-muted-foreground">{pace.daysRemaining} {pace.daysRemaining === 1 ? 'day' : 'days'} left this month</p>
     </div>
-    <AllowancePopover>
-        <h3 className="mb-3 text-sm font-semibold">Allowance calculation</h3>
-        <dl className="space-y-2 text-xs">
-          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Monthly discretionary budget</dt><dd className="shrink-0 text-right"><Money value={pace.budget} formatCurrency={formatCurrency}/></dd></div>
-          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Spent before today</dt><dd className="shrink-0 text-right"><Money value={-(pace.spent-pace.spentToday)} formatCurrency={formatCurrency}/></dd></div>
-          <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-2 font-medium"><dt>Budget left before today</dt><dd className="shrink-0 text-right"><Money value={Math.max(0,pace.budget-pace.spent+pace.spentToday)} formatCurrency={formatCurrency}/></dd></div>
-          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Remaining days</dt><dd className="shrink-0 text-right tabular-nums">{pace.daysRemaining ? '÷ '+pace.daysRemaining : '—'}</dd></div>
-          <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-2 font-medium"><dt>Daily allowance</dt><dd className="shrink-0 text-right"><Money value={pace.allowance} formatCurrency={formatCurrency}/></dd></div>
-          <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">Spent today</dt><dd className="shrink-0 text-right"><Money value={-pace.spentToday} formatCurrency={formatCurrency}/></dd></div>
-          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-2 font-semibold"><dt className="text-sm">Available today</dt><dd className="shrink-0 text-right"><Money value={pace.leftToday} formatCurrency={formatCurrency} className="cero-secondary-amount text-primary"/></dd></div>
-        </dl>
-        {(pace.spent-pace.spentToday > pace.budget || pace.spentToday > pace.allowance) && <p className="mt-2 text-xs text-muted-foreground">Remaining allowance cannot fall below zero.</p>}
-        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Excludes separately planned bills, debt and savings. Remaining days include today when viewing the current month.</p>
-    </AllowancePopover>
+
   </CardContent></Card>;
 }
 function MonthlyAllocationDetails({ budget, transactions = [], formatCurrency }) {
