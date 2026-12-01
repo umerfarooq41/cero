@@ -2163,11 +2163,11 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
   }
   .cero-dialog-close:hover {background:hsl(var(--muted))!important;color:hsl(var(--foreground));}
   :is(.cero-dialog,.cero-route-editor) label {
-    font-size:13px!important;font-weight:500!important;line-height:1.4!important;
+    font-size:15px!important;font-weight:500!important;line-height:1.4!important;
     text-transform:none!important;letter-spacing:normal!important;
   }
   :is(.cero-dialog,.cero-route-editor) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not(.cero-hero-amount-input):not([cmdk-input]):not(.cero-account-value-input),select,[role=combobox],textarea:not(.cero-account-value-input)) {
-    border-radius:6px!important;box-shadow:none!important;font-size:14px!important;
+    border-radius:6px!important;box-shadow:none!important;font-size:16px!important;
     border-color:hsl(var(--border))!important;background:hsl(var(--background))!important;
   }
   :is(.cero-dialog,.cero-route-editor) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not(.cero-hero-amount-input):not([cmdk-input]):not(.cero-account-value-input),select,[role=combobox]) {height:var(--cero-dialog-control)!important;min-height:var(--cero-dialog-control)!important;padding-inline:10px;}
@@ -2189,7 +2189,7 @@ nav[aria-label="Reflect reports"] > button {flex:1!important;padding-inline:6px!
   .cero-route-editor>.app-route-sheet-footer {padding:12px 20px!important;}
   .cero-dialog :is(.cero-dialog-footer,.app-dialog-actions)>button,.cero-route-editor>.app-route-sheet-footer>button {
     width:auto!important;flex:0 1 auto!important;min-width:88px;min-height:36px!important;height:36px!important;
-    margin:0!important;border-radius:6px!important;padding:0 14px!important;font-size:13px!important;font-weight:500!important;box-shadow:none!important;
+    margin:0!important;border-radius:6px!important;padding:0 14px!important;font-size:15px!important;font-weight:500!important;box-shadow:none!important;
   }
   .cero-route-editor>.app-route-sheet-footer>button.text-destructive {margin-right:auto!important;order:-1;}
   .cero-dialog:not(.cero-command-dialog) .cero-dialog-footer>button:focus-visible,.cero-route-editor>.app-route-sheet-footer>button:focus-visible {outline:2px solid hsl(var(--ring));outline-offset:2px;}
@@ -2549,7 +2549,7 @@ html.dark { --muted-foreground: 215 17% 75%; }
 @media(min-width:1024px){
  .cero-desktop-workspace {
   --cero-type-page:24px;--cero-type-section:18px;--cero-type-body:16px;--cero-type-tab:18px;
-  --cero-type-meta:13px;--cero-type-detail:13px;--cero-type-month:22px;
+  --cero-type-meta:13px;--cero-type-detail:16px;--cero-type-month:22px;
   --cero-money-size:16px;--cero-money-hero:32px;--cero-row-min:40px;
  }
  .cero-desktop-workspace .cero-dashboard-overview .cero-hero .cero-primary-amount {font-size:36px!important;}
@@ -2617,4 +2617,22 @@ html.dark { --muted-foreground: 215 17% 75%; }
  .cero-desktop-workspace .app-main-scroll .cero-register-inspector :is(dt,dd){font-size:var(--cero-type-body);}
  .cero-desktop-workspace .app-main-scroll .cero-workplace-tabs>button[aria-pressed="false"]{color:hsl(var(--foreground)/.82);}
  .cero-desktop-workspace .app-main-scroll .cero-tab-toolbar button:not([aria-pressed]):not([aria-label]){font-size:15px;}
+}
+
+/* Desktop typography across page content and portalled editors. */
+@media(min-width:1024px){
+ .cero-desktop-workspace .app-main-scroll :is(.text-base,[class~="text-[14px]"],[class~="text-[15px]"]){font-size:var(--cero-type-body);}
+ .cero-desktop-workspace .app-main-scroll :is(.cero-period-control,.cero-reflect-period-navigation)>button[role="combobox"]{font-size:var(--cero-type-month)!important;}
+ .cero-desktop-workspace .app-main-scroll :is(.cero-detail-panel,.cero-register-inspector) h3{font-size:var(--cero-type-section);}
+ .cero-desktop-workspace .app-main-scroll :is(.cero-add-action,button[data-slot="button"],[role="combobox"]):not([aria-pressed]):not(.cero-hero-amount-input){font-size:15px;}
+ .cero-desktop-workspace .app-main-scroll :is(input,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.cero-hero-amount-input):not(.app-amount-input):not(.cero-account-value-input){font-size:16px;}
+ .cero-desktop-workspace .app-main-scroll .cero-settings-page .settings-row .text-sm{font-size:16px!important;}
+ .cero-desktop-workspace .app-main-scroll .cero-settings-page .settings-row .text-xs{font-size:13px!important;}
+ :is(.cero-dialog,.cero-route-editor) {font-size:16px;--cero-money-size:16px;--cero-money-hero:32px;}
+ :is(.cero-dialog,.cero-route-editor) :is(.text-sm,.text-base){font-size:16px;}
+ :is(.cero-dialog,.cero-route-editor) :is(.text-xs,[class~="text-[10px]"],[class~="text-[11px]"],[class~="text-[12px]"]){font-size:13px;}
+ .cero-dialog .cero-dialog-title,.cero-route-editor>.app-sheet-header h1{font-size:22px!important;}
+ .cero-dialog .cero-dialog-description:not(.sr-only){font-size:14px!important;}
+ .cero-dialog [role="tab"],.cero-dialog button[aria-pressed]{font-size:16px;}
+ .cero-dialog :is(.cero-dialog-footer,.app-dialog-actions) button,.cero-route-editor>.app-route-sheet-footer button{font-size:15px!important;}
 }
