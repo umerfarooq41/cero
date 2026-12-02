@@ -498,6 +498,9 @@ export default function Settings() {
           </SettingRow>
         </SettingsSection>
 
+        <SettingsSection title="Navigation" description="Customize quick access to your favorite pages.">
+          <SettingRow icon={Target} label="Favorite pages" description="Choose and reorder quick navigation shortcuts" onClick={()=>window.dispatchEvent(new CustomEvent('cero:customize-nav'))}><ChevronRight size={18} className="text-muted-foreground" aria-hidden="true"/></SettingRow>
+        </SettingsSection>
         <SettingsSection title="Management" description="Manage reusable account and transaction information." tone="blue">
           <SettingRow icon={User} tone="blue" label="Payees" description="Rename, merge or organize payees" onClick={()=>navigate('/settings/payees')}><ChevronRight size={18} className="text-muted-foreground" aria-hidden="true"/>
           </SettingRow>
