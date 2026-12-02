@@ -103,7 +103,7 @@ export function isGoalFundUseTransaction(transaction) {
 
 export function getFundedDebtPaymentTotal(transactions = []) {
   return transactions.reduce((sum, transaction) => {
-    if (!isGoalFundUseTransaction(transaction)) return sum;
+    if (!isGoalFundUseTransaction(transaction) || !transaction.recurring_transaction_id) return sum;
 
     return sum + getTransactionAmount(transaction);
   }, 0);
