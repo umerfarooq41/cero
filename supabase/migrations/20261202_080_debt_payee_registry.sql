@@ -54,7 +54,7 @@ REVOKE ALL ON FUNCTION public.cero_register_transaction_payee()
 FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.cero_register_debt_payee()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $debt$
 BEGIN
  IF NEW.type='transfer' AND nullif(btrim(NEW.name),'') IS NOT NULL THEN
    INSERT INTO public.payees(user_id,name,default_category_id)
@@ -62,7 +62,7 @@ BEGIN
  END IF;
  RETURN NEW;
 END;
-$;
+$debt$;
 REVOKE ALL ON FUNCTION public.cero_register_debt_payee() FROM PUBLIC,anon,authenticated;
 DROP TRIGGER IF EXISTS cero_debt_payee_registry ON public.recurring_transactions;
 CREATE TRIGGER cero_debt_payee_registry AFTER INSERT OR UPDATE OF name,category_id ON public.recurring_transactions
