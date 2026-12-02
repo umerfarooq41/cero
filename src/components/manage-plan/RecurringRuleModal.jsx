@@ -1,3 +1,4 @@
+import { usePayees } from '@/components/transactions/PayeeManager';
 import {EditorInput} from '@/components/shared/EditorPrimitives';
 import {Calendar as RowCalendar, Clock as RowClock, FileText as RowNote, Banknote as RowMoney} from 'lucide-react';
 import EditorTypeTabs from '@/components/shared/EditorTypeTabs';
@@ -34,6 +35,7 @@ export default function RecurringRuleModal({
   saving = false,
   saveError = '',
 }) {
+  const { data: payees = [] } = usePayees();
   const nameRef = useRef(null);
   const [form, setForm] = useState(() => emptyForm(initialType));
   const isEditing = !!editingRule;
@@ -249,6 +251,7 @@ export default function RecurringRuleModal({
           </div>
 
           <div className="space-y-1.5">
+            {isDebt && payees.some(p=>!p.is_archived) && <EditorChoice label="Saved payee" value={payees.find(p=>!p.is_archived&&p.name===form.name)?.id||'new'} onChange={id=>{const payee=payees.find(p=>p.id===id);updateForm('name',payee?.name||'');}} items={[{id:'new',name:'Enter new payee'},...payees.filter(p=>!p.is_archived)]}/>}
             <EditorInput label={form.type === 'income' ? 'Payer' : 'Payee'}
               inputRef={nameRef}
               value={form.name}
