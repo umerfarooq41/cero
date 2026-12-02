@@ -198,6 +198,8 @@ export default function AddTransaction() {
     if (primary) setAccountId(current => current || primary.id);
   }, [accounts, accountsPending, isEditing]);
   const [transferPurpose, setTransferPurpose] = useState(TRANSFER_PURPOSES.normal);
+  const goalLaunchApplied=useRef(false);
+  useEffect(()=>{const launch=location.state?.goalFunding;if(isEditing||goalLaunchApplied.current||!launch||!fundingGoals.some(g=>g.id===launch.id&&g.to_account_id===launch.accountId))return;goalLaunchApplied.current=true;setType(launch.type==='transfer'?'transfer':'expense');setAccountId(launch.accountId);setFundingGoalId(launch.id);},[isEditing,location.state,fundingGoals]);
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [note, setNote] = useState('');
   const [payee,setPayee]=useState('');
