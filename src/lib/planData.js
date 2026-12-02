@@ -165,7 +165,9 @@ export function getSourceNaturalKey(allocation) {
 
 export function getSourceRowKey(allocation) {
   const sourceType = normalizeSourceType(getAllocationSourceType(allocation));
-  const naturalKey = getSourceNaturalKey(allocation);
+  const naturalKey = allocation.source_id
+      ? `${sourceType}:${allocation.source_id}`
+      : getSourceNaturalKey(allocation);
 
   return allocation.source_id
     ? `${naturalKey}:${allocation.source_id}`
