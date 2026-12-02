@@ -111,6 +111,10 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
 
     try {
       if (editingGoal?.id) {
+        if (getGoalRemaining(editingGoal) <= 0) {
+          await savingsGoalsApi.update(editingGoal.id, { name: payload.name, icon_key: payload.icon_key, color_key: payload.color_key, note: payload.note });
+          toast.success('Completed goal updated');
+        } else {
         const postedTotal = Number(postedGoalTotals[editingGoal.id] || 0);
         const goalPayload = {
           ...payload,
@@ -122,6 +126,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
 
         await savingsGoalsApi.update(editingGoal.id, goalPayload);
         toast.success('Savings goal updated');
+        }
       } else {
         const goalPayload = {
           ...payload,
