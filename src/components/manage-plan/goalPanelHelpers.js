@@ -1,5 +1,5 @@
 import { accountDisplayName, getAccountType } from '../../lib/accountTypes.js';
-import { todayIsoDate } from '@/lib/goals';
+import { todayIsoDate, isGoalFundUseTransaction } from '@/lib/goals';
 
 export const COLORS = [
   '#276FE4',
@@ -89,7 +89,7 @@ export function sumPostedGoalTransactionsByGoal(transactions = []) {
   return transactions.reduce((totals, transaction) => {
     const goalId = getGoalTransactionGoalId(transaction);
 
-    if (!goalId || transaction?.type !== 'transfer') return totals;
+    if (!goalId || transaction?.type !== 'transfer' || isGoalFundUseTransaction(transaction)) return totals;
 
     totals[goalId] = (totals[goalId] || 0) + Math.max(0, Number(transaction?.amount || 0));
     return totals;
@@ -99,7 +99,7 @@ export function sumPostedGoalTransactionsByGoal(transactions = []) {
 export function getGoalCompletionDates(goals = [], transactions = []) {
   const transactionsByGoal = transactions.reduce((groups, transaction) => {
     const goalId = getGoalTransactionGoalId(transaction);
-    if (!goalId || transaction?.type !== 'transfer') return groups;
+    if (!goalId || transaction?.type !== 'transfer' || isGoalFundUseTransaction(transaction)) return groups;
     (groups[goalId] ||= []).push(transaction);
     return groups;
   }, {});
