@@ -1,3 +1,4 @@
+import { attachGoalFundingProgress } from '@/lib/goals';
 import {EditorInput} from '@/components/shared/EditorPrimitives';
 import {FileText as NoteIcon} from 'lucide-react';
 import AmountKeypad from '@/components/shared/AmountKeypad';
@@ -48,6 +49,7 @@ import {
 import {
   useAccounts,
   useAllTransactions,
+  useSavingsGoals,
   useCategories,
 } from '@/hooks/useBudgetData';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -184,6 +186,9 @@ export default function AddTransaction() {
   const [type, setType] = useState('expense');
   const [categoryId, setCategoryId] = useState('');
   const [accountId, setAccountId] = useState('');
+  const [fundingGoalId,setFundingGoalId]=useState('');
+  const {data:fundingGoals=[]}=useSavingsGoals();
+  const fundingChoices=useMemo(()=>attachGoalFundingProgress(fundingGoals,allTransactions).filter(g=>g.to_account_id===accountId&&(g.current_amount>0||g.id===fundingGoalId)),[fundingGoals,allTransactions,accountId,fundingGoalId]);
   const [toAccountId, setToAccountId] = useState('');
   const defaultAccountApplied = useRef(false);
   useEffect(() => {
@@ -272,6 +277,7 @@ export default function AddTransaction() {
     setType(existingTransaction.type || 'expense');
     setCategoryId(existingTransaction.category_id || '');
     setAccountId(existingTransaction.account_id || '');
+    setFundingGoalId(existingTransaction.funded_by_goal_id||'');
     setToAccountId(existingTransaction.to_account_id || '');
     setTransferPurpose(
       existingTransaction.type === 'transfer'
@@ -455,7 +461,10 @@ export default function AddTransaction() {
       }
 
       const usePayeeRpc = payeeReady;
-      const { error } = await supabase.rpc(usePayeeRpc ? rpcName + '_with_payee' : rpcName, usePayeeRpc ? {...rpcPayload,p_payee_name:type==='transfer'?null:payee.trim()||null} : rpcPayload);
+      const fundingSave=Boolean(fundingGoalId||existingTransaction?.funded_by_goal_id);
+      const { error } = fundingSave
+        ? await supabase.rpc('cero_save_goal_funded_transaction',{...rpcPayload,p_transaction_id:isEditing?id:null,p_payee_name:type==='transfer'?null:payee.trim()||null,p_goal_id:fundingGoalId||null})
+        : await supabase.rpc(usePayeeRpc ? rpcName + '_with_payee' : rpcName, usePayeeRpc ? {...rpcPayload,p_payee_name:type==='transfer'?null:payee.trim()||null} : rpcPayload);
       if (error) throw error;
 
       invalidateScheduledQueries(queryClient);
@@ -562,7 +571,7 @@ export default function AddTransaction() {
       ) : (
       <>
       <main className="app-route-sheet-body mx-auto w-full max-w-3xl px-4 py-3">
-        <TransactionTypeSelector value={type} onChange={nextType=>{if(nextType===type)return;setType(nextType);setPayee('');setPayeeQuery('');setAddingPayee(false);setCategoryId('');setToAccountId('');setTransferPurpose(TRANSFER_PURPOSES.normal);setExpanded('');}}/>
+        <TransactionTypeSelector value={type} onChange={nextType=>{if(nextType===type)return;setType(nextType);setFundingGoalId('');setPayee('');setPayeeQuery('');setAddingPayee(false);setCategoryId('');setToAccountId('');setTransferPurpose(TRANSFER_PURPOSES.normal);setExpanded('');}}/>
         <div className="py-5 text-center">
           <p className="mb-1 text-xs text-muted-foreground">Amount</p>
           <button type="button" className="cero-entry-mobile mx-auto items-center justify-center gap-2 text-4xl font-semibold tabular-nums" onClick={()=>{setExpanded('');setKeypad(true);setFresh(true);}}><CurrencyPrefix currency={currency}/>{amount||'0.00'}</button>
@@ -572,7 +581,8 @@ export default function AddTransaction() {
         <div className="space-y-1">
           {type!=='transfer'&&payeeReady&&<ExpandField label="Payee (optional)" icon={Wallet} value={payee||'Choose payee'} open={expanded==='payee'} onToggle={()=>{toggleField('payee');setPayeeQuery('');setAddingPayee(false);setShowAllPayees(false);}}><Input aria-label="Search payees" placeholder={addingPayee?'New payee name':'Search payees'} maxLength={120} value={payeeQuery} onChange={e=>setPayeeQuery(e.target.value)}/><div className="flex flex-wrap gap-1.5">{recentPayees.filter(n=>n.toLowerCase().includes(payeeQuery.toLowerCase())).slice(0,showAllPayees||payeeQuery.trim()?undefined:8).map(n=><CompactChoiceChip key={n} selected={payee===n} onClick={()=>pickPayee(n)}>{n}</CompactChoiceChip>)}<CompactChoiceChip action onClick={()=>setAddingPayee(true)}>New payee</CompactChoiceChip>{payee&&<button type="button" className="min-h-8 px-2 text-xs text-muted-foreground" onClick={()=>choose(setPayee,'')}>Clear</button>}</div>{!payeeQuery.trim()&&recentPayees.length>8&&<button type="button" className="min-h-9 text-sm font-medium text-primary" onClick={()=>setShowAllPayees(v=>!v)}>{showAllPayees?'Show less':'View all ('+recentPayees.length+')'}</button> }{(addingPayee||payeeQuery.trim())&&<Button type="button" size="sm" disabled={!payeeQuery.trim()} onClick={()=>{const n=payeeQuery.trim();pickPayee(recentPayees.find(p=>p.toLowerCase()===n.toLowerCase())||n);}}>Use payee</Button>}</ExpandField>}
           {type!=='transfer'&&<ExpandField label="Category" icon={LayoutGrid} value={categories.find(c=>c.id===categoryId)?.name} open={expanded==='category'} onToggle={()=>toggleField('category')}><ChipOptions categoryGroups={categories} items={filteredCategories.filter(c=>!c.is_archived||c.id===categoryId)} value={categoryId} onChoose={v=>choose(setCategoryId,v)} onAdd={()=>setNewCategory(true)}/></ExpandField>}
-          <ExpandField label={type==='transfer'?'From account':type==='income'?'Deposit account':'Account'} icon={Wallet} value={accountDisplayName(accounts.find(a=>a.id===accountId))} open={expanded==='account'} onToggle={()=>toggleField('account')}><AccountChoices items={accounts.filter(a=>(!a.is_archived||a.id===accountId)&&(type!=='transfer'||a.id!==toAccountId))} value={accountId} onChoose={v=>choose(setAccountId,v)}/></ExpandField>
+          <ExpandField label={type==='transfer'?'From account':type==='income'?'Deposit account':'Account'} icon={Wallet} value={accountDisplayName(accounts.find(a=>a.id===accountId))} open={expanded==='account'} onToggle={()=>toggleField('account')}><AccountChoices items={accounts.filter(a=>(!a.is_archived||a.id===accountId)&&(type!=='transfer'||a.id!==toAccountId))} value={accountId} onChoose={v=>{if(v!==accountId)setFundingGoalId('');choose(setAccountId,v);}}/></ExpandField>
+          {type!=='income'&&(fundingChoices.length>0||fundingGoalId)&&<ExpandField label="Use funds from goal (optional)" icon={Wallet} value={fundingChoices.find(g=>g.id===fundingGoalId)?.name||'None'} open={expanded==='fundingGoal'} onToggle={()=>toggleField('fundingGoal')}><ChipOptions items={[{id:'none',name:'None'},...fundingChoices]} value={fundingGoalId||'none'} onChoose={v=>choose(setFundingGoalId,v==='none'?'':v)}/></ExpandField>}
           {type==='transfer'&&<>
             <ExpandField label="To account" icon={ArrowLeftRight} value={accountDisplayName(destinationAccount)} open={expanded==='destination'} onToggle={()=>toggleField('destination')}><AccountChoices items={accounts.filter(a=>a.id!==accountId&&(!a.is_archived||a.id===toAccountId))} value={toAccountId} onChoose={v=>{choose(setToAccountId,v);setTransferPurpose(TRANSFER_PURPOSES.normal);setCategoryId('');}}/></ExpandField>
             {toAccountId&&transferPurposeOptions.length>1&&<ExpandField label="Transfer purpose" icon={ArrowLeftRight} value={transferPurposeOptions.find(o=>o.value===transferPurpose)?.label} open={expanded==='purpose'} onToggle={()=>toggleField('purpose')}><div className="flex flex-wrap gap-1.5">{transferPurposeOptions.map(o=><CompactChoiceChip key={o.value} selected={transferPurpose===o.value} onClick={()=>{choose(setTransferPurpose,o.value);setCategoryId('');}}>{o.label}</CompactChoiceChip>)}</div></ExpandField>}
