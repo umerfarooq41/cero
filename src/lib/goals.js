@@ -60,8 +60,8 @@ export function getFixedGoalContributionAmount(goal) {
     : Math.round((total / count) * 100) / 100;
   // The final installment is always the exact outstanding amount.
   const posted = Math.max(0, Math.floor(Number(goal?.posted_occurrence_count || 0)));
-  const remaining = Math.max(0, target - Math.max(starting, Number(goal?.current_amount || 0)));
-  return Math.max(0, Math.min(regular, remaining, posted >= count - 1 ? remaining : regular));
+  const remaining = Math.max(0, target - Math.max(starting, Number(goal?.funded_amount ?? goal?.current_amount ?? 0)));
+  return Math.max(0, posted >= count - 1 ? remaining : Math.min(regular, remaining));
 }
 
 export function getFixedGoalNextDueDate(goal, postedOccurrenceCount = 0) {
@@ -198,13 +198,14 @@ export function getGoalAvailableAmount(goal) {
 }
 
 export function getGoalTransactionGoalId(transaction) {
-  return transaction?.savings_goal_id || transaction?.goal_id || null;
+  return transaction?.funded_by_goal_id || transaction?.savings_goal_id || transaction?.goal_id || null;
 }
 
 export function isGoalFundUseTransaction(transaction) {
   const note = String(transaction?.note || '').trim().toLowerCase();
 
   return (
+    Boolean(transaction?.funded_by_goal_id) ||
     transaction?.source_type === 'goal_withdrawal' ||
     (note.startsWith('use ') && note.endsWith(' funds'))
   );
@@ -215,7 +216,7 @@ export function getGoalFundingTotals(transactions = []) {
     (totals, transaction) => {
       const goalId = getGoalTransactionGoalId(transaction);
 
-      if (!goalId || transaction?.type !== 'transfer') return totals;
+      if (!goalId || (transaction?.type !== 'transfer' && !(transaction?.type === 'expense' && transaction?.funded_by_goal_id))) return totals;
 
       const amount = Math.max(0, Number(transaction?.amount || 0));
       const isFundUse = isGoalFundUseTransaction(transaction);
@@ -249,6 +250,7 @@ export function attachGoalFundingProgress(goals = [], transactions = []) {
       starting_amount: startingAmount,
       current_amount: Math.max(0, startingAmount + netPostedTotal),
       funded_amount: Math.max(0, startingAmount + fundedPostedTotal),
+      funds_used_amount: Math.max(0, fundedPostedTotal - netPostedTotal),
     };
   });
 }
