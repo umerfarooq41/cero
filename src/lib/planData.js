@@ -425,6 +425,8 @@ function getScheduledRecurringAmount(rule, currentMonth, allTransactions = []) {
       : 0;
 
     let futureInMonth = 0;
+    let outstanding = rule.total_amount > 0 ? Math.max(0, Math.round((Number(rule.total_amount)-linkedTransactions.reduce((sum,t)=>sum+Number(t.amount||0),0))*100)) : Infinity;
+    const regularCents = Math.round(amount*100);
     if (remainingOccurrences > 0 && rule.next_due_date) {
       for (let index = 0; index < remainingOccurrences; index += 1) {
         const due = calculateDueDateAfterOccurrences(
@@ -433,13 +435,15 @@ function getScheduledRecurringAmount(rule, currentMonth, allTransactions = []) {
           index
         );
         const month = String(due || '').slice(0, 7);
-        if (month === currentMonth) futureInMonth += 1;
+        const cents = index === remainingOccurrences-1 && Number.isFinite(outstanding) ? outstanding : Math.min(regularCents,outstanding);
+        if (month === currentMonth) futureInMonth += cents/100;
+        outstanding -= cents;
         if (month > currentMonth) break;
       }
     }
 
     if (postedDates.length > 0 || rule.next_due_date) {
-      return historicalPlanned + futureInMonth * amount;
+      return historicalPlanned + futureInMonth;
     }
   }
 
