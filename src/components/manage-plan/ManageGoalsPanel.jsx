@@ -15,7 +15,7 @@ import { Select } from '@/components/ui/select';
 import { postGoalContribution, invalidateGoalContributionQueries } from '@/lib/goalContributionEffects';
 import { todayIsoDate } from '@/lib/goals';
 import { savingsGoalsApi } from '@/lib/budgetData';
-import { getGoalRemaining, getGoalProgress, sortGoalsByPriority } from '@/lib/goals';
+import { getGoalRemaining, getGoalProgress, sortGoalsByPriority, attachGoalFundingProgress, isGoalFundUseTransaction } from '@/lib/goals';
 import { useCurrencyFormatter } from '@/hooks/useCurrency';
 import { useAccounts, useAllTransactions, useCategories } from '@/hooks/useBudgetData';
 import { useAuth } from '@/lib/AuthContext';
@@ -54,7 +54,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
 
 
   const normalizedGoals = useMemo(
-    () => savingsGoals.map((goal) => {
+    () => attachGoalFundingProgress(savingsGoals, allTransactions).map((goal) => {
       const postedTotal = Number(postedGoalTotals[goal.id] || 0);
       const startingAmount = Math.max(
         0,
@@ -64,7 +64,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
       return {
         ...goal,
         starting_amount: startingAmount,
-        posted_occurrence_count: allTransactions.filter((tx) => tx.savings_goal_id === goal.id && Number(tx.amount) > 0).length,
+        posted_occurrence_count: allTransactions.filter((tx) => tx.savings_goal_id === goal.id && !isGoalFundUseTransaction(tx) && Number(tx.amount) > 0).length,
       };
     }),
     [postedGoalTotals, savingsGoals, allTransactions]
