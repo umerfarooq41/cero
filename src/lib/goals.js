@@ -242,7 +242,7 @@ export function attachGoalFundingProgress(goals = [], transactions = []) {
     const fundedPostedTotal = Number(fundedByGoal[goal.id] || 0);
     const startingAmount = Math.max(
       0,
-      Number(goal.starting_amount ?? (Number(goal.current_amount || 0) - netPostedTotal))
+      Number(goal.starting_amount ?? (Number(goal.current_amount || 0) - fundedPostedTotal))
     );
 
     return {
