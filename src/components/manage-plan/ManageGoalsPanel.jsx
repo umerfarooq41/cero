@@ -197,7 +197,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
   const eligibleDebts=debtRules.filter(r=>r.type==='transfer'&&r.is_active&&!r.is_archived&&accounts.some(a=>a.id===r.to_account_id&&a.category==='liability'&&!a.is_archived));
   const chosenDebt=eligibleDebts.find(r=>r.id===debtRuleId);
   const debtRemaining=r=>r?.total_amount>0?Math.max(0,Number(r.total_amount)-allTransactions.filter(t=>t.recurring_transaction_id===r.id).reduce((n,t)=>n+Number(t.amount||0),0)):Infinity;
-  const chooseDebt=id=>{const r=eligibleDebts.find(x=>x.id===id);setDebtRuleId(id);setDebtAmount(r?String(Math.min(Number(r.amount),debtRemaining(r))):'');};
+  const chooseDebt=id=>{const r=eligibleDebts.find(x=>x.id===id);setDebtRuleId(id);setDebtAmount(r?String(((r.payment_mode||'fixed')==='fixed'&&new Set(allTransactions.filter(t=>t.recurring_transaction_id===r.id).map(t=>t.recurring_posted_for_date||t.date)).size>=Number(r.duration_count||Infinity)-1?Math.round(debtRemaining(r)*100)/100:Math.min(Number(r.amount),debtRemaining(r)))):'');};
   const openDebt=goal=>{setDebtGoal(goal);setWithdrawGoal(null);setDebtRuleId('');setDebtAmount('');};
   const payDebt=async()=>{
     if(debtLock.current||!chosenDebt||!debtGoal||!/^\\d+(\\.\\d{1,2})?$/.test(debtAmount)||Number(debtAmount)<=0||Number(debtAmount)>Math.min(withdrawable(debtGoal),debtRemaining(chosenDebt)))return;
