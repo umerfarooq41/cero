@@ -333,6 +333,11 @@ const goalSavePayload = (values) =>
   );
 
 export const savingsGoalsApi = {
+  increaseTarget: async (id, target) => {
+    const {data,error}=await supabase.rpc("cero_increase_completed_goal_target",{p_goal_id:id,p_target:target});
+    logAndThrow("Savings goal target increase error:",error);
+    return data;
+  },
   list: () =>
     listRows("savings_goals", {
       orderBy: "target_date",
