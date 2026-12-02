@@ -147,7 +147,12 @@ export default function RecurringRuleModal({
     const amount = Number(form.amount || 0);
 
     if (!form.name.trim()) {
-      toast.error('Enter a recurring rule name');
+      toast.error(form.type === 'income' ? 'Enter the payer' : 'Enter the payee');
+      return;
+    }
+
+    if (!isCompletedDebt && !filteredCategories.some(category => category.id === form.category_id)) {
+      toast.error('Select a category');
       return;
     }
 
@@ -234,11 +239,11 @@ export default function RecurringRuleModal({
           </div>
 
           <div className="space-y-1.5">
-            <EditorInput label="Name"
+            <EditorInput label={form.type === 'income' ? 'Payer' : 'Payee'}
               inputRef={nameRef}
               value={form.name}
               onChange={(event) => updateForm('name', event.target.value)}
-              placeholder={form.type==='income'?'e.g. Salary':form.type==='transfer'?'e.g. Car Loan':'e.g. Rent'}
+              placeholder={form.type==='income'?'e.g. Employer':form.type==='transfer'?'e.g. Lender or bank':'e.g. Landlord'}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') handleSave();
               }}
@@ -319,7 +324,7 @@ export default function RecurringRuleModal({
             </div>
             {form.type === 'transfer' && form.payment_mode === 'fixed' && !hasPostedDebtHistory && (
             <div className="space-y-1.5">
-              <EditorChoice label="Category" value={form.category_id} onChange={value=>updateForm('category_id',value)} items={[{id:'none',name:'No category'},...filteredCategories]} placeholder="No category"/>
+              <EditorChoice label="Category" value={form.category_id} onChange={value=>updateForm('category_id',value)} items={filteredCategories} placeholder="Select category"/>
             </div>
             )}
           </div>}
@@ -327,7 +332,7 @@ export default function RecurringRuleModal({
           {!isCompletedDebt && !(form.type === 'transfer' && form.payment_mode === 'fixed' && !hasPostedDebtHistory) && (
           <div className="grid gap-1">
             <div className="space-y-1.5">
-              <EditorChoice label="Category" value={form.category_id} onChange={value=>updateForm('category_id',value)} items={[{id:'none',name:'No category'},...filteredCategories]} placeholder="No category"/>
+              <EditorChoice label="Category" value={form.category_id} onChange={value=>updateForm('category_id',value)} items={filteredCategories} placeholder="Select category"/>
             </div>
 
             <div className={cn('space-y-1.5', form.type === 'transfer' && 'hidden')}>
@@ -385,7 +390,7 @@ export default function RecurringRuleModal({
           <EditorPalette label="Rule color" colors={COLORS} color={form.color} onColor={v=>updateForm('color',v)} icon={form.icon} onIcon={v=>updateForm('icon',v)}/>
 
           <div className="space-y-1.5">
-            <EditorInput multiline label="Note" icon={RowNote}
+            <EditorInput multiline label="Note (optional)" icon={RowNote}
               value={form.note}
               onChange={(event) => updateForm('note', event.target.value)}
               placeholder="Optional note"
