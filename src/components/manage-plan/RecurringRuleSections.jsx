@@ -77,11 +77,13 @@ export function RecurringActionSheet({ rule, open, onClose, onEdit, onArchive, o
 function RecurringRow({ rule, account, category, onAction, formatCurrency, paidAmount = 0, postedOccurrences = 0 }) {
   const status = getRecurringStatus(rule);
   const fallbackIcon = normalizeRuleType(rule.type) === 'income' ? 'income' : normalizeRuleType(rule.type) === 'transfer' ? 'loan' : 'receipt';
-  const amount = Math.abs(Number(rule.amount || 0));
+  const regularAmount = Math.abs(Number(rule.amount || 0));
   const type = normalizeRuleType(rule.type);
   const isDebt = type === 'transfer';
   const isFixedDebt = isDebt && (rule.payment_mode || 'fixed') === 'fixed';
   const debtTotal = Math.max(0, Number(rule.total_amount || 0));
+  const outstanding = Math.max(0, Math.round((debtTotal-paidAmount)*100)/100);
+  const amount = isFixedDebt && debtTotal>0 && rule.is_active ? (postedOccurrences>=Number(rule.duration_count||Infinity)-1?outstanding:Math.min(regularAmount,outstanding)) : regularAmount;
   const debtMeta = isFixedDebt && rule.duration_count
     ? `${Math.min(Number(rule.duration_count), postedOccurrences)} of ${rule.duration_count} paid`
     : isDebt && debtTotal > 0
