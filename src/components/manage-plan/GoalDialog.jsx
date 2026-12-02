@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { COLORS, emptyGoalForm, isCheckingAccount, isSavingsAccount, getAccountLabel } from './goalPanelHelpers';
 
 export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, saveError, saving, accounts = [] }) {
+  const completed = Boolean(editingGoal?.id) && Number(editingGoal.target_amount) > 0 && Number(editingGoal.current_amount) >= Number(editingGoal.target_amount);
   const nameRef = useRef(null);
   const [form, setForm] = useState(emptyGoalForm);
 
@@ -64,6 +65,11 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
 
     if (!form.name.trim()) {
       toast.error('Enter a goal name');
+      return;
+    }
+
+    if (completed) {
+      onSave({ name: form.name.trim(), icon_key: form.icon_key || 'target', color_key: form.color_key || '#276FE4', note: form.note.trim() || null });
       return;
     }
 
@@ -140,12 +146,12 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl app-desktop-editor app-desktop-wide-editor">
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Goal' : 'New Goal'}</DialogTitle>
+          <DialogTitle>{completed ? 'Edit completed goal' : isEditing ? 'Edit Goal' : 'New Goal'}</DialogTitle>
         </DialogHeader>
 
         <div className="app-dialog-scroll space-y-1">
           <div className="space-y-1.5">
-            <EditorInput label="Name"
+            <EditorInput label="Goal name"
               inputRef={nameRef}
               value={form.name}
               onChange={(event) => updateForm('name', event.target.value)}
@@ -156,6 +162,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
             />
           </div>
 
+          {completed ? <div className="space-y-2 py-3 text-sm"><p className="font-semibold text-emerald-600">Goal achieved</p>{[['Target',editingGoal.target_amount],['Saved',editingGoal.current_amount],['Completed',editingGoal.completed_at?.slice(0,10) || '—']].map(([label,value])=><div key={label} className="flex justify-between gap-3"><span className="text-muted-foreground">{label}</span><span>{value}</span></div>)}</div> : <>
           <div className="grid gap-1">
             <div className="space-y-1.5">
               <EditorAmount label="Target amount" value={form.target_amount} onChange={value=>updateForm('target_amount',value)} disabled={fixedScheduleLocked}/>
@@ -209,10 +216,11 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
             </div>
           </div>
 
+          </>}
           <EditorPalette label="Goal color" colors={COLORS} color={form.color_key} onColor={v=>updateForm('color_key',v)} icon={form.icon_key} onIcon={v=>updateForm('icon_key',v)}/>
 
           <div className="space-y-1.5">
-            <EditorInput multiline label="Note" icon={RowNote}
+            <EditorInput multiline label="Note (optional)" icon={RowNote}
               value={form.note}
               onChange={(event) => updateForm('note', event.target.value)}
               placeholder="Why this goal matters"
