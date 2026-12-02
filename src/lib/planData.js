@@ -383,7 +383,8 @@ export function getVerifiedRecurringTransactionsForRule(rule, allTransactions = 
 }
 
 function getScheduledRecurringAmount(rule, currentMonth, allTransactions = []) {
-  if (!rule || !currentMonth || rule.is_archived) return 0;
+  if (!rule || !currentMonth) return 0;
+  if (rule.is_archived && normalizePlanType(rule.type) !== 'debt') return 0;
   const type = normalizePlanType(rule.type);
   if (type === 'debt' && (rule.payment_mode || 'fixed') === 'flexible') return null;
   const amount = Math.max(0, Number(rule.amount || 0));
@@ -411,7 +412,7 @@ function getScheduledRecurringAmount(rule, currentMonth, allTransactions = []) {
 
     // Completed/paused debt rules still own their posted history, but they must
     // never generate new future occurrences.
-    if (rule.is_active === false) {
+    if (rule.is_active === false || rule.is_archived || rule.completed_at) {
       return historicalPlanned;
     }
 
@@ -458,15 +459,17 @@ function getScheduledRecurringAmount(rule, currentMonth, allTransactions = []) {
   return total;
 }
 
-function getScheduledGoalAmount(goal, currentMonth) {
-  if (!goal || !currentMonth || goal.is_archived) return null;
+function getScheduledGoalAmount(goal, currentMonth, allTransactions = []) {
+  if (!goal || !currentMonth) return null;
+  const posted = allTransactions.filter(tx => getTransactionGoalId(tx) === goal.id && tx.type === 'transfer' && !isGoalFundUseTransaction(tx));
+  const historical = posted.reduce((sum, tx) => String(tx.date || '').slice(0, 7) === currentMonth ? sum + getTransactionAmount(tx) : sum, 0);
+  if (goal.is_archived || Number(goal.funded_amount ?? goal.current_amount ?? 0) >= Number(goal.target_amount || 0)) return historical;
   if ((goal.contribution_mode || 'flexible') !== 'fixed') return null;
   const amount = getFixedGoalContributionAmount(goal);
-  const count = Math.max(0, Number(goal.duration_count || 0));
-  if (!amount || !count) return 0;
-  let total = 0;
-  for (let index = 0; index < count; index += 1) {
-    const due = addGoalOccurrence(goal.start_date || goal.next_due_date, goal.frequency || 'monthly', index);
+  const count = Math.max(0, Number(goal.duration_count || 0) - posted.length);
+  let total = historical;
+  for (let index = 0; index < count && goal.next_due_date && amount > 0; index += 1) {
+    const due = addGoalOccurrence(goal.next_due_date, goal.frequency || 'monthly', index);
     if (String(due || '').slice(0, 7) === currentMonth) total += amount;
   }
   return total;
@@ -495,7 +498,7 @@ export function buildAuthoritativeScheduledAllocations({
     });
   });
   savingsGoals.forEach((goal) => {
-    const amount = getScheduledGoalAmount(goal, currentMonth);
+    const amount = getScheduledGoalAmount(goal, currentMonth, allTransactions);
     if (amount === null) return;
     generated.push({
       source_type: 'goal',
