@@ -61,7 +61,7 @@ function ScheduledRecurringRow({
   const monthRemaining = Math.max(0, plannedThisMonth - paidThisMonth);
   const occurrence=rule.occurrence || {planned:baseAmount,paid:0,remaining:baseAmount};
   const isMonthCovered=occurrence.planned>0&&occurrence.remaining<=0.005;
-  const displayAmount=occurrence.remaining;
+  const displayAmount=fixedDebt ? baseAmount : occurrence.remaining;
   const fallbackIcon =
     type === "income" ? "income" : type === "transfer" ? "loan" : "receipt";
   const buttonLabel = isIncome
