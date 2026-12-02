@@ -242,7 +242,7 @@ export function buildSuggestedGoalAllocations({
       return {
         source_type: 'goal',
         source_id: goal.id,
-        category_id: null,
+        category_id: goal.category_id || null,
         budget_type: 'savings',
         planned_amount: Number(plannedAmount || 0),
         label: goal.name,
@@ -498,7 +498,7 @@ export function buildAuthoritativeScheduledAllocations({
     generated.push({
       source_type: 'goal',
       source_id: goal.id,
-      category_id: null,
+      category_id: goal.category_id || null,
       budget_type: 'savings',
       planned_amount: amount,
       label: goal.name,
@@ -592,6 +592,7 @@ export function buildPlanViewData({
           tab.color,
         icon: allocation.icon || (sourceType === 'goal' ? 'target' : 'receipt'),
         sourceType,
+        categoryId: allocation.category_id || null,
         budgetType: activeTab,
       };
     })
@@ -639,7 +640,18 @@ export function buildPlanViewData({
     })
     .filter((item) => item.planned > 0 || item.tracked > 0);
 
-  const chartData = [...categoryRows, ...extraPlanRows];
+  const groupedSources = new Set();
+  const mergedCategoryRows = sectionCategories.map(category => {
+    const ids = new Set([category.id, ...subcategories.filter(child=>child.parent_id===category.id).map(child=>child.id)]);
+    const linked = extraPlanRows.filter(row=>row.categoryId && ids.has(row.categoryId));
+    linked.forEach(row=>groupedSources.add(row.id));
+    const base = categoryRows.find(row=>row.id===category.id) || {id:category.id,name:category.name,category,planned:0,tracked:0,color:category.color||tab.color,categoryColor:category.color,icon:category.icon};
+    const planned=base.planned+linked.reduce((sum,row)=>sum+row.planned,0);
+    const tracked=base.tracked+linked.reduce((sum,row)=>sum+row.tracked,0);
+    return {...base,planned,tracked,remaining:planned-tracked};
+  }).filter(row=>row.planned>0||row.tracked>0);
+  const ungroupedSources=extraPlanRows.filter(row=>!groupedSources.has(row.id));
+  const chartData = [...mergedCategoryRows, ...ungroupedSources];
 
   const totalTracked = chartData.reduce(
     (sum, item) => sum + Number(item.tracked || 0),
@@ -657,8 +669,8 @@ export function buildPlanViewData({
 
   return {
     chartData,
-    categoryRows,
-    sourceRows: extraPlanRows,
+    categoryRows: mergedCategoryRows,
+    sourceRows: ungroupedSources,
     donutChartData,
     totalTracked,
     totalPlanned,
