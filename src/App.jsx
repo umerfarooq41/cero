@@ -34,7 +34,7 @@ import AutoSweepPrompt from '@/components/AutoSweepPrompt';
 // Lazy-load secondary pages that are opened less often.
 const InstitutionManager = lazy(() => import('@/pages/InstitutionManager'));
 const PayeesPage = lazy(() => import('@/components/transactions/PayeeManager').then(m=>({default:m.PayeeManager})));
-const AddTransaction = lazy(() => import('@/pages/AddTransaction'));
+import AddTransaction from '@/pages/AddTransaction';
 
 const AddAccount = lazy(() => import('@/pages/AddAccount'));
 
