@@ -15,7 +15,7 @@ import { formatGoalDate, getFixedGoalTargetDate, todayIsoDate } from '@/lib/goal
 import { cn } from '@/lib/utils';
 import { COLORS, emptyGoalForm, isCheckingAccount, isSavingsAccount, getAccountLabel } from './goalPanelHelpers';
 
-export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, saveError, saving, accounts = [], allTransactions = [], formatCurrency = String, completionDate }) {
+export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, saveError, saving, accounts = [], categories = [], allTransactions = [], formatCurrency = String, completionDate }) {
   const completed = Boolean(editingGoal?.id) && Number(editingGoal.target_amount) > 0 && Number(editingGoal.current_amount) >= Number(editingGoal.target_amount);
   const nameRef = useRef(null);
   const [form, setForm] = useState(emptyGoalForm);
@@ -26,6 +26,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
     if (editingGoal) {
       setForm({
         name: editingGoal.name || '',
+        category_id: editingGoal.category_id || 'none',
         target_amount: String(editingGoal.target_amount ?? ''),
         current_amount: String(editingGoal.starting_amount ?? editingGoal.current_amount ?? ''),
         target_date: editingGoal.target_date || '',
@@ -68,8 +69,9 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
       return;
     }
 
+    if (!categories.some(c=>c.id===form.category_id)) { toast.error('Select a savings category'); return; }
     if (completed) {
-      onSave({ name: form.name.trim(), icon_key: form.icon_key || 'target', color_key: form.color_key || '#276FE4', note: form.note.trim() || null });
+      onSave({ category_id: form.category_id, name: form.name.trim(), icon_key: form.icon_key || 'target', color_key: form.color_key || '#276FE4', note: form.note.trim() || null });
       return;
     }
 
@@ -112,6 +114,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
 
     onSave({
       name: form.name.trim(),
+      category_id: form.category_id,
       target_amount: preserveFixedSchedule ? Number(editingGoal.target_amount || 0) : targetAmount,
       starting_amount: preserveFixedSchedule ? Number(editingGoal.starting_amount ?? 0) : currentAmount,
       current_amount: preserveFixedSchedule ? Number(editingGoal.current_amount || 0) : currentAmount,
@@ -162,6 +165,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
             />
           </div>
 
+          <EditorChoice label="Savings category" value={form.category_id || 'none'} onChange={v=>updateForm('category_id',v)} items={categories} placeholder="Select savings category"/>
           {completed ? <div className="space-y-2 py-3 text-sm"><p className="font-semibold text-emerald-600">Goal achieved</p>{[['Target',formatCurrency(editingGoal.target_amount)],['Saved',formatCurrency(editingGoal.current_amount)],['Completed',completionDate || editingGoal.completed_at?.slice(0,10) || '—']].map(([label,value])=><div key={label} className="flex justify-between gap-3"><span className="text-muted-foreground">{label}</span><span>{value}</span></div>)}</div> : <>
           <div className="grid gap-1">
             <div className="space-y-1.5">
