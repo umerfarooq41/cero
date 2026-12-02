@@ -22,6 +22,22 @@ import { calculateNextDueDate, formatRecurringDate, FREQUENCY_OPTIONS, getRecurr
 import { cn } from '@/lib/utils';
 import { COLORS, TYPE_LABELS, TYPE_TABS, emptyForm, normalizeCategoryType, normalizeRuleType, isCheckingAccount, isLiabilityAccount, getAccountLabel } from './recurringPanelHelpers';
 
+function RecurringPayeeField({payees,value,onChange}) {
+  const [expanded,setExpanded]=useState(false);
+  const [query,setQuery]=useState('');
+  const [showAll,setShowAll]=useState(false);
+  const [creating,setCreating]=useState(false);
+  const active=payees.filter(p=>!p.is_archived);
+  const matches=active.filter(p=>p.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const choose=name=>{onChange(name);setExpanded(false);setCreating(false);setQuery('');};
+  return <EditorField label="Payee" value={value||'Choose payee'} open={expanded} onToggle={()=>{setExpanded(v=>!v);setQuery('');setShowAll(false);setCreating(false);}}>
+    <Input aria-label="Search payees" placeholder="Search payees" value={query} onChange={e=>setQuery(e.target.value)}/>
+    <div className="flex flex-wrap gap-1.5">{matches.slice(0,showAll||query.trim()?undefined:8).map(p=><CompactChoiceChip key={p.id} selected={value===p.name} onClick={()=>choose(p.name)}>{p.name}</CompactChoiceChip>)}<CompactChoiceChip action onClick={()=>setCreating(true)}>New payee</CompactChoiceChip></div>
+    {!query.trim()&&active.length>8&&<button type="button" className="min-h-9 text-sm font-medium text-primary" onClick={()=>setShowAll(v=>!v)}>{showAll?'Show less':'View all ('+active.length+')'}</button>}
+    {(creating||query.trim())&&<div className="space-y-2">{creating&&<Input aria-label="New payee name" placeholder="Enter payee name" value={query} onChange={e=>setQuery(e.target.value)}/>}<Button type="button" size="sm" disabled={!query.trim()} onClick={()=>choose(active.find(p=>p.name.toLowerCase()===query.trim().toLowerCase())?.name||query.trim())}>Use payee</Button></div>}
+  </EditorField>;
+}
+
 export default function RecurringRuleModal({
   open,
   onClose,
@@ -253,16 +269,7 @@ export default function RecurringRuleModal({
           </div>
 
           <div className="space-y-1.5">
-            {isDebt && payees.some(p=>!p.is_archived) && <EditorChoice label="Payee" value={payees.find(p=>!p.is_archived&&p.name===form.name)?.id||'new'} onChange={id=>{const payee=payees.find(p=>p.id===id);updateForm('name',payee?.name||'');}} items={[{id:'new',name:'Enter new payee'},...payees.filter(p=>!p.is_archived)]}/>}
-            {(!isDebt || !payees.some(p=>!p.is_archived&&p.name===form.name)) && <EditorInput label={form.type === 'income' ? 'Payer' : 'Payee'}
-              inputRef={nameRef}
-              value={form.name}
-              onChange={(event) => updateForm('name', event.target.value)}
-              placeholder={form.type==='income'?'e.g. Employer':form.type==='transfer'?'e.g. Lender or bank':'e.g. Landlord'}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') handleSave();
-              }}
-            />}
+            {form.type === 'income' ? <EditorInput label="Payer" inputRef={nameRef} value={form.name} onChange={event=>updateForm('name',event.target.value)} placeholder="e.g. Employer"/> : <RecurringPayeeField key={form.type} payees={payees} value={form.name} onChange={value=>updateForm('name',value)} />}
           </div>
 
           {form.type === 'transfer' && !isCompletedDebt && (
