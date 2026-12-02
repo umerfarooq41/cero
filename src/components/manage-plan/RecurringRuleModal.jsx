@@ -151,6 +151,11 @@ export default function RecurringRuleModal({
       return;
     }
 
+    if (isCompletedDebt) {
+      await onSave({ name: form.name.trim(), icon: form.icon, color: form.color, note: form.note.trim() || null });
+      return;
+    }
+
     if (!isCompletedDebt && !filteredCategories.some(category => category.id === form.category_id)) {
       toast.error('Select a category');
       return;
@@ -227,7 +232,7 @@ export default function RecurringRuleModal({
     <Dialog open={open} onOpenChange={(nextOpen) => !saving && !nextOpen && onClose()}>
       <DialogContent className="sm:max-w-md app-desktop-editor">
         <DialogHeader>
-          <DialogTitle>{isDebt ? (isEditing ? 'Edit Debt' : 'New Debt') : (isEditing ? 'Edit Recurring Rule' : 'New Recurring Rule')}</DialogTitle>
+          <DialogTitle>{isDebt ? (isCompletedDebt ? 'Edit completed debt' : isEditing ? 'Edit Debt' : 'New Debt') : (isEditing ? 'Edit Recurring Rule' : 'New Recurring Rule')}</DialogTitle>
         </DialogHeader>
 
         <div className="app-dialog-scroll space-y-1">
@@ -235,7 +240,7 @@ export default function RecurringRuleModal({
 <div className="space-y-1 py-1">
           <div className="space-y-1.5">
             
-            <EditorTypeTabs value={form.type} disabled={hasPostedDebtHistory||isFixedDebtLocked} onChange={value=>{updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expenses',icon:TypeExpense},{value:'transfer',label:'Debt',icon:TypeDebt}]}/>
+            <EditorTypeTabs value={form.type} disabled={isCompletedDebt||hasPostedDebtHistory||isFixedDebtLocked} onChange={value=>{updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expenses',icon:TypeExpense},{value:'transfer',label:'Debt',icon:TypeDebt}]}/>
           </div>
 
           <div className="space-y-1.5">
@@ -387,6 +392,17 @@ export default function RecurringRuleModal({
             <Switch checked={form.is_active} onCheckedChange={value=>updateForm('is_active',value)} aria-label="Active rule"/>
           </label>}
 
+          {isCompletedDebt && <div className="space-y-2 py-3 text-sm">
+            <p className="font-semibold text-emerald-600">Paid in full</p>
+            {[
+              ['Category', categories.find(category => category.id === editingRule.category_id)?.name || '—'],
+              ['Total debt', formatCurrency ? formatCurrency(debtTotal) : debtTotal],
+              ['Paid', formatCurrency ? formatCurrency(paidDebtAmount) : paidDebtAmount],
+              ['Installments', postedInstallments + ' of ' + debtInstallments],
+              ['Frequency', getRecurringFrequencyLabel(form.frequency)],
+              ['Completed', formatRecurringDate(String(editingRule.completed_at).slice(0,10))]
+            ].map(([label,value]) => <div key={label} className="flex justify-between gap-3"><span className="text-muted-foreground">{label}</span><span>{value}</span></div>)}
+          </div>}
           <EditorPalette label="Rule color" colors={COLORS} color={form.color} onColor={v=>updateForm('color',v)} icon={form.icon} onIcon={v=>updateForm('icon',v)}/>
 
           <div className="space-y-1.5">
