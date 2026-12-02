@@ -37,6 +37,7 @@ export default function RecurringRuleModal({
 }) {
   const { data: payees = [] } = usePayees();
   const nameRef = useRef(null);
+  const [confirmCategory, setConfirmCategory] = useState(false);
   const [form, setForm] = useState(() => emptyForm(initialType));
   const isEditing = !!editingRule;
   const isDebt = form.type === 'transfer';
@@ -143,7 +144,7 @@ export default function RecurringRuleModal({
     setForm((current) => ({ ...current, [key]: value }));
   };
 
-  const handleSave = async () => {
+  const handleSave = async (confirmed = false) => {
     const totalAmount = Number(form.total_amount || 0);
     const durationCount = Math.max(0, Math.floor(Number(form.duration_count || 0)));
     const amount = Number(form.amount || 0);
@@ -158,7 +159,8 @@ export default function RecurringRuleModal({
       if (changed && !filteredCategories.some(category => category.id === form.category_id)) {
         toast.error('Select a debt category'); return;
       }
-      if (changed && !window.confirm('Change the category of all linked historical debt payments? Amounts and balances will remain unchanged.')) return;
+      if (changed && confirmed !== true) { setConfirmCategory(true); return; }
+      setConfirmCategory(false);
       await onSave({ name: form.name.trim(), icon: form.icon, color: form.color, note: form.note.trim() || null, ...(changed ? { category_id: form.category_id } : {}) });
       return;
     }
@@ -247,12 +249,12 @@ export default function RecurringRuleModal({
 <div className="space-y-1 py-1">
           <div className="space-y-1.5">
             
-            <EditorTypeTabs value={form.type} disabled={isCompletedDebt||hasPostedDebtHistory||isFixedDebtLocked} onChange={value=>{updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expenses',icon:TypeExpense},{value:'transfer',label:'Debt',icon:TypeDebt}]}/>
+            {!isCompletedDebt && <EditorTypeTabs value={form.type} disabled={isCompletedDebt||hasPostedDebtHistory||isFixedDebtLocked} onChange={value=>{updateForm('type',value);updateForm('category_id','none');updateForm('account_id','none');updateForm('to_account_id','none')}} options={[{value:'income',label:'Income',icon:TypeIncome},{value:'expense',label:'Expenses',icon:TypeExpense},{value:'transfer',label:'Debt',icon:TypeDebt}]}/>}
           </div>
 
           <div className="space-y-1.5">
-            {isDebt && payees.some(p=>!p.is_archived) && <EditorChoice label="Saved payee" value={payees.find(p=>!p.is_archived&&p.name===form.name)?.id||'new'} onChange={id=>{const payee=payees.find(p=>p.id===id);updateForm('name',payee?.name||'');}} items={[{id:'new',name:'Enter new payee'},...payees.filter(p=>!p.is_archived)]}/>}
-            <EditorInput label={form.type === 'income' ? 'Payer' : 'Payee'}
+            {isDebt && payees.some(p=>!p.is_archived) && <EditorChoice label="Payee" value={payees.find(p=>!p.is_archived&&p.name===form.name)?.id||'new'} onChange={id=>{const payee=payees.find(p=>p.id===id);updateForm('name',payee?.name||'');}} items={[{id:'new',name:'Enter new payee'},...payees.filter(p=>!p.is_archived)]}/>}
+            {(!isDebt || !payees.some(p=>!p.is_archived&&p.name===form.name)) && <EditorInput label={form.type === 'income' ? 'Payer' : 'Payee'}
               inputRef={nameRef}
               value={form.name}
               onChange={(event) => updateForm('name', event.target.value)}
@@ -260,7 +262,7 @@ export default function RecurringRuleModal({
               onKeyDown={(event) => {
                 if (event.key === 'Enter') handleSave();
               }}
-            />
+            />}
           </div>
 
           {form.type === 'transfer' && !isCompletedDebt && (
@@ -401,7 +403,7 @@ export default function RecurringRuleModal({
           </label>}
 
           {isCompletedDebt && <div className="space-y-2 py-3 text-sm">
-            <p className="font-semibold text-emerald-600">Paid in full</p>
+            
             <EditorChoice label="Category" value={form.category_id} onChange={value=>updateForm('category_id',value)} items={filteredCategories} placeholder="Select category"/>
             {[
 
@@ -427,9 +429,10 @@ export default function RecurringRuleModal({
 
         </div>
         {saveError && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive break-words">{saveError}</p>}
+        {confirmCategory && <div className="rounded-xl border p-3 space-y-3"><p className="font-semibold">Change debt category?</p><p className="text-sm text-muted-foreground">All linked historical payments will move to the selected category. Amounts and balances remain unchanged.</p><div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={()=>setConfirmCategory(false)}>Cancel</Button><Button className="flex-1" onClick={()=>handleSave(true)}>Confirm change</Button></div></div>}
         <DialogFooter className="app-dialog-actions">
           <Button className="h-11 w-full rounded-xl text-sm font-semibold" onClick={handleSave} disabled={saving || !form.name.trim()}>
-            {saving ? 'Saving...' : isEditing ? (isDebt ? 'Update Debt' : 'Update Rule') : (isDebt ? 'Create debt' : 'Create rule')}
+            {saving ? 'Saving...' : isEditing ? 'Save changes' : (isDebt ? 'Create debt' : 'Create rule')}
           </Button>
         </DialogFooter>
       </DialogContent>
