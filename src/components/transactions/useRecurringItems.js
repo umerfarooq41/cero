@@ -89,6 +89,9 @@ export default function useRecurringItems({
 
             return {
               ...rule,
+              amount: normalizeRuleType(rule.type)==="transfer" && (rule.payment_mode||"fixed")==="fixed" && totalDebt>0
+                ? Math.round(100*Math.max(0,postedOccurrences>=Number(rule.duration_count||Infinity)-1?totalDebt-paidTotal:Math.min(Number(rule.amount||0),totalDebt-paidTotal)))/100
+                : rule.amount,
               next_due_date:
                 normalizeRuleType(rule.type) === "transfer" &&
                 (rule.payment_mode || "fixed") === "fixed"
