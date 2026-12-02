@@ -1,3 +1,4 @@
+import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import EditorTypeTabs from '@/components/shared/EditorTypeTabs';
 import FinancialSummaryMetrics from '@/components/shared/FinancialSummaryMetrics';
@@ -30,6 +31,9 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
   const [desktopTab,setDesktopTab] = useState('active');
   const [desktopSelected,setDesktopSelected] = useState(null);
   const queryClient = useQueryClient();
+  const navigate=useNavigate();
+  const location=useLocation();
+  const launchGoalPayment=(goal,type)=>{setWithdrawGoal(null);navigate('/add-transaction',{state:{backgroundLocation:location,returnToOrigin:true,goalFunding:{id:goal.id,accountId:goal.to_account_id,type}}});};
   const formatCurrency = useCurrencyFormatter();
   const { session } = useAuth();
   const userId = session?.user?.id;
@@ -294,10 +298,14 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
       </AlertDialog>
       <AlertDialog open={Boolean(withdrawGoal)} onOpenChange={open=>{if(!open&&!withdrawLock.current)setWithdrawGoal(null);}}>
         <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>Use savings</AlertDialogTitle><AlertDialogDescription>Transfer savings back to your original checking account. Your goal remains completed.</AlertDialogDescription></AlertDialogHeader>
-          <p className="text-sm">Available savings: {formatCurrency(withdrawable(withdrawGoal))}</p>
-          <label className="text-sm">Amount<input className="block w-full rounded-md border bg-background p-2 mt-1" type="text" inputMode="decimal" value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)} disabled={withdrawing}/></label>
-          <AlertDialogFooter><AlertDialogCancel disabled={withdrawing}>Cancel</AlertDialogCancel><AlertDialogAction disabled={withdrawing||!validWithdrawal} onClick={e=>{e.preventDefault();handleWithdrawal();}}>{withdrawing?'Transferring…':'Transfer savings'}</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogHeader><AlertDialogTitle>Use savings</AlertDialogTitle><AlertDialogDescription>Choose how to use funds from {withdrawGoal?.name}. Your goal remains completed.</AlertDialogDescription></AlertDialogHeader>
+          <p className="text-sm">Maximum available: {formatCurrency(withdrawable(withdrawGoal))}</p>
+          <div className="grid gap-2">
+            <Button variant="outline" disabled={!withdrawable(withdrawGoal)} onClick={()=>launchGoalPayment(withdrawGoal,'expense')}>Pay an expense</Button>
+            <Button variant="outline" disabled={!withdrawable(withdrawGoal)} onClick={()=>launchGoalPayment(withdrawGoal,'transfer')}>Repay debt or transfer funds</Button>
+            <Button variant="outline" onClick={()=>{const goal=withdrawGoal;setWithdrawGoal(null);openLink(goal);}}>Link existing transaction</Button>
+          </div>
+          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       <AlertDialog open={Boolean(increaseGoal)} onOpenChange={open=>{if(!open&&!increasing)setIncreaseGoal(null);}}>
