@@ -131,7 +131,15 @@ export default function ManageRecurringPanel({embedded=false,request=null}) {
 
     try {
       if (editingRule?.id) {
-        await recurringTransactionsApi.update(editingRule.id, rulePayload);
+        if (editingRule.completed_at && normalizeRuleType(editingRule.type) === 'transfer' && rulePayload.category_id && rulePayload.category_id !== editingRule.category_id) {
+          const { category_id, ...metadata } = rulePayload;
+          const { error } = await supabase.rpc('cero_reassign_completed_debt_category', { p_rule_id: editingRule.id, p_category_id: category_id });
+          if (error) throw error;
+          await recurringTransactionsApi.update(editingRule.id, metadata);
+          await queryClient.invalidateQueries();
+        } else {
+          await recurringTransactionsApi.update(editingRule.id, rulePayload);
+        }
         toast.success('Recurring rule updated');
       } else if (rulePayload.type === 'transfer') {
         const { error } = await supabase.rpc('cero_create_debt_rule', {
