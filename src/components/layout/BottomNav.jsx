@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   CalendarCheck,
@@ -79,18 +79,30 @@ export default function BottomNav() {
   const location = useLocation();
   const navigate=useNavigate();
   const [menu,setMenu]=useState(false);
+  const [favoritesOpen,setFavoritesOpen]=useState(false);
+  const choices=[['Accounts','/accounts'],['Plan','/plan'],['Transactions','/transactions'],['Dashboard','/'],['Recurring','/settings/recurring'],['Goals','/settings/goals'],['Payees','/settings/payees'],['Institutions','/settings/institutions'],['Settings','/settings']];
+  const [favorites,setFavorites]=useState(()=>{try{return JSON.parse(localStorage.getItem('cero:favorites'))||['/accounts','/settings/recurring','/settings/goals'];}catch{return ['/accounts'];}});
+  const [editing,setEditing]=useState(false);
+  const timer=useRef(null), origin=useRef(null), held=useRef(false);
+  const cancel=()=>{clearTimeout(timer.current);timer.current=null;};
+  useEffect(()=>()=>clearTimeout(timer.current),[]);
+  useEffect(()=>{setFavoritesOpen(false);setMenu(false);},[location.pathname]);
+  const toggleFavorite=path=>setFavorites(old=>{const next=old.includes(path)?old.filter(p=>p!==path):[...old,path];try{localStorage.setItem('cero:favorites',JSON.stringify(next));}catch{}return next;});
+  const start=e=>{if(e.button!==0)return;held.current=false;origin.current=[e.clientX,e.clientY];cancel();timer.current=setTimeout(()=>{held.current=true;setMenu(false);setEditing(false);setFavoritesOpen(true);},450);};
+  const move=e=>{if(origin.current&&Math.hypot(e.clientX-origin.current[0],e.clientY-origin.current[1])>10)cancel();};
   const transaction=()=>navigate('/add-transaction',{state:{backgroundLocation:location,returnToOrigin:true}});
   const add=()=>{const p=location.pathname;if(p==='/settings'){setMenu(x=>!x);return;}if(p==='/accounts'){navigate('/add-account',{state:{backgroundLocation:location}});return;}if(p==='/'||p==='/transactions'){transaction();return;}window.dispatchEvent(new CustomEvent('cero:context-add'));};
 
   return (
     <>
       <BottomNavStyles />
+      {favoritesOpen&&<div role="dialog" aria-label="Quick navigation" className="fixed inset-0 z-[60]"><button type="button" aria-label="Close quick navigation" className="absolute inset-0 bg-black/30" onClick={()=>setFavoritesOpen(false)}/><div className="absolute inset-x-3 bottom-[var(--app-bottom-nav-height)] max-h-[65vh] overflow-y-auto rounded-xl border border-border bg-popover p-3 shadow-lg"><h2 className="px-2 py-2 font-semibold">Quick navigation</h2>{(editing?choices:favorites.map(path=>choices.find(c=>c[1]===path)).filter(Boolean)).map(([label,path])=><button key={path} type="button" className="block w-full rounded-md px-2 py-2 text-left hover:bg-muted" onClick={()=>{if(editing)toggleFavorite(path);else{setFavoritesOpen(false);navigate(path);}}}>{editing?(favorites.includes(path)?'✓ ':'○ '):''}{label}</button>)}<button type="button" className="w-full border-t border-border px-2 py-2 text-left text-sm text-primary" onClick={()=>setEditing(v=>!v)}>{editing?'Done':'Customize favorites'}</button></div></div>}
       {menu&&location.pathname==='/settings'&&<div className="fixed inset-0 z-[60] md:hidden"><button type="button" aria-label="Close create menu" className="absolute inset-0 bg-black/30" onClick={()=>setMenu(false)}/><div className="absolute inset-x-3 bottom-[var(--app-bottom-nav-height)] rounded-xl border border-border bg-popover p-3 shadow-lg"><h2 className="px-2 py-2 font-semibold">Create new</h2>{[['Add transaction','/add-transaction'],['Add account','/add-account'],['Add category or group','/plan'],['Add payee','/settings/payees'],['Add institution','/settings/institutions'],['Add recurring rule','/settings/recurring'],['Add goal','/settings/goals']].map(([label,path])=><button key={path} type="button" className="block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-muted" onClick={()=>{setMenu(false);if(path==='/add-transaction')transaction();else if(path==='/add-account')navigate(path,{state:{backgroundLocation:location}});else navigate(path,{state:{contextCreate:true}});}}>{label}</button>)}</div></div>}
 
       <nav className="app-bottom-nav fixed inset-x-0 bottom-0 z-50 md:hidden">
         <div className="mx-auto grid h-full w-full max-w-3xl grid-cols-5">
           {[...navItems.slice(0,2),{path:'/add-transaction',label:'Add',icon:Plus,action:true},...navItems.slice(2)].map((item) => {
-            if(item.action)return <button type="button" key={item.path} onClick={add} aria-label="Add" className="flex flex-col items-center justify-center gap-1"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Plus className="size-6"/></span><span className="text-[10px] font-medium text-primary">Add</span></button>;
+            if(item.action)return <button type="button" key={item.path} onPointerDown={start} onPointerMove={move} onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel} onContextMenu={e=>{e.preventDefault();cancel();held.current=true;setFavoritesOpen(true);}} onClick={()=>{if(held.current){held.current=false;return;}add();}} aria-label="Add" aria-description="Long press for quick navigation" className="flex flex-col items-center justify-center gap-1"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Plus className="size-6"/></span><span className="text-[10px] font-medium text-primary">Add</span></button>;
             const isActive = isNavItemActive(location.pathname, item);
             const Icon = item.icon;
 
