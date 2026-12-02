@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { COLORS, emptyGoalForm, isCheckingAccount, isSavingsAccount, getAccountLabel } from './goalPanelHelpers';
 
 export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, saveError, saving, accounts = [], categories = [], allTransactions = [], formatCurrency = String, completionDate }) {
-  const completed = Boolean(editingGoal?.id) && Number(editingGoal.target_amount) > 0 && Number(editingGoal.current_amount) >= Number(editingGoal.target_amount);
+  const completed = Boolean(editingGoal?.id) && Number(editingGoal.target_amount) > 0 && Number(editingGoal.funded_amount ?? editingGoal.current_amount) >= Number(editingGoal.target_amount);
   const nameRef = useRef(null);
   const [form, setForm] = useState(emptyGoalForm);
 
@@ -166,7 +166,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           </div>
 
           <EditorChoice label="Savings category" value={form.category_id || 'none'} onChange={v=>updateForm('category_id',v)} items={categories} placeholder="Select savings category"/>
-          {completed ? <div className="space-y-2 py-3 text-sm"><p className="font-semibold text-emerald-600">Goal achieved</p>{[['Target',formatCurrency(editingGoal.target_amount)],['Saved',formatCurrency(editingGoal.current_amount)],['Completed',completionDate || editingGoal.completed_at?.slice(0,10) || '—']].map(([label,value])=><div key={label} className="flex justify-between gap-3"><span className="text-muted-foreground">{label}</span><span>{value}</span></div>)}</div> : <>
+          {completed ? <div className="space-y-2 py-3 text-sm"><p className="font-semibold text-emerald-600">Goal achieved</p>{[['Target',formatCurrency(editingGoal.target_amount)],['Lifetime funded',formatCurrency(editingGoal.funded_amount ?? editingGoal.current_amount)],['Available savings',formatCurrency(editingGoal.current_amount)],['Completed',completionDate || editingGoal.completed_at?.slice(0,10) || '—']].map(([label,value])=><div key={label} className="flex justify-between gap-3"><span className="text-muted-foreground">{label}</span><span>{value}</span></div>)}</div> : <>
           <div className="grid gap-1">
             <div className="space-y-1.5">
               <EditorAmount label="Target amount" value={form.target_amount} onChange={value=>updateForm('target_amount',value)} disabled={fixedScheduleLocked}/>
@@ -221,7 +221,7 @@ export default function GoalDialog({ open, onOpenChange, editingGoal, onSave, sa
           </div>
 
           </>}
-          {completed && <details className="py-2 border-t border-border"><summary className="cursor-pointer text-sm font-medium">Contribution history</summary>{allTransactions.filter(tx => (tx.savings_goal_id || tx.goal_id) === editingGoal.id && tx.type === "transfer").sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(tx=><div key={tx.id} className="flex justify-between gap-3 py-2 text-sm"><span>{tx.date || "—"}</span><span>{formatCurrency(tx.amount)}</span></div>)}</details>}
+          {completed && <details className="py-2 border-t border-border"><summary className="cursor-pointer text-sm font-medium">Contribution history</summary>{allTransactions.filter(tx => (tx.savings_goal_id || tx.goal_id) === editingGoal.id && tx.type === "transfer" && tx.source_type !== "goal_withdrawal" && !/^use .* funds$/i.test(tx.note || "")).sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(tx=><div key={tx.id} className="flex justify-between gap-3 py-2 text-sm"><span>{tx.date || "—"}</span><span>{formatCurrency(tx.amount)}</span></div>)}</details>}
           <EditorPalette label="Goal color" colors={COLORS} color={form.color_key} onColor={v=>updateForm('color_key',v)} icon={form.icon_key} onIcon={v=>updateForm('icon_key',v)}/>
 
           <div className="space-y-1.5">
