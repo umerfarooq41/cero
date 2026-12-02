@@ -17,7 +17,7 @@ import { todayIsoDate } from '@/lib/goals';
 import { savingsGoalsApi } from '@/lib/budgetData';
 import { getGoalRemaining, getGoalProgress, sortGoalsByPriority } from '@/lib/goals';
 import { useCurrencyFormatter } from '@/hooks/useCurrency';
-import { useAccounts, useAllTransactions } from '@/hooks/useBudgetData';
+import { useAccounts, useAllTransactions, useCategories } from '@/hooks/useBudgetData';
 import { useAuth } from '@/lib/AuthContext';
 import { cn } from '@/lib/utils';
 import { sumPostedGoalTransactionsByGoal, getGoalCompletionDates } from './goalPanelHelpers';
@@ -32,6 +32,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
   const formatCurrency = useCurrencyFormatter();
   const { session } = useAuth();
   const userId = session?.user?.id;
+  const { data: categories = [] } = useCategories();
   const { data: accounts = [] } = useAccounts();
   const { data: allTransactions = [] } = useAllTransactions();
 
@@ -112,7 +113,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
     try {
       if (editingGoal?.id) {
         if (getGoalRemaining(editingGoal) <= 0) {
-          await savingsGoalsApi.update(editingGoal.id, { name: payload.name, icon_key: payload.icon_key, color_key: payload.color_key, note: payload.note });
+          await savingsGoalsApi.update(editingGoal.id, { name: payload.name, icon_key: payload.icon_key, color_key: payload.color_key, note: payload.note, category_id: payload.category_id });
           toast.success('Completed goal updated');
         } else {
         const postedTotal = Number(postedGoalTotals[editingGoal.id] || 0);
@@ -261,6 +262,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
         saveError={goalSaveError}
         saving={saving}
         accounts={accounts}
+        categories={categories.filter(c=>String(c.type).toLowerCase()==='savings'&&!c.is_group&&!c.is_archived)}
       />
 
       <GoalActionSheet
