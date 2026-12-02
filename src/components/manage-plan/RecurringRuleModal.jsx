@@ -152,7 +152,12 @@ export default function RecurringRuleModal({
     }
 
     if (isCompletedDebt) {
-      await onSave({ name: form.name.trim(), icon: form.icon, color: form.color, note: form.note.trim() || null });
+      const changed = form.category_id !== (editingRule.category_id || 'none');
+      if (changed && !filteredCategories.some(category => category.id === form.category_id)) {
+        toast.error('Select a debt category'); return;
+      }
+      if (changed && !window.confirm('Change the category of all linked historical debt payments? Amounts and balances will remain unchanged.')) return;
+      await onSave({ name: form.name.trim(), icon: form.icon, color: form.color, note: form.note.trim() || null, ...(changed ? { category_id: form.category_id } : {}) });
       return;
     }
 
@@ -394,8 +399,9 @@ export default function RecurringRuleModal({
 
           {isCompletedDebt && <div className="space-y-2 py-3 text-sm">
             <p className="font-semibold text-emerald-600">Paid in full</p>
+            <EditorChoice label="Category" value={form.category_id} onChange={value=>updateForm('category_id',value)} items={filteredCategories} placeholder="Select category"/>
             {[
-              ['Category', categories.find(category => category.id === editingRule.category_id)?.name || '—'],
+
               ['Total debt', formatCurrency ? formatCurrency(debtTotal) : debtTotal],
               ['Paid', formatCurrency ? formatCurrency(paidDebtAmount) : paidDebtAmount],
               ['Installments', postedInstallments + ' of ' + debtInstallments],
