@@ -320,7 +320,7 @@ export const recurringTransactionsApi = {
 };
 
 const SAVINGS_GOAL_SAVE_FIELDS = new Set([
-  "name", "target_amount", "starting_amount", "current_amount",
+  "name", "category_id", "target_amount", "starting_amount", "current_amount",
   "target_date", "duration_count", "duration_unit", "frequency",
   "start_date", "contribution_mode", "from_account_id", "to_account_id",
   "icon_key", "color_key", "note", "is_archived", "archived_at",
