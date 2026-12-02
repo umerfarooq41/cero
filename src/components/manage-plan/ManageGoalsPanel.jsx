@@ -205,24 +205,8 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
     try{const {error}=await supabase.rpc('cero_post_goal_funded_debt',{p_goal_id:debtGoal.id,p_recurring_transaction_id:chosenDebt.id,p_amount:Number(debtAmount),p_transaction_date:todayIsoDate(),p_posted_for_date:chosenDebt.next_due_date||todayIsoDate(),p_note:null});if(error)throw error;await queryClient.invalidateQueries();setDebtGoal(null);toast.success('Debt payment recorded');}catch(error){toast.error(error.message||'Could not post debt payment');}finally{debtLock.current=false;setDebtBusy(false);}
   };
   const [withdrawGoal,setWithdrawGoal]=useState(null);
-  const [withdrawAmount,setWithdrawAmount]=useState('');
-  const [withdrawing,setWithdrawing]=useState(false);
-  const withdrawLock=useRef(false);
-  const openWithdrawal=goal=>{setWithdrawAmount('');setWithdrawGoal(goal);};
+  const openWithdrawal=goal=>{setWithdrawGoal(goal);};
   const withdrawable=goal=>Math.max(0,Math.min(Number(goal?.current_amount||0),Number(accounts.find(a=>a.id===goal?.to_account_id)?.balance||0)));
-  const validWithdrawal=Boolean(withdrawGoal)&&/^\d+(\.\d{1,2})?$/.test(withdrawAmount)&&Number(withdrawAmount)>0&&Number(withdrawAmount)<=withdrawable(withdrawGoal);
-  const handleWithdrawal=async()=>{
-    if(withdrawLock.current||!validWithdrawal)return;
-    withdrawLock.current=true;setWithdrawing(true);
-    try{
-      await savingsGoalsApi.useSavings(withdrawGoal.id,Number(withdrawAmount),todayIsoDate());
-      invalidateGoalContributionQueries(queryClient);
-      await queryClient.invalidateQueries();
-      refresh();setWithdrawGoal(null);
-      toast.success('Savings transferred to checking account');
-    }catch(error){toast.error(error.message||'Could not transfer savings');}
-    finally{withdrawLock.current=false;setWithdrawing(false);}
-  };
   const [increaseGoal,setIncreaseGoal]=useState(null);
   const [newTarget,setNewTarget]=useState('');
   const [increasing,setIncreasing]=useState(false);
@@ -312,7 +296,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
           <AlertDialogFooter><AlertDialogCancel disabled={linkBusy}>Close</AlertDialogCancel></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <AlertDialog open={Boolean(withdrawGoal)} onOpenChange={open=>{if(!open&&!withdrawLock.current)setWithdrawGoal(null);}}>
+      <AlertDialog open={Boolean(withdrawGoal)} onOpenChange={open=>{if(!open)setWithdrawGoal(null);}}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Use savings</AlertDialogTitle><AlertDialogDescription>Choose how to use funds from {withdrawGoal?.name}. Your goal remains completed.</AlertDialogDescription></AlertDialogHeader>
           <p className="text-sm">Maximum available: {formatCurrency(withdrawable(withdrawGoal))}</p>
@@ -338,7 +322,7 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Increase savings target</AlertDialogTitle><AlertDialogDescription>Existing savings remain unchanged. The goal reopens with flexible contributions.</AlertDialogDescription></AlertDialogHeader>
           <label className="text-sm">New target<input className="block w-full rounded-md border bg-background p-2 mt-1" type="text" inputMode="decimal" value={newTarget} onChange={e=>setNewTarget(e.target.value)} disabled={increasing}/></label>
-          <p className="text-sm text-muted-foreground">Already saved: {formatCurrency(increaseGoal?.current_amount||0)}</p>
+          <p className="text-sm text-muted-foreground">Already saved: {formatCurrency(increaseGoal?.funded_amount??increaseGoal?.current_amount??0)}</p>
           <AlertDialogFooter><AlertDialogCancel disabled={increasing}>Cancel</AlertDialogCancel><AlertDialogAction disabled={increasing||!Number.isFinite(Number(newTarget))||Number(newTarget)<=Number(increaseGoal?.funded_amount??increaseGoal?.current_amount??0)} onClick={e=>{e.preventDefault();handleIncrease();}}>{increasing?'Saving…':'Increase target'}</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
