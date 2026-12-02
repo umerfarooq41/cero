@@ -403,6 +403,7 @@ export default function RecurringRuleModal({
               ['Completed', formatRecurringDate(String(editingRule.completed_at).slice(0,10))]
             ].map(([label,value]) => <div key={label} className="flex justify-between gap-3"><span className="text-muted-foreground">{label}</span><span>{value}</span></div>)}
           </div>}
+          {isCompletedDebt && <details className="py-2 border-t border-border"><summary className="cursor-pointer text-sm font-medium">Payment history</summary>{[...postedDebtTransactions].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(tx=><div key={tx.id} className="flex justify-between gap-3 py-2 text-sm"><span>{tx.date || "—"}</span><span>{formatCurrency ? formatCurrency(tx.amount) : tx.amount}</span></div>)}</details>}
           <EditorPalette label="Rule color" colors={COLORS} color={form.color} onColor={v=>updateForm('color',v)} icon={form.icon} onIcon={v=>updateForm('icon',v)}/>
 
           <div className="space-y-1.5">
