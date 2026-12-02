@@ -16,7 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Select } from '@/components/ui/select';
 import { postGoalContribution, invalidateGoalContributionQueries } from '@/lib/goalContributionEffects';
 import { todayIsoDate } from '@/lib/goals';
-import { savingsGoalsApi } from '@/lib/budgetData';
+import { savingsGoalsApi, recurringTransactionsApi } from '@/lib/budgetData';
 import { getGoalRemaining, getGoalProgress, sortGoalsByPriority, attachGoalFundingProgress, isGoalFundUseTransaction } from '@/lib/goals';
 import { useCurrencyFormatter } from '@/hooks/useCurrency';
 import { useAccounts, useAllTransactions, useCategories } from '@/hooks/useBudgetData';
@@ -188,6 +188,22 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
     }catch(error){toast.error(error.message||'Could not update goal funding');}
     finally{linkLock.current=false;setLinkBusy(false);}
   };
+  const {data:debtRules=[]}=useQuery({queryKey:['goal-funded-debt-rules',userId],queryFn:()=>recurringTransactionsApi.list(),enabled:Boolean(userId)});
+  const [debtGoal,setDebtGoal]=useState(null);
+  const [debtRuleId,setDebtRuleId]=useState('');
+  const [debtAmount,setDebtAmount]=useState('');
+  const [debtBusy,setDebtBusy]=useState(false);
+  const debtLock=useRef(false);
+  const eligibleDebts=debtRules.filter(r=>r.type==='transfer'&&r.is_active&&!r.is_archived&&accounts.some(a=>a.id===r.to_account_id&&a.category==='liability'&&!a.is_archived));
+  const chosenDebt=eligibleDebts.find(r=>r.id===debtRuleId);
+  const debtRemaining=r=>r?.total_amount>0?Math.max(0,Number(r.total_amount)-allTransactions.filter(t=>t.recurring_transaction_id===r.id).reduce((n,t)=>n+Number(t.amount||0),0)):Infinity;
+  const chooseDebt=id=>{const r=eligibleDebts.find(x=>x.id===id);setDebtRuleId(id);setDebtAmount(r?String(Math.min(Number(r.amount),debtRemaining(r))):'');};
+  const openDebt=goal=>{setDebtGoal(goal);setWithdrawGoal(null);setDebtRuleId('');setDebtAmount('');};
+  const payDebt=async()=>{
+    if(debtLock.current||!chosenDebt||!debtGoal||!/^\\d+(\\.\\d{1,2})?$/.test(debtAmount)||Number(debtAmount)<=0||Number(debtAmount)>Math.min(withdrawable(debtGoal),debtRemaining(chosenDebt)))return;
+    debtLock.current=true;setDebtBusy(true);
+    try{const {error}=await supabase.rpc('cero_post_goal_funded_debt',{p_goal_id:debtGoal.id,p_recurring_transaction_id:chosenDebt.id,p_amount:Number(debtAmount),p_transaction_date:todayIsoDate(),p_posted_for_date:chosenDebt.next_due_date||todayIsoDate(),p_note:null});if(error)throw error;await queryClient.invalidateQueries();setDebtGoal(null);toast.success('Debt payment recorded');}catch(error){toast.error(error.message||'Could not post debt payment');}finally{debtLock.current=false;setDebtBusy(false);}
+  };
   const [withdrawGoal,setWithdrawGoal]=useState(null);
   const [withdrawAmount,setWithdrawAmount]=useState('');
   const [withdrawing,setWithdrawing]=useState(false);
@@ -302,10 +318,20 @@ export default function ManageGoalsPanel({embedded=false,request=null}) {
           <p className="text-sm">Maximum available: {formatCurrency(withdrawable(withdrawGoal))}</p>
           <div className="grid gap-2">
             <Button variant="outline" disabled={!withdrawable(withdrawGoal)} onClick={()=>launchGoalPayment(withdrawGoal,'expense')}>Pay an expense</Button>
-            <Button variant="outline" disabled={!withdrawable(withdrawGoal)} onClick={()=>launchGoalPayment(withdrawGoal,'transfer')}>Repay debt or transfer funds</Button>
+            <Button variant="outline" disabled={!withdrawable(withdrawGoal)} onClick={()=>launchGoalPayment(withdrawGoal,'transfer')}>Transfer funds</Button>
+            <Button variant="outline" disabled={!withdrawable(withdrawGoal)||!eligibleDebts.length} onClick={()=>openDebt(withdrawGoal)}>Pay scheduled debt</Button>
             <Button variant="outline" onClick={()=>{const goal=withdrawGoal;setWithdrawGoal(null);openLink(goal);}}>Link existing transaction</Button>
           </div>
           <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={Boolean(debtGoal)} onOpenChange={open=>{if(!open&&!debtBusy)setDebtGoal(null);}}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>Pay scheduled debt</AlertDialogTitle><AlertDialogDescription>Pay an installment using {debtGoal?.name} funds.</AlertDialogDescription></AlertDialogHeader>
+          <label className="text-sm">Debt<select className="block w-full rounded-md border bg-background p-2 mt-1" value={debtRuleId} onChange={e=>chooseDebt(e.target.value)} disabled={debtBusy}><option value="">Choose debt</option>{eligibleDebts.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+          <label className="text-sm">Amount<input className="block w-full rounded-md border bg-background p-2 mt-1" inputMode="decimal" value={debtAmount} onChange={e=>setDebtAmount(e.target.value)} disabled={debtBusy||!chosenDebt||(chosenDebt.payment_mode||'fixed')==='fixed'}/></label>
+          <p className="text-sm text-muted-foreground">Available: {formatCurrency(withdrawable(debtGoal))}</p>
+          <AlertDialogFooter><AlertDialogCancel disabled={debtBusy}>Cancel</AlertDialogCancel><AlertDialogAction disabled={debtBusy||!chosenDebt||!Number.isFinite(Number(debtAmount))||Number(debtAmount)<=0||Number(debtAmount)>Math.min(withdrawable(debtGoal),debtRemaining(chosenDebt))} onClick={e=>{e.preventDefault();payDebt();}}>Post payment</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       <AlertDialog open={Boolean(increaseGoal)} onOpenChange={open=>{if(!open&&!increasing)setIncreaseGoal(null);}}>
