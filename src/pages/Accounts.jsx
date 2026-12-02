@@ -10,7 +10,7 @@ import {
   PiggyBank,
   Wallet,
   ChevronDown,
-  Plus,
+
   Settings,
   WifiOff,
   ChevronLeft, ChevronRight, Star, Pencil, Trash2,
@@ -248,7 +248,7 @@ export default function Accounts() {
           <div><p className="text-xs text-muted-foreground">Net worth</p><p className="mt-1 cero-primary-amount">{netWorth < 0 ? '−' : ''}{formatCurrency(Math.abs(netWorth))}</p></div>
           <div className="hidden md:block"><p className="text-xs text-muted-foreground">Total assets</p><p className="mt-1 cero-secondary-amount">{totalAssets < 0 ? '−' : ''}{formatCurrency(Math.abs(totalAssets))}</p></div>
           <div className="hidden md:block"><p className="text-xs text-muted-foreground">Total liabilities</p><p className="mt-1 cero-secondary-amount text-destructive">{formatCurrency(totalLiabilities)}</p></div>
-          <button type="button" onClick={() => navigate('/add-account', {state:{backgroundLocation:location}})} className="cero-add-action cero-desktop-only-action"><Plus size={16}/>Add account</button>
+
         </div>
         <div className="py-2"><div className="flex h-2 overflow-hidden rounded-full bg-muted" role="img" aria-label="Assets and liabilities proportion">{totalAssets + totalLiabilities > 0 && <><div className="bg-emerald-500" style={{width: `${Math.max(0, Math.min(100,totalAssets/(totalAssets+totalLiabilities)*100))}%`}}/><div className="flex-1 bg-destructive"/></>}</div><div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>Assets {totalAssets + totalLiabilities > 0 ? (totalAssets/(totalAssets+totalLiabilities)*100).toFixed(1) : "0.0"}%</span><span>Liabilities {totalAssets + totalLiabilities > 0 ? (totalLiabilities/(totalAssets+totalLiabilities)*100).toFixed(1) : "0.0"}%</span></div></div>
         <div className="grid grid-cols-3 gap-3 border-b border-border py-3">{[["Available",cashAvailable],["Savings",savingsTotal],["Debt",totalLiabilities]].map(([label,value]) => <div key={label} className="min-w-0 text-center"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 cero-secondary-amount">{value < 0 ? "−" : ""}{formatCurrency(Math.abs(value))}</p></div>)}</div>
