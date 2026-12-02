@@ -300,7 +300,7 @@ function AdvancedFilterSheet({
 export default function TransactionHistory({ currentMonth, onMonthChange }) {
   const navigate = useNavigate();
   const location=useLocation();
-  const openEdit=id=>{setSwipedId(null);navigate(`/transactions/${id}/edit`,{state:{backgroundLocation:location}});};
+  const openEdit=id=>{if(!id)return;setSwipedId(null);navigate(`/transactions/${encodeURIComponent(id)}/edit`,{state:{returnToOrigin:true}});};
   const queryClient = useQueryClient();
   const deletionLock = useRef(false);
   const [bulkBusy, setBulkBusy] = useState(false);
