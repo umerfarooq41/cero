@@ -333,6 +333,11 @@ const goalSavePayload = (values) =>
   );
 
 export const savingsGoalsApi = {
+  useSavings: async (id, amount, date) => {
+    const { data, error } = await supabase.rpc('cero_use_goal_savings', { p_goal_id: id, p_amount: amount, p_date: date });
+    logAndThrow('Savings withdrawal error:', error);
+    return data;
+  },
   increaseTarget: async (id, target) => {
     const {data,error}=await supabase.rpc("cero_increase_completed_goal_target",{p_goal_id:id,p_target:target});
     logAndThrow("Savings goal target increase error:",error);
