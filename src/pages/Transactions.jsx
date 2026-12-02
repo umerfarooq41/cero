@@ -47,7 +47,7 @@ export default function Transactions() {
       <main className="cero-page-content mx-auto w-full max-w-7xl px-4 py-3 pb-40 md:pb-8 lg:px-8 lg:py-3">
         <div className="mb-3 flex items-center justify-between gap-2">
           <nav aria-label="Transaction views" className="cero-workplace-tabs flex flex-1 gap-2 md:gap-5">{tabs.map(tab => <WorkspaceTab key={tab.value} active={activeTab === tab.value} onClick={() => handleTabChange(tab.value)}>{tab.label}</WorkspaceTab>)}</nav>
-          {activeTab === 'history' && <button type="button" onClick={() => navigate('/add-transaction', { state: { backgroundLocation: location } })} className="cero-add-action cero-desktop-only-action"><span aria-hidden="true">+</span><span>Add</span></button>}
+
         </div>
 
 
