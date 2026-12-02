@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarCheck, LayoutDashboard, Receipt, Settings, WalletCards } from 'lucide-react';
+import { CalendarCheck, LayoutDashboard, Receipt, Plus, Settings, WalletCards } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { cn } from '@/lib/utils';
 
@@ -19,6 +19,7 @@ export default function DesktopTopNav() {
         <Logo size={40} priority />
         <div className="hidden workspace:block"><div className="text-[22px] font-semibold tracking-tight">Cero</div><div className="text-xs text-muted-foreground">Zero-based budgeting</div></div>
       </Link>
+      <button type="button" aria-label="Add" title="Add (right-click for favorites)" onClick={()=>window.dispatchEvent(new CustomEvent('cero:global-add'))} onContextMenu={e=>{e.preventDefault();window.dispatchEvent(new CustomEvent('cero:quick-nav'));}} className="mx-2 mb-3 flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary text-primary-foreground workspace:mx-3"><Plus className="size-5"/><span className="hidden workspace:inline">Add</span></button>
       <nav aria-label="Main navigation" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-4 workspace:px-3">
         {items.map(([path, label, Icon, matches]) => {
           const active = matches.some(match => pathname === match || (match !== '/' && pathname.startsWith(match + '/')));
