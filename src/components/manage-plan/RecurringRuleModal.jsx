@@ -123,7 +123,7 @@ export default function RecurringRuleModal({
       if (form.type === 'income') return type === 'income';
       if (form.type === 'expense') return type === 'expense';
 
-      return type === 'debt' || type === 'savings';
+      return type === 'debt';
     });
   }, [categories, form.type]);
 
@@ -197,7 +197,7 @@ export default function RecurringRuleModal({
       completed_at: editingRule?.completed_at || null,
       payment_mode: lockedFixedDebt ? 'fixed' : (form.type === 'transfer' ? form.payment_mode : null),
       type: lockedFixedDebt ? 'transfer' : form.type,
-      category_id: form.category_id === 'none' ? null : form.category_id,
+      category_id: filteredCategories.some(category => category.id === form.category_id) ? form.category_id : null,
       account_id: form.account_id === 'none' ? null : form.account_id,
       to_account_id:
         form.type === 'transfer' ? form.to_account_id : null,
@@ -278,16 +278,15 @@ export default function RecurringRuleModal({
               )}
               <div className="grid gap-1">
                 <div className="space-y-1.5">
-                  <EditorInput label="Total debt" icon={RowMoney} value={form.total_amount} onChange={(event) => {
-                    const total = Number(event.target.value || 0);
-                    setForm((current) => ({ ...current, total_amount: event.target.value, amount: Number(current.duration_count) > 0 && total > 0 ? (total / Number(current.duration_count)).toFixed(2) : current.amount }));
-                  }} disabled={hasPostedDebtHistory || isFixedDebtLocked} type="number" min="0" step="0.01" inputMode="decimal" placeholder="0.00" />
+                  <EditorAmount label="Total debt" value={form.total_amount} onChange={(value) => {
+                    const total = Number(value || 0);
+                    setForm((current) => ({ ...current, total_amount: value, amount: Number(current.duration_count) > 0 && total > 0 ? (total / Number(current.duration_count)).toFixed(2) : current.amount }));
+                  }} disabled={hasPostedDebtHistory || isFixedDebtLocked} placeholder="0.00" />
                 </div>
                 <div className="space-y-1.5">
-                  <EditorInput label={hasPostedDebtHistory ? 'Installments left' : 'Installments'} icon={RowMoney}
+                  <EditorAmount label={hasPostedDebtHistory ? 'Installments left' : 'Installments'} integer
                     value={hasPostedDebtHistory ? Math.max(0, debtInstallments - postedInstallments) : form.duration_count}
-                    onChange={(event) => {
-                      const raw = event.target.value;
+                    onChange={(raw) => {
                       if (raw === '') {
                         setForm((current) => ({ ...current, duration_count: '' }));
                         return;
@@ -302,10 +301,6 @@ export default function RecurringRuleModal({
                       }));
                     }}
                     disabled={isFixedDebtLocked}
-                    type="number"
-                    min="1"
-                    step="1"
-                    inputMode="numeric"
                     placeholder="Enter number"
                   />
                 </div>
