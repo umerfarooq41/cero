@@ -96,6 +96,7 @@ export function isGoalFundUseTransaction(transaction) {
   const note = String(transaction?.note || '').trim().toLowerCase();
 
   return (
+    Boolean(transaction?.funded_by_goal_id) ||
     transaction?.source_type === 'goal_withdrawal' ||
     (note.startsWith('use ') && note.endsWith(' funds'))
   );
@@ -103,7 +104,7 @@ export function isGoalFundUseTransaction(transaction) {
 
 export function getFundedDebtPaymentTotal(transactions = []) {
   return transactions.reduce((sum, transaction) => {
-    if (!isGoalFundUseTransaction(transaction) || !transaction.recurring_transaction_id) return sum;
+    if (transaction.type !== 'transfer' || !isGoalFundUseTransaction(transaction) || !transaction.recurring_transaction_id) return sum;
 
     return sum + getTransactionAmount(transaction);
   }, 0);
@@ -332,7 +333,7 @@ export function getTrackedForCategory({ transactions = [], categoryId }) {
       // Goal-fund use is funded by money saved earlier. It should show as
       // tracked debt activity, but it should not become a new current-month
       // assignment in Left to Allocate.
-      if (isGoalFundUseTransaction(transaction)) return true;
+      if (isGoalFundUseTransaction(transaction)) return !transaction.recurring_transaction_id;
 
       return !isSourceLinkedTransaction(transaction);
     })
