@@ -348,7 +348,7 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
           color: goal.color_key || '#276FE4',
           sourceType: 'goal',
           sourceId: goal.id,
-          categoryId: null,
+          categoryId: goal.category_id || null,
           suggestedAmount: Number(monthlyRequired || 0),
           isGenerated,
           description: getGoalPlanDescription(goal),
@@ -492,10 +492,10 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
   // allocation/source independently; the category is a view, not a new allocation.
   const groupedRules = new Map();
   const groupedKeys = new Set();
-  if (unified && ['income','expense'].includes(activeType)) {
+  if (unified) {
     const rows = rowsByType[activeType];
     const categoryKeys = new Set(rows.filter(row=>row.sourceType==='category').map(row=>row.categoryId));
-    rows.filter(row=>row.sourceType==='recurring' && row.categoryId && categoryKeys.has(row.categoryId)).forEach(row=>{
+    rows.filter(row=>['recurring','goal'].includes(row.sourceType) && row.categoryId && categoryKeys.has(row.categoryId)).forEach(row=>{
       const list=groupedRules.get(row.categoryId)||[];
       list.push(row);
       groupedRules.set(row.categoryId,list);
@@ -525,7 +525,7 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
     const summaryPlanned = selected ? plannedFor(selected) : sumType(activeType);
     const summaryTracked = selected ? trackedFor(selected) : visibleRows.reduce((sum,row)=>sum+trackedFor(row),0);
     const selectedRules=rulesFor(selected);
-    const defaultAllocationLabel=activeType==='income'?'Additional income':'Flexible allocation';
+    const defaultAllocationLabel=activeType==='income'?'Additional income':activeType==='debt'?'Additional debt':activeType==='savings'?'Additional savings':'Flexible allocation';
     const allocationLabel=categories.find(c=>c.id===selected?.categoryId)?.allocation_label||defaultAllocationLabel;
     const editingLabel=labelEdit?.id===selected?.categoryId;
     const editSelected = () => requestEditor(selected.sourceType==='goal'?'goal':selected.sourceType==='recurring'?'recurring':'category',selected);
@@ -542,8 +542,8 @@ export default function MonthlyPlanPanel({ currentMonth, onMonthChange, unified 
         {selected?<div className="cero-plan-tracked-progress h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Tracked share" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100,Math.max(0,summaryPlanned>0?Math.round(summaryTracked/summaryPlanned*100):summaryTracked>0?100:0))}><div className="h-full rounded-full bg-primary" style={{width:Math.min(100,Math.max(0,summaryPlanned>0?summaryTracked/summaryPlanned*100:summaryTracked>0?100:0))+'%'}}/></div>: [['Budget funding',unifiedTotals.budgetFunding],['Left to allocate',unifiedTotals.leftToAllocate]].map(([label,value])=><div key={label} className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{label}</span><span className="tabular-nums">{formatCurrency(value)}</span></div>)}
       </section>
       {selectedRules.length>0&&<section className="space-y-2 border-t border-border/60 pt-2">
-        <h3 className="text-xs font-medium text-muted-foreground">{activeType==='income'?'Recurring income':'Recurring'}</h3>
-        {selectedRules.map(rule=>{const planned=Number(values[rule.key]||0),tracked=rawTrackedFor(rule),complete=planned>0&&Math.abs(tracked-planned)<0.005;return <div key={rule.key} className="flex items-center gap-2 text-sm"><Repeat className="size-3.5 shrink-0 text-muted-foreground"/><span className="min-w-0 flex-1 break-words">{rule.name}</span>{complete&&<CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" aria-label={activeType==='income'?'Received':'Paid'}/>}<span className="shrink-0 tabular-nums text-right">{!complete&&tracked!==0&&<span className="text-muted-foreground">{formatCurrency(tracked)} / </span>}{formatCurrency(planned)}</span></div>})}
+        <h3 className="text-xs font-medium text-muted-foreground">{activeType==='income'?'Recurring income':activeType==='debt'?'Recurring debt':activeType==='savings'?'Savings goals':'Recurring'}</h3>
+        {selectedRules.map(rule=>{const planned=Number(values[rule.key]||0),tracked=rawTrackedFor(rule),complete=planned>0&&Math.abs(tracked-planned)<0.005;return <div key={rule.key} className="flex items-center gap-2 text-sm">{rule.sourceType==='goal'?<Target className="size-3.5 shrink-0 text-muted-foreground"/>:<Repeat className="size-3.5 shrink-0 text-muted-foreground"/>}<button type="button" disabled={!canWrite} onClick={()=>requestEditor(rule.sourceType==='goal'?'goal':'recurring',rule)} className="min-w-0 flex-1 break-words text-left hover:text-primary">{rule.name}</button>{complete&&<CheckCircle2 className="size-3.5 shrink-0 text-emerald-500" aria-label={activeType==='income'?'Received':'Paid'}/>}<span className="shrink-0 tabular-nums text-right">{!complete&&tracked!==0&&<span className="text-muted-foreground">{formatCurrency(tracked)} / </span>}{formatCurrency(planned)}</span></div>})}
         {selectedRules.length>1&&<div className="flex justify-between gap-2 text-xs font-medium"><span>Total fixed</span><span className="tabular-nums">{formatCurrency(fixedFor(selected))}</span></div>}
         <div className="flex items-center gap-2 border-t border-border/60 pt-2"><div className="min-w-0 flex-1"><div className="flex items-center gap-1"><span className="min-w-0 break-words text-sm font-medium">{allocationLabel}</span><button type="button" className="shrink-0 p-1 text-muted-foreground hover:text-primary" aria-label="Rename allocation label" disabled={!canWrite||labelSaving} onClick={()=>setLabelEdit({id:selected.categoryId,text:categories.find(c=>c.id===selected.categoryId)?.allocation_label||''})}><Pencil className="size-3"/></button></div><p className="text-xs text-muted-foreground">{formatCurrency(rawTrackedFor(selected))} {activeType==='income'?'received':'tracked'}</p></div><button type="button" aria-label={allocationLabel+' amount'} disabled={!canWrite} className={cn("cero-mobile-plan-amount shrink-0 min-h-10 px-2 text-right tabular-nums",keypad?.key===selected.key&&"text-primary font-semibold")} onClick={()=>{setFlexibleDraft(null);setKeypad({key:selected.key,text:String(values[selected.key]??0),fresh:true,flexible:true,label:allocationLabel});}}>{formatCurrency(Number(values[selected.key]??0))}</button><Input aria-label={allocationLabel+' amount'} className="hidden workspace:block cero-flexible-amount shrink-0 w-24 h-8 text-right tabular-nums" type="number" min="0" step="0.01" inputMode="decimal" disabled={!canWrite} value={flexibleDraft?.key===selected.key?flexibleDraft.text:Number(values[selected.key]??0).toFixed(2)} onFocus={e=>{setFlexibleDraft({key:selected.key,text:String(values[selected.key]??0)});e.target.select();}} onChange={e=>{const text=e.target.value;setFlexibleDraft({key:selected.key,text});setValue(selected.key,Math.max(0,Number(text)||0));}} onBlur={()=>setFlexibleDraft(null)}/></div>
         {editingLabel&&<div className="space-y-2" onClick={e=>e.stopPropagation()}><Input aria-label="Allocation label" placeholder={defaultAllocationLabel} maxLength={60} value={labelEdit.text} disabled={labelSaving} onChange={e=>setLabelEdit({...labelEdit,text:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();saveAllocationLabel(selected.categoryId,labelEdit.text);}}}/>{labelError&&<p role="alert" className="text-xs text-destructive">{labelError}</p>}<div className="flex flex-wrap justify-end gap-1"><Button type="button" variant="ghost" size="sm" disabled={labelSaving} onClick={()=>saveAllocationLabel(selected.categoryId,'')}>Reset name</Button><Button type="button" variant="ghost" size="sm" disabled={labelSaving} onClick={()=>setLabelEdit(null)}>Cancel</Button><Button type="button" size="sm" onClick={()=>saveAllocationLabel(selected.categoryId,labelEdit.text)} disabled={labelSaving||!canWrite}>{labelSaving?'Saving…':'Save name'}</Button></div></div>}
