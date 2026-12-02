@@ -300,7 +300,7 @@ export default function AddTransaction() {
       if (existingTransaction.recurring_transaction_id) {
         const { data } = await supabase.from('recurring_transactions')
           .select('payment_mode,type').eq('id', existingTransaction.recurring_transaction_id).maybeSingle();
-        if (active) setLinkedFixed(data?.type === 'transfer' && (data?.payment_mode || 'fixed') === 'fixed');
+        if (active) setLinkedFixed(false);
       } else if (existingTransaction.savings_goal_id) {
         const { data } = await supabase.from('savings_goals')
           .select('contribution_mode').eq('id', existingTransaction.savings_goal_id).maybeSingle();
