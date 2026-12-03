@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Brush, Calculator, CircleDollarSign, Download, Upload, Fingerprint, Globe, LogOut, Palette, ShieldCheck, Trash2, User, Landmark, ChevronRight, Repeat, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
+import useBalancePrivacy from '@/hooks/useBalancePrivacy';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -20,6 +21,7 @@ import { IconTile, SettingsSection, SettingRow, SegmentedOption, ThemeStyleSwatc
 
 export default function Settings() {
   const scope = usePageEntrance();
+  const [hideBalances, setHideBalances] = useBalancePrivacy();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -495,6 +497,13 @@ export default function Settings() {
             description="Display amounts without decimals when off."
           >
             <Switch checked={showDecimals} onCheckedChange={setShowDecimals} />
+          </SettingRow>
+        </SettingsSection>
+
+        <SettingsSection title="Privacy">
+          <SettingRow icon={ShieldCheck} label="Hide balances"
+            description="Mask account balances and net worth in this browser. Transactions and spending stay visible.">
+            <Switch aria-label="Hide balances" checked={hideBalances} onCheckedChange={setHideBalances} />
           </SettingRow>
         </SettingsSection>
 

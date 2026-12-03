@@ -1,6 +1,9 @@
 import { Area, AreaChart, Line, ComposedChart, ResponsiveContainer, XAxis, YAxis, Tooltip, ReferenceDot } from 'recharts';
 import useChartScrub from '@/hooks/useChartScrub';
 import AllocationStatus from '@/components/shared/AllocationStatus';
+import CurrencyAmount from '@/components/shared/CurrencyAmount';
+import useBalancePrivacy from '@/hooks/useBalancePrivacy';
+import { useCurrency } from '@/hooks/useCurrency';
 
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -244,6 +247,8 @@ function ScheduledGoalsPreview({ goals, accounts, formatCurrency }) {
   </Section>;
 }
 export default function DashboardOverview({ currentMonth, allocations = [], budget = {}, transactions = [], allTransactions = [], categories = [], accounts = [], recurringTransactions = [], goals = [], savingsGoals = [], formatCurrency }) {
+  const [hideBalances] = useBalancePrivacy();
+  const currency = useCurrency();
   const { activeRecurring } = useRecurringItems({recurringTransactions,accounts,allocations,monthTransactions:transactions,allTransactions});
   const { activeGoals } = useGoalItems({ savingsGoals, allocations, currentMonth, monthTransactions: transactions, allTransactions, accounts, categories });
   const today = todayIsoDate();
@@ -269,7 +274,7 @@ export default function DashboardOverview({ currentMonth, allocations = [], budg
           {accounts.length ? <dl className="divide-y divide-border/40">{[
             ['Total assets', accounts.filter(a=>a.category==='asset').reduce((sum,a)=>sum+num(a.balance),0)],
             ['Outstanding liabilities', accounts.filter(a=>a.category==='liability').reduce((sum,a)=>sum+Math.abs(num(a.balance)),0)],
-          ].map(([label,value])=><div key={label} className="flex items-center justify-between gap-3 py-3 text-sm"><dt>{label}</dt><dd><Money value={value} formatCurrency={formatCurrency}/></dd></div>)}</dl>:<p className="text-sm text-muted-foreground">No accounts yet.</p>}
+          ].map(([label,value])=><div key={label} className="flex items-center justify-between gap-3 py-3 text-sm"><dt>{label}</dt><dd>{hideBalances ? <CurrencyAmount currency={currency} masked /> : <Money value={value} formatCurrency={formatCurrency}/>}</dd></div>)}</dl>:<p className="text-sm text-muted-foreground">No accounts yet.</p>}
         </Section></div>
       </div>
     </div>

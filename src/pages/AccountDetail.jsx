@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import MaskableCurrencyAmount from '@/components/shared/CurrencyAmount';
+import BalanceVisibilityToggle from '@/components/shared/BalanceVisibilityToggle';
+import useBalancePrivacy from '@/hooks/useBalancePrivacy';
 import { getAccountType } from '@/lib/accountTypes';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
@@ -121,15 +124,17 @@ function getDerivedStartingBalance({ account, accountId, accountTransactions, ac
   return currentBalance - transactionDelta;
 }
 
-function AccountBalanceHero({ account, startingBalance, balance, isLiability, formatCurrency }) {
+function AccountBalanceHero({ account, startingBalance, balance, isLiability, formatCurrency, currency }) {
+  const [hideBalances] = useBalancePrivacy();
+  const balanceMoney = (amount) => hideBalances ? <MaskableCurrencyAmount currency={currency} masked /> : formatCurrency(amount);
   const typeLabel = getAccountType(account.type,account.category)?.label || 'Account';
   const categoryLabel = account.category || 'asset';
 
   return (
     <section className="animate-child mb-4 overflow-hidden">
       <div className="py-3">
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Current Balance
+        <div className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Current Balance <BalanceVisibilityToggle />
         </div>
 
         <div
@@ -138,8 +143,8 @@ function AccountBalanceHero({ account, startingBalance, balance, isLiability, fo
             isLiability ? 'text-red-600 dark:text-red-400' : 'text-foreground'
           )}
         >
-          {isLiability && <span>-</span>}
-          {formatCurrency(balance)}
+          {!hideBalances && isLiability && <span>-</span>}
+          {balanceMoney(balance)}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:text-sm">
@@ -152,8 +157,8 @@ function AccountBalanceHero({ account, startingBalance, balance, isLiability, fo
           <span className="inline-flex items-center gap-1">
             Starting balance
             <span className="inline-flex items-center gap-0.5 font-semibold text-foreground">
-              {isLiability && <span>-</span>}
-              {formatCurrency(Math.abs(startingBalance))}
+              {!hideBalances && isLiability && <span>-</span>}
+              {balanceMoney(Math.abs(startingBalance))}
             </span>
           </span>
         </div>
@@ -344,6 +349,7 @@ export default function AccountDetail() {
           balance={balance}
           isLiability={isLiability}
           formatCurrency={formatCurrency}
+          currency={currency}
         />
 
         <div className="mb-3 flex items-center justify-between animate-child">
