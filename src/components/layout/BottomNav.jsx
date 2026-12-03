@@ -1,14 +1,26 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   CalendarCheck,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Landmark,
+  Repeat,
+  Settings2,
+  SlidersHorizontal,
+  Star,
+  Target,
+  User,
   LayoutDashboard,
   Receipt,
   Plus,
   WalletCards,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 const navItems = [
   {
@@ -75,36 +87,99 @@ function BottomNavStyles() {
   );
 }
 
+const choices = [
+  ['Accounts', '/accounts', WalletCards],
+  ['Plan', '/plan', CalendarCheck],
+  ['Transactions', '/transactions', Receipt],
+  ['Dashboard', '/', LayoutDashboard],
+  ['Recurring', '/settings/recurring', Repeat],
+  ['Goals', '/settings/goals', Target],
+  ['Payees', '/settings/payees', User],
+  ['Institutions', '/settings/institutions', Landmark],
+  ['Settings', '/settings', Settings2],
+];
+
 export default function BottomNav() {
   const location = useLocation();
   const navigate=useNavigate();
   const [menu,setMenu]=useState(false);
   const [favoritesOpen,setFavoritesOpen]=useState(false);
-  const choices=[['Accounts','/accounts'],['Plan','/plan'],['Transactions','/transactions'],['Dashboard','/'],['Recurring','/settings/recurring'],['Goals','/settings/goals'],['Payees','/settings/payees'],['Institutions','/settings/institutions'],['Settings','/settings']];
-  const [favorites,setFavorites]=useState(()=>{try{return JSON.parse(localStorage.getItem('cero:favorites'))||['/accounts','/settings/recurring','/settings/goals'];}catch{return ['/accounts'];}});
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cero:favorites'));
+      if (Array.isArray(saved)) return [...new Set(saved)].filter(path => choices.some(choice => choice[1] === path));
+    } catch {
+      // Fall back to the defaults when storage is unavailable.
+    }
+    return ['/accounts', '/settings/recurring', '/settings/goals'];
+  });
   const [editing,setEditing]=useState(false);
+  const favoritesTrigger = useRef(null);
   const timer=useRef(null), origin=useRef(null), held=useRef(false);
   const cancel=()=>{clearTimeout(timer.current);timer.current=null;};
   useEffect(()=>()=>clearTimeout(timer.current),[]);
   useEffect(()=>{setFavoritesOpen(false);setMenu(false);},[location.pathname]);
-  const toggleFavorite=path=>setFavorites(old=>{const next=old.includes(path)?old.filter(p=>p!==path):[...old,path];try{localStorage.setItem('cero:favorites',JSON.stringify(next));}catch{}return next;});
-  const reorder=(path,step)=>setFavorites(old=>{const i=old.indexOf(path),j=i+step;if(i<0||j<0||j>=old.length)return old;const next=[...old];[next[i],next[j]]=[next[j],next[i]];try{localStorage.setItem('cero:favorites',JSON.stringify(next));}catch{}return next;});
-  const start=e=>{if(e.button!==0)return;held.current=false;origin.current=[e.clientX,e.clientY];cancel();timer.current=setTimeout(()=>{held.current=true;setMenu(false);setEditing(false);setFavoritesOpen(true);},450);};
+  const toggleFavorite=path=>setFavorites(old=>{const next=old.includes(path)?old.filter(p=>p!==path):[...old,path];try{localStorage.setItem('cero:favorites',JSON.stringify(next));}catch { /* Keep the change in memory if storage is unavailable. */ }return next;});
+  const reorder=(path,step)=>setFavorites(old=>{const i=old.indexOf(path),j=i+step;if(i<0||j<0||j>=old.length)return old;const next=[...old];[next[i],next[j]]=[next[j],next[i]];try{localStorage.setItem('cero:favorites',JSON.stringify(next));}catch { /* Keep the change in memory if storage is unavailable. */ }return next;});
+  const start=e=>{if(e.button!==0)return;held.current=false;favoritesTrigger.current=e.currentTarget;origin.current=[e.clientX,e.clientY];cancel();timer.current=setTimeout(()=>{held.current=true;setMenu(false);setEditing(false);setFavoritesOpen(true);},450);};
   const move=e=>{if(origin.current&&Math.hypot(e.clientX-origin.current[0],e.clientY-origin.current[1])>10)cancel();};
-  const transaction=()=>navigate('/add-transaction',{state:{backgroundLocation:location,returnToOrigin:true}});
-  const add=()=>{const p=location.pathname;if(p==='/settings'){setMenu(x=>!x);return;}if(p==='/accounts'){navigate('/add-account',{state:{backgroundLocation:location}});return;}if(p==='/'||p==='/transactions'){transaction();return;}window.dispatchEvent(new CustomEvent('cero:context-add'));};
+  const transaction=useCallback(()=>navigate('/add-transaction',{state:{backgroundLocation:location,returnToOrigin:true}}),[location,navigate]);
+  const add=useCallback(()=>{const p=location.pathname;if(p==='/settings'){setMenu(x=>!x);return;}if(p==='/accounts'){navigate('/add-account',{state:{backgroundLocation:location}});return;}if(p==='/'||p==='/transactions'){transaction();return;}window.dispatchEvent(new CustomEvent('cero:context-add'));},[location,navigate,transaction]);
 
-  useEffect(()=>{const quick=()=>{setMenu(false);setEditing(false);setFavoritesOpen(true);};const customize=()=>{setMenu(false);setEditing(true);setFavoritesOpen(true);};window.addEventListener('cero:customize-nav',customize);window.addEventListener('cero:global-add',add);window.addEventListener('cero:quick-nav',quick);return()=>{window.removeEventListener('cero:customize-nav',customize);window.removeEventListener('cero:global-add',add);window.removeEventListener('cero:quick-nav',quick);};},[location]);
+  useEffect(()=>{const quick=()=>{favoritesTrigger.current=document.activeElement;setMenu(false);setEditing(false);setFavoritesOpen(true);};const customize=()=>{favoritesTrigger.current=document.activeElement;setMenu(false);setEditing(true);setFavoritesOpen(true);};window.addEventListener('cero:customize-nav',customize);window.addEventListener('cero:global-add',add);window.addEventListener('cero:quick-nav',quick);return()=>{window.removeEventListener('cero:customize-nav',customize);window.removeEventListener('cero:global-add',add);window.removeEventListener('cero:quick-nav',quick);};},[add]);
+  const favoriteChoices = favorites.map(path => choices.find(choice => choice[1] === path)).filter(Boolean);
+  const visibleChoices = editing
+    ? [...favoriteChoices, ...choices.filter(([, path]) => !favorites.includes(path))]
+    : favoriteChoices;
+
   return (
     <>
       <BottomNavStyles />
-      {favoritesOpen&&<div role="dialog" aria-label="Quick navigation" className="fixed inset-0 z-[60]"><button type="button" aria-label="Close quick navigation" className="absolute inset-0 bg-black/30" onClick={()=>setFavoritesOpen(false)}/><div className="absolute inset-x-3 bottom-[var(--app-bottom-nav-height)] md:bottom-auto md:top-24 md:left-20 md:right-auto md:w-72 max-h-[65vh] overflow-y-auto rounded-xl border border-border bg-popover p-3 shadow-lg"><h2 className="px-2 py-2 font-semibold">Quick navigation</h2>{(editing?[...favorites.map(path=>choices.find(c=>c[1]===path)).filter(Boolean),...choices.filter(c=>!favorites.includes(c[1]))]:favorites.map(path=>choices.find(c=>c[1]===path)).filter(Boolean)).map(([label,path])=><div key={path} className="flex items-center gap-1"><button type="button" className="flex-1 rounded-md px-2 py-2 text-left hover:bg-muted" onClick={()=>{if(editing)toggleFavorite(path);else{setFavoritesOpen(false);navigate(path);}}}>{editing?(favorites.includes(path)?'✓ ':'○ '):''}{label}</button>{editing&&favorites.includes(path)&&<><button type="button" aria-label={'Move '+label+' up'} disabled={favorites.indexOf(path)===0} className="p-2 disabled:opacity-30" onClick={()=>reorder(path,-1)}>↑</button><button type="button" aria-label={'Move '+label+' down'} disabled={favorites.indexOf(path)===favorites.length-1} className="p-2 disabled:opacity-30" onClick={()=>reorder(path,1)}>↓</button></>}</div>)}<button type="button" className="w-full border-t border-border px-2 py-2 text-left text-sm text-primary" onClick={()=>setEditing(v=>!v)}>{editing?'Done':'Customize favorites'}</button></div></div>}
+      <Sheet open={favoritesOpen} onOpenChange={setFavoritesOpen}>
+        <SheetContent side="bottom" className="flex max-h-[min(80dvh,42rem)] flex-col" onCloseAutoFocus={(event) => {
+          if (favoritesTrigger.current?.isConnected) {
+            event.preventDefault();
+            favoritesTrigger.current.focus({ preventScroll: true });
+          }
+        }}>
+          <SheetHeader>
+            <SheetTitle>{editing ? 'Customize favorites' : 'Quick navigation'}</SheetTitle>
+            <SheetDescription>{editing ? 'Choose shortcuts and move your favorites into order.' : 'Jump to a favorite page.'}</SheetDescription>
+          </SheetHeader>
+          <ul aria-label={editing ? 'Available shortcuts' : 'Favorite pages'} className="app-dialog-scroll min-h-0 overflow-y-auto overscroll-contain">
+            {visibleChoices.map(([label, path, Icon]) => {
+              const index = favorites.indexOf(path);
+              const selected = index >= 0;
+              return (
+                <li key={path} className="flex items-center gap-1">
+                  <button type="button" aria-pressed={editing ? selected : undefined}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-left text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => { if (editing) toggleFavorite(path); else { favoritesTrigger.current = null; setFavoritesOpen(false); navigate(path); } }}>
+                    <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                    {editing ? <Star aria-hidden="true" className={cn('size-4 shrink-0', selected ? 'fill-primary text-primary' : 'text-muted-foreground')} /> : <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
+                  </button>
+                  {editing && selected && <>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`Move ${label} up`} disabled={index === 0} onClick={() => reorder(path, -1)}><ChevronUp className="size-4" aria-hidden="true" /></Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`Move ${label} down`} disabled={index === favorites.length - 1} onClick={() => reorder(path, 1)}><ChevronDown className="size-4" aria-hidden="true" /></Button>
+                  </>}
+                </li>
+              );
+            })}
+            {!visibleChoices.length && <li className="px-2 py-4 text-sm text-muted-foreground">No favorites yet.</li>}
+          </ul>
+          <SheetFooter className="app-dialog-actions shrink-0">
+            {editing ? <Button type="button" onClick={() => setEditing(false)}>Done</Button>
+              : <Button type="button" variant="outline" onClick={() => setEditing(true)}><SlidersHorizontal aria-hidden="true" className="mr-2 size-4" />Customize favorites</Button>}
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
       {menu&&location.pathname==='/settings'&&<div className="fixed inset-0 z-[60]"><button type="button" aria-label="Close create menu" className="absolute inset-0 bg-black/30" onClick={()=>setMenu(false)}/><div className="absolute inset-x-3 bottom-[var(--app-bottom-nav-height)] md:bottom-auto md:top-24 md:left-20 md:right-auto md:w-72 rounded-xl border border-border bg-popover p-3 shadow-lg"><h2 className="px-2 py-2 font-semibold">Create new</h2>{[['Add transaction','/add-transaction'],['Add account','/add-account'],['Add category or group','/plan'],['Add payee','/settings/payees'],['Add institution','/settings/institutions'],['Add recurring rule','/settings/recurring'],['Add goal','/settings/goals']].map(([label,path])=><button key={path} type="button" className="block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-muted" onClick={()=>{setMenu(false);if(path==='/add-transaction')transaction();else if(path==='/add-account')navigate(path,{state:{backgroundLocation:location}});else navigate(path,{state:{contextCreate:true}});}}>{label}</button>)}</div></div>}
 
       <nav className="app-bottom-nav fixed inset-x-0 bottom-0 z-50 md:hidden">
         <div className="mx-auto grid h-full w-full max-w-3xl grid-cols-5">
           {[...navItems.slice(0,2),{path:'/add-transaction',label:'Add',icon:Plus,action:true},...navItems.slice(2)].map((item) => {
-            if(item.action)return <button type="button" key={item.path} onPointerDown={start} onPointerMove={move} onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel} onContextMenu={e=>{e.preventDefault();cancel();held.current=true;setFavoritesOpen(true);}} onClick={()=>{if(held.current){held.current=false;return;}add();}} aria-label="Add" aria-description="Long press for quick navigation" className="flex flex-col items-center justify-center gap-1"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Plus className="size-6"/></span><span className="text-[10px] font-medium text-primary">Add</span></button>;
+            if(item.action)return <button type="button" key={item.path} onPointerDown={start} onPointerMove={move} onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel} onContextMenu={e=>{e.preventDefault();cancel();held.current=true;favoritesTrigger.current=e.currentTarget;setMenu(false);setEditing(false);setFavoritesOpen(true);}} onClick={()=>{if(held.current){held.current=false;return;}add();}} aria-label="Add" aria-description="Long press for quick navigation" className="flex flex-col items-center justify-center gap-1"><span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Plus className="size-6"/></span><span className="text-[10px] font-medium text-primary">Add</span></button>;
             const isActive = isNavItemActive(location.pathname, item);
             const Icon = item.icon;
 

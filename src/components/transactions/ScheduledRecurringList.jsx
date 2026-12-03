@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  getIncomeExpensePostAction,
   getRecurringFrequencyLabel,
   getRecurringStatus,
 } from "@/lib/recurringTransactions";
@@ -64,20 +65,17 @@ function ScheduledRecurringRow({
   const displayAmount=fixedDebt ? baseAmount : occurrence.remaining;
   const fallbackIcon =
     type === "income" ? "income" : type === "transfer" ? "loan" : "receipt";
+  const regularPostAction = getIncomeExpensePostAction(rule);
   const buttonLabel = isIncome
-    ? posting ? "Saving…" : isMonthCovered ? "Received" : !dueNow ? "Upcoming" : occurrence.paid > 0 ? "Receive remaining" : "Receive"
+    ? posting ? "Saving…" : isMonthCovered ? "Received" : regularPostAction || "Upcoming"
     : flexibleCreditCard
       ? posting ? "Saving…" : isMonthCovered ? "Add extra" : "Pay"
     : fixedDebt
       ? posting ? "Posting…" : dueNow ? "Pay installment" : "Pay next early"
-      : posting ? "Posting…" : dueNow ? "Post" : "Upcoming";
-  const canUseAction = isIncome
-    ? !isMonthCovered && dueNow && !posting && rule.is_active && Boolean(rule.account_id)
-    : flexibleCreditCard
-      ? rule.is_active && !posting && Boolean(rule.account_id && rule.to_account_id)
-    : fixedDebt
-      ? rule.is_active && !posting && Boolean(rule.account_id && rule.to_account_id)
-      : dueNow && !posting && rule.is_active;
+      : posting ? "Posting…" : regularPostAction || "Upcoming";
+  const canUseAction = !posting && (isDebt
+    ? rule.is_active && Boolean(rule.account_id && rule.to_account_id)
+    : Boolean(regularPostAction && account));
   const debtTotal = Math.max(0, Number(rule.total_amount || rule.total_debt || 0));
   const debtPaid = Math.max(
     0,
@@ -177,7 +175,7 @@ export default function ScheduledRecurringList({
       <div className={desktopSection?"hidden":"px-0"}>
         <SectionHeading title="Recurring bills & income" icon={Clock3}/>
         <p className="mt-1 text-xs text-muted-foreground">
-          Same layout as Manage Plan, with posting actions only for due items.
+          Post due items or record income and expenses early.
         </p>
       </div>
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   calculateDueDateAfterOccurrences,
   calculateNextDueDate,
+  getIncomeExpensePostAction,
   getRecurringStatus,
   getUpcomingRecurringRules,
 } from '../src/lib/recurringTransactions.js';
@@ -33,4 +34,33 @@ test('upcoming rules exclude paused items and honor the requested limit', () => 
     { id: 'soon', is_active: true, next_due_date: '2026-11-03' },
   ];
   assert.deepEqual(getUpcomingRecurringRules(rules, 1).map((rule) => rule.id), ['soon']);
+});
+
+test('income and expense actions allow early posting for an outstanding occurrence', () => {
+  const future = { is_active: true, next_due_date: '2026-12-05', account_id: 'main', amount: 287.50 };
+  assert.equal(getIncomeExpensePostAction({ ...future, type: 'expense' }, '2026-12-04'), 'Post early');
+  assert.equal(getIncomeExpensePostAction({ ...future, type: 'income' }, '2026-12-04'), 'Receive early');
+  assert.equal(getIncomeExpensePostAction({ ...future, type: 'expense' }, '2026-12-05'), 'Post');
+  assert.equal(getIncomeExpensePostAction({ ...future, type: 'income' }, '2026-12-05'), 'Receive');
+
+  const partial = { ...future, type: 'income', occurrence: { paid: 100, remaining: 187.50 } };
+  assert.equal(getIncomeExpensePostAction(partial, '2026-12-04'), 'Receive early');
+  assert.equal(getIncomeExpensePostAction(partial, '2026-12-06'), 'Receive remaining');
+});
+
+test('no early post action for a closed, undated, unfunded or non-income/expense rule', () => {
+  const future = { type: 'expense', is_active: true, next_due_date: '2026-12-05', account_id: 'main', amount: 287.50 };
+  const unavailable = [
+    { is_active: false },
+    { is_archived: true },
+    { completed_at: '2026-12-03' },
+    { next_due_date: null },
+    { account_id: null },
+    { occurrence: { paid: 287.50, remaining: 0 } },
+    { type: 'transfer' },
+  ];
+
+  for (const override of unavailable) {
+    assert.equal(getIncomeExpensePostAction({ ...future, ...override }, '2026-12-04'), null);
+  }
 });

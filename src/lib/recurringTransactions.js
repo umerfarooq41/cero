@@ -76,6 +76,22 @@ export function getRecurringStatus(rule, referenceDate = todayIsoDate()) {
   };
 }
 
+// Income and expenses can be posted before their next due date without
+// using the actual transaction date to select the scheduled occurrence.
+export function getIncomeExpensePostAction(rule, referenceDate = todayIsoDate()) {
+  if (!rule?.is_active || rule.is_archived || rule.completed_at || !rule.account_id || !rule.next_due_date) return null;
+  const isIncome = rule.type === 'income';
+  if (!isIncome && rule.type !== 'expense') return null;
+
+  const remaining = Number(rule.occurrence?.remaining ?? rule.amount ?? 0);
+  const days = getRecurringStatus(rule, referenceDate).daysUntilDue;
+  if (!Number.isFinite(remaining) || remaining <= 0.005 || !Number.isFinite(days)) return null;
+
+  if (days > 0) return isIncome ? 'Receive early' : 'Post early';
+  if (isIncome) return Number(rule.occurrence?.paid || 0) > 0 ? 'Receive remaining' : 'Receive';
+  return 'Post';
+}
+
 export function calculateNextDueDate(currentDueDate, frequency = 'monthly') {
   const baseDate = currentDueDate ? parseISO(currentDueDate) : new Date();
 

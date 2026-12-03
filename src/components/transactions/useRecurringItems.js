@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { invalidateScheduledQueries } from "@/lib/queryInvalidation";
 import {
   getFixedDebtNextDueDate,
-  getRecurringStatus,
+  getIncomeExpensePostAction,
   sortRecurringByDueDate,
   todayIsoDate,
 } from "@/lib/recurringTransactions";
@@ -14,7 +14,6 @@ import {
   countVerifiedRecurringOccurrencesByRule,
   getRecurringMonthlyPlanAmount,
   getOutstandingOccurrence,
-  isDueNow,
   normalizeRuleType,
   RECURRING_SECTIONS,
   sumRecurringPostedByRule,
@@ -39,6 +38,7 @@ export default function useRecurringItems({
 }) {
   const queryClient = useQueryClient();
   const [postingId, setPostingId] = useState(null);
+  const postingInFlight = useRef(false);
   const [selectedRecurringPayment, setSelectedRecurringPayment] =
     useState(null);
   const [paymentAmount, setPaymentAmount] = useState("");
@@ -141,7 +141,7 @@ export default function useRecurringItems({
 
   const postRecurring = useCallback(
     async (rule, actualDate = todayIsoDate(), actualNote = null) => {
-      const status = getRecurringStatus(rule);
+      if (postingInFlight.current) return false;
 
       if (!rule.is_active) {
         toast.error("This recurring rule is paused");
@@ -151,21 +151,22 @@ export default function useRecurringItems({
       const isDebt = normalizeRuleType(rule.type) === "transfer";
       const isFixedDebt = isDebt && (rule.payment_mode || "fixed") === "fixed";
 
-      if (!isDueNow(status) && !isFixedDebt) {
-        toast.error("This recurring item is not due yet");
-        return;
-      }
-
       if (!rule.account_id) {
         toast.error("This recurring rule is missing an account");
         return;
       }
 
-      if (normalizeRuleType(rule.type) === "transfer" && !rule.to_account_id) {
+      if (isDebt && !rule.to_account_id) {
         toast.error("This recurring transfer is missing a destination account");
-        return;
+        return false;
       }
 
+      if (!isFixedDebt && !getIncomeExpensePostAction(rule)) {
+        toast.error("There is no outstanding scheduled expense to post");
+        return false;
+      }
+
+      postingInFlight.current = true;
       setPostingId(rule.id);
 
       try {
@@ -175,7 +176,7 @@ export default function useRecurringItems({
         );
         const postedForDate = isFixedDebt
           ? getFixedDebtNextDueDate(rule, postedOccurrences)
-          : rule.next_due_date || todayIsoDate();
+          : rule.next_due_date;
 
         const { error } = await supabase.rpc("cero_post_recurring_transaction", {
           p_recurring_transaction_id: rule.id,
@@ -195,6 +196,7 @@ export default function useRecurringItems({
         toast.error(error.message || "Could not post recurring transaction");
         return false;
       } finally {
+        postingInFlight.current = false;
         setPostingId(null);
       }
     },
@@ -202,7 +204,7 @@ export default function useRecurringItems({
   );
 
   const submitPaymentDialog = useCallback(async () => {
-    if (!selectedRecurringPayment) return;
+    if (!selectedRecurringPayment || postingInFlight.current) return;
 
     const rule = selectedRecurringPayment;
     const type = normalizeRuleType(rule.type);
@@ -225,7 +227,12 @@ export default function useRecurringItems({
       return;
     }
 
-    if (!requestedAmount || requestedAmount <= 0) {
+    if (isIncome && !getIncomeExpensePostAction(rule)) {
+      toast.error("There is no outstanding scheduled income to receive");
+      return;
+    }
+
+    if (!Number.isFinite(requestedAmount) || requestedAmount <= 0) {
       toast.error("Enter a valid amount");
       return;
     }
@@ -265,11 +272,12 @@ export default function useRecurringItems({
       completesDebt = amount >= outstandingDebt - 0.005;
     }
 
+    postingInFlight.current = true;
     setPostingId(rule.id);
 
     try {
       const date = paymentDate || todayIsoDate();
-      const postedForDate = rule.next_due_date || date;
+      const postedForDate = isIncome ? rule.next_due_date : rule.next_due_date || date;
       const note = paymentNote || `${rule.name} · Recurring`;
 
       const { error } = await supabase.rpc("cero_post_recurring_transaction", {
@@ -300,6 +308,7 @@ export default function useRecurringItems({
       console.error(isIncome ? "Recurring income failed:" : "Credit card payment failed:", error);
       toast.error(error.message || (isIncome ? "Could not post recurring income" : "Could not post credit card payment"));
     } finally {
+      postingInFlight.current = false;
       setPostingId(null);
     }
   }, [
