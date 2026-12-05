@@ -442,7 +442,9 @@ export default function Settings() {
             
             stackOnMobile
           >
-            <div className="grid w-full grid-cols-6 justify-items-center gap-1 py-1 sm:w-[280px]">
+            <div className="flex flex-col items-center gap-1 lg:flex-row lg:justify-end lg:gap-3">
+              <span aria-live="polite" className="order-last text-center text-xs font-medium text-muted-foreground lg:order-first lg:min-w-[90px] lg:text-right lg:text-sm">{themeStyleOptions.find(option=>option.value===themeStyle)?.label}</span>
+              <div className="grid w-full grid-cols-6 justify-items-center gap-1 py-1 sm:w-[280px]">
               {themeStyleOptions.map((option) => (
                 <ThemeStyleSwatch
                   key={option.value}
@@ -453,7 +455,7 @@ export default function Settings() {
                 />
               ))}
             </div>
-            <p className="mt-1 text-center text-xs text-muted-foreground">{themeStyleOptions.find(option=>option.value===themeStyle)?.label}</p>
+            </div>
           </SettingRow>
 
           <SettingRow
