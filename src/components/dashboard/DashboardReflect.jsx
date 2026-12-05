@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import NetWorthTrend from '@/components/reflect/NetWorthTrend';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { format, subMonths } from 'date-fns';
-import { Link } from 'react-router-dom';
 import { filterTransactionsByBudgetMonth } from '@/lib/budgetLogic';
 import {
   AlertTriangle,
@@ -456,7 +455,6 @@ export default function DashboardReflect() {
   const previousRows = filterTransactionsByBudgetMonth(allTransactions, previousMonth, settings);
   const previousIncome = previousRows.filter(t=>t.type==='income').reduce((sum,t)=>sum+safeNumber(t.amount),0);
   const previousExpenses = previousRows.filter(t=>t.type==='expense').reduce((sum,t)=>sum+safeNumber(t.amount),0);
-  const topExpenses = periodTransactions.filter(t=>t.type==='expense').sort((a,b)=>safeNumber(b.amount)-safeNumber(a.amount)).slice(0,5);
   const insights = useMemo(
     () =>
       buildReflectInsights({
@@ -557,7 +555,6 @@ export default function DashboardReflect() {
 
       {report === "summary" && <div className="cero-reflect-net-worth"><NetWorthTrend accounts={historyAccounts} transactions={allTransactions} ready={historyReady&&accountsReady&&historyAccountsReady} currency={currency} netWorth={netWorth} totalAssets={totalAssets} totalLiabilities={totalLiabilities}/></div>}
 
-      {report==='spending' && <section className="hidden lg:block cero-top-expenses space-y-3"><SectionHeading title="Top expenses"/>{topExpenses.length ? topExpenses.map(t=><Link key={t.id} to={`/transactions/${t.id}/edit`} className="flex justify-between gap-3 border-b border-border/40 py-2 text-sm"><span>{t.payee || t.description || categories.find(c=>c.id===t.category_id)?.name || 'Expense'}<span className="block text-xs text-muted-foreground">{t.date}</span></span><CurrencyAmount amount={t.amount} currency={currency}/></Link>):<p className="text-sm text-muted-foreground">No expenses recorded.</p>}</section>}
       <div className={report !== 'goals' ? 'hidden' : 'animate-child'}>
         <ReflectDeepAnalysis
           isYear={isYear}
