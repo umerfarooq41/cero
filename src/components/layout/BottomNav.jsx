@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   CalendarCheck,
+  CalendarClock,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -91,6 +92,7 @@ const choices = [
   ['Accounts', '/accounts', WalletCards],
   ['Plan', '/plan', CalendarCheck],
   ['Transactions', '/transactions', Receipt],
+  ['Scheduled transactions', '/transactions?tab=scheduled', CalendarClock],
   ['Dashboard', '/', LayoutDashboard],
   ['Recurring', '/settings/recurring', Repeat],
   ['Goals', '/settings/goals', Target],
@@ -111,8 +113,17 @@ export default function BottomNav() {
     } catch {
       // Fall back to the defaults when storage is unavailable.
     }
-    return ['/accounts', '/settings/recurring', '/settings/goals'];
+    return ['/accounts', '/settings/recurring', '/settings/goals', '/transactions?tab=scheduled'];
   });
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('cero:favorites:scheduled-v1')) return;
+      const next = [...new Set([...favorites, '/transactions?tab=scheduled'])];
+      localStorage.setItem('cero:favorites', JSON.stringify(next));
+      localStorage.setItem('cero:favorites:scheduled-v1', '1');
+      setFavorites(next);
+    } catch { /* Existing favorites remain usable without storage. */ }
+  }, [favorites]);
   const [editing,setEditing]=useState(false);
   const favoritesTrigger = useRef(null);
   const timer=useRef(null), origin=useRef(null), held=useRef(false);
