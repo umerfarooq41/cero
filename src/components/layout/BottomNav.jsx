@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
@@ -106,6 +107,8 @@ export default function BottomNav() {
   const navigate=useNavigate();
   const [menu,setMenu]=useState(false);
   const [favoritesOpen,setFavoritesOpen]=useState(false);
+  const [flyout,setFlyout]=useState(null);
+  const flyoutRef=useRef(null);
   const [favorites, setFavorites] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('cero:favorites'));
@@ -129,7 +132,7 @@ export default function BottomNav() {
   const timer=useRef(null), origin=useRef(null), held=useRef(false);
   const cancel=()=>{clearTimeout(timer.current);timer.current=null;};
   useEffect(()=>()=>clearTimeout(timer.current),[]);
-  useEffect(()=>{setFavoritesOpen(false);setMenu(false);},[location.pathname]);
+  useEffect(()=>{setFavoritesOpen(false);setFlyout(null);setMenu(false);},[location.pathname,location.search]);
   const toggleFavorite=path=>setFavorites(old=>{const next=old.includes(path)?old.filter(p=>p!==path):[...old,path];try{localStorage.setItem('cero:favorites',JSON.stringify(next));}catch { /* Keep the change in memory if storage is unavailable. */ }return next;});
   const reorder=(path,step)=>setFavorites(old=>{const i=old.indexOf(path),j=i+step;if(i<0||j<0||j>=old.length)return old;const next=[...old];[next[i],next[j]]=[next[j],next[i]];try{localStorage.setItem('cero:favorites',JSON.stringify(next));}catch { /* Keep the change in memory if storage is unavailable. */ }return next;});
   const start=e=>{if(e.button!==0)return;held.current=false;favoritesTrigger.current=e.currentTarget;origin.current=[e.clientX,e.clientY];cancel();timer.current=setTimeout(()=>{held.current=true;setMenu(false);setEditing(false);setFavoritesOpen(true);},450);};
@@ -137,7 +140,17 @@ export default function BottomNav() {
   const transaction=useCallback(()=>navigate('/add-transaction',{state:{backgroundLocation:location,returnToOrigin:true}}),[location,navigate]);
   const add=useCallback(()=>{const p=location.pathname;if(p==='/settings'){setMenu(x=>!x);return;}if(p==='/accounts'){navigate('/add-account',{state:{backgroundLocation:location}});return;}if(p==='/'||p==='/transactions'){transaction();return;}window.dispatchEvent(new CustomEvent('cero:context-add'));},[location,navigate,transaction]);
 
-  useEffect(()=>{const quick=()=>{favoritesTrigger.current=document.activeElement;setMenu(false);setEditing(false);setFavoritesOpen(true);};const customize=()=>{favoritesTrigger.current=document.activeElement;setMenu(false);setEditing(true);setFavoritesOpen(true);};window.addEventListener('cero:customize-nav',customize);window.addEventListener('cero:global-add',add);window.addEventListener('cero:quick-nav',quick);return()=>{window.removeEventListener('cero:customize-nav',customize);window.removeEventListener('cero:global-add',add);window.removeEventListener('cero:quick-nav',quick);};},[add]);
+  useEffect(()=>{const quick=()=>{const anchor=document.querySelector('[data-quick-nav-anchor]');favoritesTrigger.current=anchor||document.activeElement;setMenu(false);setEditing(false);if(anchor&&anchor.getClientRects().length&&window.innerWidth>=768){const rect=anchor.getBoundingClientRect();setFavoritesOpen(false);setFlyout(old=>old?null:{left:Math.max(8,Math.min(rect.right+8,window.innerWidth-288)),top:Math.max(8,Math.min(rect.top,window.innerHeight-420))});}else setFavoritesOpen(true);};const customize=()=>{setFlyout(null);favoritesTrigger.current=document.activeElement;setMenu(false);setEditing(true);setFavoritesOpen(true);};window.addEventListener('cero:customize-nav',customize);window.addEventListener('cero:global-add',add);window.addEventListener('cero:quick-nav',quick);return()=>{window.removeEventListener('cero:customize-nav',customize);window.removeEventListener('cero:global-add',add);window.removeEventListener('cero:quick-nav',quick);};},[add]);
+  useEffect(()=>{
+    if(!flyout)return;
+    const close=()=>setFlyout(null);
+    const outside=e=>{if(!flyoutRef.current?.contains(e.target)&&!e.target.closest?.('[data-quick-nav-anchor]'))close();};
+    const key=e=>{if(e.key==='Escape'){close();favoritesTrigger.current?.focus();}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);window.addEventListener('resize',close);
+    flyoutRef.current?.querySelector('button')?.focus({preventScroll:true});
+    return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);window.removeEventListener('resize',close);};
+  },[flyout]);
+  useEffect(()=>{document.querySelector('[data-quick-nav-anchor]')?.setAttribute('aria-expanded',String(Boolean(flyout)));},[flyout]);
   const favoriteChoices = favorites.map(path => choices.find(choice => choice[1] === path)).filter(Boolean);
   const visibleChoices = editing
     ? [...favoriteChoices, ...choices.filter(([, path]) => !favorites.includes(path))]
@@ -146,6 +159,13 @@ export default function BottomNav() {
   return (
     <>
       <BottomNavStyles />
+      {flyout&&createPortal(<motion.div ref={flyoutRef} id="cero-quick-flyout" role="region" aria-label="Quick navigation" initial={{opacity:0,x:-5}} animate={{opacity:1,x:0}} transition={{duration:.14}} style={{left:flyout.left,top:flyout.top,maxHeight:'calc(100dvh - '+(flyout.top+8)+'px)'}} className="fixed z-[100] w-[280px] overflow-y-auto rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-xl">
+        <h2 className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quick navigation</h2>
+        {favoriteChoices.map(([label,path,Icon])=><button key={path} type="button" className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-left text-[15px] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={()=>{setFlyout(null);navigate(path);}}><Icon className="size-5 shrink-0 text-primary" aria-hidden="true"/><span>{label}</span></button>)}
+        {!favoriteChoices.length&&<p className="px-3 py-2 text-sm text-muted-foreground">No favorites yet.</p>}
+        <div className="mt-2 border-t border-border pt-2"><button type="button" className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-left text-[15px] hover:bg-muted" onClick={()=>{setFlyout(null);setEditing(true);setFavoritesOpen(true);}}><SlidersHorizontal className="size-4" aria-hidden="true"/>Customize favorites</button></div>
+      </motion.div>,document.body)}
+
       <Sheet open={favoritesOpen} onOpenChange={setFavoritesOpen}>
         <SheetContent side="bottom" className="flex max-h-[min(80dvh,42rem)] flex-col" onCloseAutoFocus={(event) => {
           if (favoritesTrigger.current?.isConnected) {
