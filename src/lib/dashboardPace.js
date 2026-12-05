@@ -17,7 +17,7 @@ export function calculateDiscretionaryPace({ allocations = [], transactions = []
   for (const a of allocations) if (a.source_type === 'recurring' && a.source_id) recurringPlans.set(a.source_id, (recurringPlans.get(a.source_id) || 0) + Math.max(0, number(a.planned_amount)));
   const recurringPaid = new Map();
   let reservedPaidToday = 0;
-  if (budget <= 0) return null;
+  if (budget <= 0 && !transactions.some(t => t.type === 'expense' && String(t.date || '').slice(0, 7) === currentMonth && String(t.date || '').slice(0, 10) <= toLocalIsoDate(now))) return null;
   const today = toLocalIsoDate(now);
   const spentByCategory = new Map();
   let spent = 0, spentToday = 0;
@@ -76,7 +76,7 @@ export function calculateDiscretionaryPace({ allocations = [], transactions = []
   return { budget, spent, spentToday, remaining: money(budget - spent), outstandingBills, flexibleSpentToday, flexibleBeforeToday, reservedPaidToday,
     allowance, leftToday, averageDaily, projected, difference, daysRemaining, daysInMonth, day,
     overBudget, status: overBudget ? 'overBudget' : difference > tolerance ? 'over' : difference < -tolerance ? 'under' : 'track',
-    spentPct: Math.min(100, spent / budget * 100),
+    spentPct: budget > 0 ? Math.min(100, spent / budget * 100) : spent > 0 ? 100 : 0,
     timePct: Math.min(100, day / daysInMonth * 100),
     paceSeries, categories, topDriver: top?.spent > 0 ? { categoryId: top.categoryId, spent: top.spent, share: top.shareOfSpend } : null };
 }
