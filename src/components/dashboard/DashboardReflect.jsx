@@ -21,6 +21,7 @@ import ReflectSummaryCards, {
   CurrencyAmount,
   InlineMoney,
 } from '@/components/reflect/ReflectSummaryCard.jsx';
+import CashFlowStatement from '@/components/reflect/CashFlowStatement.jsx';
 import ReflectCharts from '@/components/reflect/ReflectCharts.jsx';
 import ReflectDeepAnalysis from '@/components/reflect/ReflectDeepAnalysis.jsx';
 
@@ -493,7 +494,7 @@ export default function DashboardReflect() {
 
   return (
     <>
-      <div className="cero-reflect-toolbar"><div className="cero-reflect-period-wrap animate-child">
+      <div className="cero-reflect-toolbar"><div className={report==="statement"?"hidden":"cero-reflect-period-wrap animate-child"}>
         <ReflectPeriodSelector
           year={selectedYear}
           month={analysisMonth}
@@ -504,8 +505,8 @@ export default function DashboardReflect() {
         />
       </div>
 
-      <nav aria-label="Reflect reports" className="cero-workplace-tabs mb-1 lg:mb-4 flex gap-3 overflow-x-auto whitespace-nowrap border-b border-border lg:sticky lg:top-0 lg:z-20 lg:gap-5 lg:bg-background">{[['summary','Summary'],['spending','Spending'],['goals','Goals']].map(([key,label]) => <WorkspaceTab key={key} active={report === key} onClick={() => setReport(key)}>{label}</WorkspaceTab>)}</nav></div>
-      <div className="cero-reflect-report-content" data-report={report}>
+      <nav aria-label="Reflect reports" className="cero-workplace-tabs mb-1 lg:mb-4 flex gap-3 overflow-x-auto whitespace-nowrap border-b border-border lg:sticky lg:top-0 lg:z-20 lg:gap-5 lg:bg-background">{[['summary','Summary'],['spending','Spending'],['goals','Goals'],['statement','Cash flow']].map(([key,label]) => <WorkspaceTab key={key} active={report === key} onClick={() => setReport(key)}>{label}</WorkspaceTab>)}</nav></div>
+      {report==="statement" ? <CashFlowStatement transactions={allTransactions} categories={categories} accounts={historyAccounts} recurring={recurringTransactions} goals={savingsGoals} currency={currency} ready={historyReady&&historyAccountsReady}/> : <div className="cero-reflect-report-content" data-report={report}>
       <div className={!['summary','spending'].includes(report) ? 'hidden' : 'animate-child cero-reflect-budget-wrap'}>
         <ReflectSummaryCards
           section={report === 'spending' ? 'budget' : 'summary'}
@@ -595,7 +596,7 @@ export default function DashboardReflect() {
           })}
         </section>
       </div>
-      </div>
+      </div>}
     </>
   );
 }
